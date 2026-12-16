@@ -6,6 +6,9 @@ Contenuto della cartella
 - manifest.webmanifest  nome e icona per installarla sul telefono
 - sw.js                 permette all'app di aprirsi anche senza rete
 - icon-192.png, icon-512.png  icone
+- zxing.min.js          lettura dei codici Data Matrix
+- tesseract.min.js, worker.min.js, tesseract-core-*.wasm.js, eng.traineddata.gz
+                        lettura della scritta (lotto e scadenza) senza internet
 
 I dati restano SOLO sul telefono che usa l'app.
 Fate un backup regolare: Strumenti → Backup → Esporta backup.
@@ -14,7 +17,7 @@ Lo stesso file si reimporta (Importa backup) su un altro telefono.
 
 1. METTERLA ONLINE UNA VOLTA (serve per installarla e usarla offline)
 ---------------------------------------------------------------------
-I file vanno messi su un indirizzo web https. Modo più semplice:
+Tutti i file (sono 11, nessuna sottocartella) vanno messi su un indirizzo web https. Modo più semplice:
 
   Netlify Drop (gratuito, senza programmare)
   a) Dal computer apri https://app.netlify.com/drop
@@ -32,7 +35,9 @@ sul suo telefono: sul server ci sono solo i file dell'app, nessun dato.
 2. INSTALLARLA SUL TELEFONO
 ---------------------------
   Android (Chrome): apri l'indirizzo → menu ⋮ → "Installa app" o "Aggiungi a schermata Home"
-  iPhone (Safari):  apri l'indirizzo → Condividi → "Aggiungi a schermata Home"
+  iPhone (Safari):  apri l'indirizzo → Condividi → "Aggiungi a schermata Home" → Aggiungi
+                    (usa Safari: da altri browser su iPhone l'installazione può non funzionare)
+                    PDF e backup si aprono nel menu Condividi: scegli "Salva su File", Mail o WhatsApp.
 
 Dopo la prima apertura con la rete, l'app si apre e funziona anche offline.
 
@@ -44,8 +49,8 @@ Dopo la prima apertura con la rete, l'app si apre e funziona anche offline.
 - Registro stupefacenti (operatore + testimone) con PDF
 - Ricerca e blocco lotti, inventario a rotazione, scorte suggerite,
   rapporto scadenze e sprechi
-- Lettura del codice Data Matrix con la fotocamera: funziona con Chrome su Android;
-  su iPhone lotto e scadenza si inseriscono a mano
+- Lettura con la fotocamera, anche senza rete, su iPhone e Android:
+  codice Data Matrix oppure la scritta stampata con lotto e scadenza
 
 Non presenti rispetto alla versione su Claude: archivio condiviso tra più persone,
 lettura dell'etichetta scritta, avvisi ad app chiusa.
