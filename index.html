@@ -1,0 +1,1077 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>HemsFarmacia</title>
+<meta name="theme-color" content="#111318">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="HemsFarmacia">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@500;600;700&family=Barlow:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: clinico e operativo, leggibile al volo durante un turno di volo.
+   IDEA: il pannello avvisi (annunciator) di un elicottero: spie che si accendono sopra schede di check bianche.
+   PICTURE: la barra spie scura in testa e le schede di zaino e magazzino con indicatori di livello e tacca del minimo.
+   COLOUR/TYPE: pannello antracite, schede bianche, rosso soccorso, ambra per l'avviso, azzurro strumento per il normale. Barlow Semi Condensed + Barlow.
+   LAYOUT: pannello spie in alto, schede sotto; su telefono la barra di navigazione con icone sta in basso. */
+:root{color-scheme:light dark;--page:light-dark(#f2f3f6,#0d0f13);--card:light-dark(#fff,#16191f);--soft:light-dark(#f2f3f6,#1f232a);--ink:light-dark(#14161b,#eceef2);--mut:light-dark(#5d6370,#9aa1ad);--line:light-dark(#e4e6eb,#272b33);--red:light-dark(#c8102e,#ff5d70);--redbg:light-dark(#fdebee,#3a1a1f);--amb:light-dark(#a35400,#ffb65c);--ambbg:light-dark(#fff2e0,#352710);--ok:light-dark(#1d6c88,#7cc3e3);--okbg:light-dark(#e5f2f7,#12303b);--deck:#111318;--deck2:#1b1e25;--sh:0 1px 2px #0000000f,0 6px 20px #00000008}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--page);color:var(--ink);font:16px/1.5 Barlow,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+h1,h2,h3{font-family:"Barlow Semi Condensed","Arial Narrow",Barlow,system-ui,sans-serif;line-height:1.05;margin:0;text-wrap:balance}
+button,input,select,textarea{font:inherit;font-size:16px;color:inherit}button{cursor:pointer}
+:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+.wrap{max-width:1180px;margin:0 auto;padding:0 max(4vw,14px)}.muted{color:var(--mut)}.small{font-size:14px}[hidden]{display:none!important}
+svg.i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.deck{background:var(--deck);color:#f3f4f6;position:relative;padding-top:env(safe-area-inset-top)}
+.deck::after{content:"";position:absolute;left:0;right:0;bottom:0;height:3px;background:linear-gradient(90deg,#c8102e,#ff5d70 60%,#c8102e)}
+.top{display:flex;align-items:center;gap:14px;padding-block:18px 16px}
+.mark{width:48px;height:48px;flex:none}
+.top h1{font-size:34px;font-weight:700;letter-spacing:.01em}
+.base{font-size:14px;color:#9aa1ad}
+.sync{margin-left:auto;font-size:13px;color:#9aa1ad;display:flex;align-items:center;gap:8px;text-align:right}
+.sync i{width:8px;height:8px;border-radius:50%;background:#4a505c;flex:none}.sync.on i{background:#7cc3e3;box-shadow:0 0 8px #7cc3e3}
+.lamps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;padding-bottom:24px}
+.lamp{background:var(--deck2);border:1px solid #2a2e37;border-radius:14px;padding:12px 14px;text-align:left;color:#f3f4f6;display:grid;gap:6px;min-height:92px;position:relative;align-content:space-between;transition:border-color .2s}
+.lamp:hover{border-color:#454b57}
+.lamp b{font:700 40px/1 "Barlow Semi Condensed",sans-serif;color:#5e6572}
+.lamp span{font-size:13.5px;color:#aab0bb;line-height:1.25;padding-right:18px}
+.lamp::before{content:"";position:absolute;top:14px;right:14px;width:10px;height:10px;border-radius:50%;background:#2f343e}
+.lamp.on.r{border-color:#ff5d7055;background:linear-gradient(170deg,#2c1418,#1b1e25 70%)}.lamp.on.r b{color:#ff6b7c;text-shadow:0 0 22px #ff5d7070}.lamp.on.r::before{background:#ff5d70;box-shadow:0 0 12px #ff5d70;animation:pulse 2.4s ease-in-out infinite}
+.lamp.on.a{border-color:#ffb65c55;background:linear-gradient(170deg,#2b2111,#1b1e25 70%)}.lamp.on.a b{color:#ffc06e;text-shadow:0 0 22px #ffb65c60}.lamp.on.a::before{background:#ffb65c;box-shadow:0 0 12px #ffb65c}
+@keyframes pulse{50%{opacity:.45}}
+nav.tabs{position:sticky;top:0;z-index:20;background:light-dark(#ffffffee,#121419ee);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
+nav.tabs .in{display:flex;gap:2px;overflow-x:auto;scrollbar-width:none}
+nav.tabs button{display:flex;align-items:center;gap:8px;background:none;border:0;padding:15px 14px 12px;font-weight:600;color:var(--mut);border-bottom:3px solid transparent;min-height:54px;position:relative;white-space:nowrap;flex:none}
+nav.tabs button[aria-current=true]{color:var(--ink);border-bottom-color:var(--red)}nav.tabs button[aria-current=true] svg{color:var(--red)}
+nav.tabs i{font-style:normal;background:var(--red);color:#fff;border-radius:10px;font-size:11.5px;font-weight:700;padding:0 6px;line-height:18px;min-width:18px;text-align:center}
+nav.tabs .ls{display:none}
+@media(max-width:760px){
+ .top{flex-wrap:wrap;padding-block:14px 12px}.top h1{font-size:28px}.mark{width:42px;height:42px}.sync{flex-basis:100%;margin:0;text-align:left}
+ .lamps{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;padding-bottom:18px}.lamp{min-height:78px}.lamp b{font-size:32px}
+ nav.tabs{position:fixed;top:auto;bottom:0;left:0;right:0;border-top:1px solid var(--line);border-bottom:0;padding-bottom:env(safe-area-inset-bottom)}
+ nav.tabs .in{padding:0;justify-content:space-around}
+ nav.tabs button{flex:1 1 0;flex-direction:column;gap:3px;padding:8px 0 7px;font-size:11px;border-bottom:0;border-top:3px solid transparent;min-height:60px}
+ nav.tabs button[aria-current=true]{border-top-color:var(--red)}nav.tabs .lf{display:none}nav.tabs .ls{display:inline}
+ nav.tabs i{position:absolute;top:5px;left:calc(50% + 6px)}
+ body{padding-bottom:86px}
+}
+</style>
+<header class="deck">
+ <div class="wrap top">
+  <svg class="mark" viewBox="0 0 48 48" aria-hidden="true"><rect width="48" height="48" rx="12" fill="#c8102e"/><path d="M20 12h8v8h8v8h-8v8h-8v-8h-8v-8h8z" fill="#fff"/><path d="M6 7.5h36" stroke="#fff" stroke-width="2.2" stroke-linecap="round" opacity=".75"/><circle cx="24" cy="7.5" r="2.2" fill="#fff"/></svg>
+  <div><h1>HemsFarmacia</h1><div class="base" id="baseName">Farmacia di bordo</div></div>
+  <div class="sync" id="sync"><i></i><span>Caricamento…</span></div>
+ </div>
+ <div class="wrap lamps" id="lamps"></div>
+</header>
+<nav class="tabs" id="tabs"><div class="wrap in">
+ <button data-v="zaino"><svg class="i" viewBox="0 0 24 24"><path d="M9 6V5a3 3 0 0 1 6 0v1"/><path d="M5 10a4 4 0 0 1 4-4h6a4 4 0 0 1 4 4v9a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2z"/><path d="M9 14h6v4H9z"/></svg><span class="lf">Zaino</span><span class="ls">Zaino</span></button>
+ <button data-v="magazzino"><svg class="i" viewBox="0 0 24 24"><path d="M3 10 12 4l9 6v10H3z"/><path d="M7 20v-7h10v7M7 16.5h10"/></svg><span class="lf">Magazzino</span><span class="ls">Magaz.</span></button>
+ <button data-v="movimenti"><svg class="i" viewBox="0 0 24 24"><path d="M5 8h13l-3-3M19 16H6l3 3"/></svg><span class="lf">Movimenti</span><span class="ls">Movim.</span></button>
+ <button data-v="scadenze"><svg class="i" viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M8 3v4M16 3v4M12 13v3l2 1.5"/></svg><span class="lf">Scadenze</span><span class="ls">Scad.</span></button>
+ <button data-v="richieste"><svg class="i" viewBox="0 0 24 24"><path d="M9 4h6v3H9z"/><path d="M7 5.5H5.5V21h13V5.5H17M8.5 12h7M8.5 16h4.5"/></svg><span class="lf">Richieste</span><span class="ls">Richieste</span></button>
+ <button data-v="strumenti"><svg class="i" viewBox="0 0 24 24"><rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><path d="M16.5 13.5v6M13.5 16.5h6"/></svg><span class="lf">Strumenti</span><span class="ls">Strum.</span></button>
+</div></nav>
+
+<style>
+main section{display:none;padding-block:26px 52px}main section.on{display:block;animation:rise .25s ease}
+@keyframes rise{from{opacity:0;transform:translateY(5px)}}
+.head{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:14px}
+.head h2{font-size:36px;font-weight:700;margin-right:auto}
+.sub{flex-basis:100%;margin:-2px 0 0;color:var(--mut);font-size:15px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;box-shadow:var(--sh)}
+.pad{padding:18px 20px}
+.btn{background:var(--red);color:#fff;border:0;border-radius:10px;padding:10px 16px;font-weight:600;min-height:44px;display:inline-flex;align-items:center;justify-content:center;gap:8px;text-decoration:none;white-space:nowrap;transition:filter .15s}
+.btn:hover{filter:brightness(1.07)}.btn svg.i{width:18px;height:18px}
+.btn.g{background:var(--soft);color:var(--ink)}.btn.o{background:var(--card);color:var(--ink);border:1px solid var(--line)}
+.btn.s{min-height:36px;padding:6px 12px;font-size:14px}.btn:disabled{opacity:.4;cursor:default;filter:none}
+input,select,textarea{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 12px;min-height:44px;width:100%}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--red);box-shadow:0 0 0 3px var(--redbg)}
+input[type=checkbox]{width:20px;height:20px;min-height:0;accent-color:var(--red)}
+.search{max-width:300px}
+.chips{display:flex;gap:6px;flex-wrap:wrap}.chips button{border:1px solid var(--line);background:var(--card);border-radius:999px;padding:6px 14px;min-height:38px;font-weight:600;font-size:14px;color:var(--mut)}
+.chips button[aria-pressed=true]{background:var(--ink);color:var(--page);border-color:var(--ink)}
+.chips.scroll{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;padding-bottom:2px}.chips.scroll button{flex:none}
+.grp{margin-top:16px;overflow:hidden}
+.grp>header{display:flex;align-items:center;gap:6px;flex-wrap:wrap;padding:12px 18px;background:var(--soft);border-bottom:1px solid var(--line);font-size:14px;color:var(--mut)}
+.grp>header b{color:var(--ink);font-weight:700}.grp>header .sep{opacity:.5}.grp>header .cnt{margin-left:auto}
+.row{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1.5fr) 150px 70px;gap:16px;align-items:center;padding:13px 18px;border-top:1px solid var(--line);cursor:pointer;transition:background .15s}
+.grp>header+.row{border-top:0}.row:hover{background:var(--soft)}
+.row.out{box-shadow:inset 4px 0 0 var(--red)}.row.low{box-shadow:inset 4px 0 0 var(--amb)}
+.nm b{display:block;font-weight:600;font-size:16.5px;line-height:1.25}.nm span{font-size:13.5px;color:var(--mut)}
+.lvl{height:8px;background:var(--soft);border-radius:4px;position:relative}
+.lvl i{position:absolute;inset:0 auto 0 0;border-radius:4px;background:var(--ok)}
+.lvl u{position:absolute;top:-4px;bottom:-4px;width:2px;background:var(--ink);border-radius:1px}
+.row.low .lvl i{background:var(--amb)}.row.out .lvl i{background:var(--red)}.row.inv .lvl i{background:var(--line)}
+.lvlw{display:grid;gap:6px}.lvlw small{font-size:12.5px;color:var(--mut)}
+.qt{font:700 30px/1 "Barlow Semi Condensed",sans-serif;text-align:right;white-space:nowrap}.qt small{font:500 12px Barlow,sans-serif;color:var(--mut);display:block;margin-top:2px}
+.tag{display:inline-block;border-radius:999px;padding:3px 10px;font-size:12.5px;font-weight:600;white-space:nowrap}
+.tag.r{background:var(--redbg);color:var(--red)}.tag.a{background:var(--ambbg);color:var(--amb)}.tag.o{background:var(--soft);color:var(--mut)}.tag.b{background:var(--okbg);color:var(--ok)}
+.tag.k{background:none;border:1.5px solid var(--red);color:var(--red);padding:0 7px;font-size:11px;letter-spacing:.02em;margin-left:6px;vertical-align:2px}
+.empty{padding:44px 12px;text-align:center;color:var(--mut)}
+@media(max-width:640px){.head h2{font-size:30px}.search{max-width:none;flex:1 1 100%}.row{grid-template-columns:minmax(0,1fr) 62px;gap:8px 12px;padding:12px 14px}.row .lvlw{grid-column:1/-1;order:3}.row .st{grid-column:1/-1;order:4}.row .st:empty{display:none}.grp>header{padding:10px 14px}}
+</style>
+<main class="wrap">
+<section id="elenco">
+ <div class="head"><h2 id="magTitle">Zaino</h2><input class="search" id="q" type="search" placeholder="Cerca articolo o ubicazione…" aria-label="Cerca articolo"><button class="btn" id="addF"><svg class="i" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>Articolo</button><p class="sub" id="magSub"></p></div>
+ <div class="chips scroll" id="chips"><button data-f="tutto">Tutto</button><button data-f="farmaci">Farmaci</button><button data-f="materiale">Materiale</button><button data-f="stup">Stupefacenti</button><button data-f="reintegro">Da reintegrare</button><button data-f="scadenze">Scadenze</button><button data-f="inv">Da inventariare</button></div>
+ <p class="small muted" id="invNote" hidden>Gli articoli “Da inventariare” entrano nel controllo scorte al primo Carico: registra lotto, scadenza e quantità presenti.</p>
+ <div id="magList"></div>
+</section>
+
+<style>
+.form{display:grid;gap:14px}
+.form label,.fl{display:grid;gap:5px;font-weight:600;font-size:14px}
+.form label.btn{display:inline-flex;font-size:15px}.form label.switch{display:flex;font-size:15px}.checks label{display:flex!important}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
+.seg{display:grid;grid-template-columns:1fr 1fr;background:var(--soft);border-radius:12px;padding:4px}
+.seg button{border:0;background:none;border-radius:9px;padding:10px;font-weight:700;min-height:46px;color:var(--mut)}
+.seg button[aria-pressed=true]{background:var(--card);box-shadow:0 1px 3px #0002;color:var(--ink)}
+.seg button[aria-pressed=true].c{color:var(--ok)}.seg button[aria-pressed=true].sc{color:var(--red)}
+.cols{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:24px;align-items:start}
+.log{padding:0;margin:0;list-style:none}
+.log li{display:grid;grid-template-columns:54px minmax(0,1fr) auto;gap:12px;padding:12px 20px;border-top:1px solid var(--line);align-items:center}
+.log li:first-child{border-top:0}.log li.muted{display:block}
+.log time{font-size:12.5px;color:var(--mut);line-height:1.3}
+.log .q{font:700 20px/1 "Barlow Semi Condensed",sans-serif;white-space:nowrap}.log .q.p{color:var(--ok)}.log .q.m{color:var(--red)}.log .q.n{color:var(--mut)}
+.hint{font-size:14px;color:var(--mut);min-height:1.3em}
+.quick{display:flex;gap:14px;align-items:center;justify-content:space-between;flex-wrap:wrap;padding:16px;border-radius:14px;background:linear-gradient(135deg,#14161b,#272a33);color:#fff}
+.quick b{font:700 20px/1.1 "Barlow Semi Condensed",sans-serif}.quick p{margin:4px 0 0;font-size:13.5px;color:#c3c8d1;max-width:48ch}
+.batch{border:1.5px solid var(--ok);border-radius:14px;overflow:hidden}
+.batch>header{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 14px;background:var(--okbg);color:var(--ok);font-weight:700}
+.bi{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px 10px;padding:10px 14px;border-top:1px solid var(--line);align-items:center}
+.bi.err{background:var(--ambbg)}.bi select,.bi input{min-height:40px;padding:6px 10px}
+.bi .q{display:flex;align-items:center;gap:6px}.bi .q button{width:36px;height:36px;border-radius:10px;border:1px solid var(--line);background:var(--card);font-weight:700;font-size:18px;color:var(--ink)}
+.bi .q b{min-width:28px;text-align:center;font:700 22px "Barlow Semi Condensed",sans-serif}
+.bi .fix{grid-column:1/-1;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:6px}
+.bfoot{display:flex;gap:8px;flex-wrap:wrap;align-items:center;padding:12px 14px;border-top:1px solid var(--line)}.bfoot .hint{flex-basis:100%}
+.lotbox{border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.lothead{display:flex;justify-content:space-between;align-items:center;padding:10px 14px;background:var(--soft);font-size:14px}
+.lottot{font:700 22px/1 "Barlow Semi Condensed",sans-serif}
+.lr{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1.2fr) 80px 34px;gap:8px;align-items:center;padding:8px 14px;border-top:1px solid var(--line)}
+.lr.lotH{font-size:12px;color:var(--mut);padding-block:6px}.lr.s{grid-template-columns:minmax(0,1fr) 92px}
+.lr .meta{font-size:13px;color:var(--mut)}.lr input{min-height:40px;padding:6px 10px}.lr.dis{opacity:.55}
+.lr .x{background:none;border:0;font-size:24px;line-height:1;color:var(--mut);min-height:40px;padding:0}
+.lotfoot{display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:10px 14px;border-top:1px solid var(--line)}
+.lotauto{display:flex;gap:6px;align-items:center}.lotauto input{width:96px;min-height:36px;padding:6px 10px}
+.lchips{display:flex;gap:6px;flex-wrap:wrap;align-items:center;padding:8px 14px;border-top:1px solid var(--line);font-size:13px}
+.lchips button{border:1px dashed var(--mut);background:var(--card);border-radius:999px;padding:5px 10px;font-size:13px;color:var(--ink)}
+@media(max-width:640px){.lr{grid-template-columns:minmax(0,1fr) minmax(0,1fr) 60px 28px;gap:6px;padding:8px 10px}}
+.scan{display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:12px;border:1.5px dashed var(--line);border-radius:12px}
+.scan label.btn{cursor:pointer}.scan .hint{flex:1 1 200px}
+.stupbox{border:1.5px solid var(--red);background:var(--redbg);border-radius:12px;padding:12px;display:grid;gap:10px}
+.stupbox p{margin:0;color:var(--red);font-weight:600;font-size:14px}
+@media(max-width:860px){.cols{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section id="movimenti">
+ <div class="head"><h2>Movimenti</h2><p class="sub">Carico: gli arrivi dalla farmacia entrano in magazzino. Scarico: i pezzi usati escono dallo zaino, che poi ripristini dal magazzino.</p></div>
+ <div class="cols">
+  <form class="card pad form" id="movForm">
+   <div class="seg"><button type="button" class="c" data-t="carico" aria-pressed="false">Carico</button><button type="button" class="sc" data-t="scarico" aria-pressed="true">Scarico</button></div>
+   <p class="hint" id="tipoHint" style="margin:-4px 0 0"></p>
+   <div class="quick cOnly"><div><b>Carico rapido con fotocamera</b><p>Inquadra una confezione dopo l’altra: ogni codice aggiunge un pezzo al lotto giusto. Alla fine registri tutto insieme, anche articoli diversi.</p></div><button type="button" class="btn" id="qStart"><svg class="i" viewBox="0 0 24 24"><path d="M4 8.5A2.5 2.5 0 0 1 6.5 6H8l1.5-2h5L16 6h1.5A2.5 2.5 0 0 1 20 8.5v9a2.5 2.5 0 0 1-2.5 2.5h-11A2.5 2.5 0 0 1 4 17.5z"/><circle cx="12" cy="12.5" r="3.5"/></svg>Apri fotocamera</button></div>
+   <div class="batch" id="batch" hidden><header><span id="bTot">0 pezzi da caricare</span><button type="button" class="btn g s" id="bClear">Svuota</button></header><div id="bList"></div><div class="bfoot"><button type="button" class="btn" id="qSave">Registra carico</button><button type="button" class="btn o" id="qMore">Continua a scansionare</button><div class="hint" id="bMsg" role="status"></div></div></div>
+   <div class="scan"><label class="btn o" for="mPhoto"><svg class="i" viewBox="0 0 24 24"><path d="M4 8V6a2 2 0 0 1 2-2h2M16 4h2a2 2 0 0 1 2 2v2M20 16v2a2 2 0 0 1-2 2h-2M8 20H6a2 2 0 0 1-2-2v-2M8 9h1v6H8zM11 9h2v6h-2zM15 9h1v6h-1z"/></svg>Inquadra la confezione</label><input id="mPhoto" type="file" accept="image/*" hidden><div class="hint" id="photoMsg" role="status">Legge il codice Data Matrix o, se manca, la scritta con lotto e scadenza.</div></div>
+   <label>Articolo<input id="mFind" type="search" placeholder="Cerca per nome o ubicazione…"><select id="mF" required></select></label>
+   <div class="hint" id="mHint"></div>
+   <div class="lotbox"><div class="lothead"><b>Pezzi per lotto</b><span class="lottot" id="lotTot">0 pz</span></div><div id="lotRows"></div>
+    <div class="lotfoot"><button type="button" class="btn g s cOnly" id="addLot"><svg class="i" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>Aggiungi un altro lotto</button><span class="sOnly lotauto"><input type="number" min="1" id="mAuto" placeholder="Totale" inputmode="numeric" aria-label="Totale da scaricare"><button type="button" class="btn g s" id="autoGo">Distribuisci sui lotti</button></span></div></div>
+   <label>Operatore<input id="mOp" placeholder="Nome e cognome"></label>
+   <label class="sOnly">Missione / motivo<input id="mMot" placeholder="Es. Missione n. 2412, trauma"></label>
+   <div class="stupbox" id="stupBox" hidden><p>Stupefacente: operatore e testimone obbligatori<span class="sOnly">, così come la missione</span>.</p><label>Testimone<input id="mTe" placeholder="Nome e cognome del secondo operatore"></label></div>
+   <label>Note<input id="mN" placeholder="Es. DDT n., buono di prelievo…"></label>
+   <button class="btn" id="mGo">Registra scarico</button>
+   <div class="hint" id="mMsg" role="status"></div>
+  </form>
+  <div class="card"><div class="pad" style="padding-bottom:6px"><h3 style="font-size:22px">Ultimi movimenti</h3></div><ul class="log" id="movLog"></ul></div>
+ </div>
+</section>
+
+<style>
+.mbars{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:10px;align-items:end;height:190px;padding:18px 20px 14px}
+.mb{display:grid;grid-template-rows:auto 1fr auto;height:100%;text-align:center;gap:6px;cursor:default}
+.mb b{font:700 20px/1 "Barlow Semi Condensed",sans-serif}.mb small{font-size:12px;color:var(--mut);white-space:nowrap}
+.mb .bar{align-self:end;background:var(--okbg);border-radius:8px 8px 3px 3px;min-height:4px;border-top:3px solid var(--ok)}
+.mb.r .bar{background:var(--redbg);border-top-color:var(--red)}.mb.r b{color:var(--red)}.mb.a .bar{background:var(--ambbg);border-top-color:var(--amb)}.mb.a b{color:var(--amb)}
+.sgroup{margin-top:16px;overflow:hidden}
+.sgroup>header{display:flex;gap:10px;align-items:center;padding:14px 20px;border-bottom:1px solid var(--line)}.sgroup>header h3{font-size:21px}
+.sc-row{display:grid;grid-template-columns:120px minmax(0,1fr) auto;gap:16px;align-items:center;padding:12px 20px;border-top:1px solid var(--line)}
+.sgroup>header+.sc-row,.sgroup>p+.sc-row{border-top:0}
+.sc-row .d{font:700 21px/1.05 "Barlow Semi Condensed",sans-serif;white-space:nowrap}.sc-row .d small{display:block;font:500 12.5px Barlow,sans-serif;color:var(--mut);margin-top:2px}
+.sc-row.r .d{color:var(--red)}.sc-row.a .d{color:var(--amb)}
+.acts{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end;align-items:center}
+@media(max-width:640px){.mbars{gap:5px;height:160px;padding:14px 12px 10px}.mb small{font-size:10.5px}.mb b{font-size:16px}.sc-row{grid-template-columns:86px minmax(0,1fr);padding:12px 14px}.sc-row .acts{grid-column:1/-1;justify-content:flex-start}}
+</style>
+<section id="scadenze">
+ <div class="head"><h2>Scadenzario</h2><p class="sub" id="scInfo"></p></div>
+ <div class="card"><div class="mbars" id="mbars"></div></div>
+ <div id="scList"></div>
+</section>
+
+<style>
+.req{padding:14px 20px;border-top:1px solid var(--line);display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 14px;align-items:center}
+.req:first-child{border-top:0}.req b{font-size:16.5px}.req.done{opacity:.55}
+.blk{margin-top:18px;overflow:hidden}.blk>header{display:flex;gap:10px;flex-wrap:wrap;align-items:center;padding:16px 20px;border-bottom:1px solid var(--line)}.blk>header h3{font-size:22px;margin-right:auto}.blk>header p{flex-basis:100%;margin:0;font-size:14px;color:var(--mut)}
+</style>
+<section id="richieste">
+ <div class="head"><h2>Richieste</h2><button class="btn" id="cumul"><svg class="i" viewBox="0 0 24 24"><path d="M9 4h6v3H9z"/><path d="M7 5.5H5.5V21h13V5.5H17M12 11v6M9 14h6"/></svg>Nuova richiesta farmacia</button></div>
+ <div class="card blk"><header><h3>Ripristino zaino</h3><button class="btn s" id="ripAll" hidden>Ripristina tutto dal magazzino</button><p>Articoli dello zaino sotto dotazione. Il ripristino li prende dal magazzino con il loro lotto e la loro scadenza, partendo da quelli che scadono prima.</p></header><div id="ripList"></div></div>
+ <div class="card blk"><header><h3>Articoli in richiesta</h3><button class="btn g s" id="genMiss" hidden>Genera mancanti</button></header><div id="reqList"></div></div>
+ <div class="card blk"><header><h3>Richieste farmacia validate</h3></header><div id="ordList"></div></div>
+</section>
+
+<style>
+.tools{margin-bottom:16px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:16px}
+.kpi{padding:14px 16px}.kpi b{display:block;font:700 34px/1 "Barlow Semi Condensed",sans-serif}.kpi span{font-size:13px;color:var(--mut)}
+.kpi.r b{color:var(--red)}.kpi.a b{color:var(--amb)}.kpi.b b{color:var(--ok)}
+.tbl{width:100%;border-collapse:collapse;font-size:14.5px}
+.tbl th{text-align:left;font-size:12.5px;color:var(--mut);font-weight:600;padding:10px 12px;border-bottom:1px solid var(--line);white-space:nowrap}
+.tbl td{padding:10px 12px;border-top:1px solid var(--line);vertical-align:top}.tbl tr:first-child td{border-top:0}
+.tbl .n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}.tbl .p{color:var(--ok);font-weight:700}.tbl .m{color:var(--red);font-weight:700}
+.scroll{overflow-x:auto}
+.lotchips{display:flex;gap:8px;flex-wrap:wrap;padding:14px 20px;border-bottom:1px solid var(--line)}
+.lotchip{border:1px solid var(--line);border-radius:10px;padding:6px 10px;font-size:13.5px;background:var(--soft)}
+.lotchip b{font-weight:700}
+.inv-art{border-top:1px solid var(--line);padding:14px 20px;display:grid;gap:8px}.inv-art:first-child{border-top:0}
+.inv-lot{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr) 64px 90px;gap:10px;align-items:center;font-size:14px}
+.inv-lot.h{font-size:12px;color:var(--mut)}.inv-lot input{min-height:38px;padding:6px 10px}
+.prog{height:10px;background:var(--soft);border-radius:5px;overflow:hidden}.prog i{display:block;height:100%;background:var(--ok);border-radius:5px}
+.days{display:flex;gap:6px;flex-wrap:wrap}.days label{display:block}.days input{position:absolute;opacity:0;width:1px;height:1px}
+.days span{display:grid;place-items:center;width:46px;height:46px;border-radius:12px;border:1px solid var(--line);font-weight:700;background:var(--card);cursor:pointer;color:var(--mut)}
+.days input:checked+span{background:var(--red);border-color:var(--red);color:#fff}.days input:focus-visible+span{outline:3px solid var(--red);outline-offset:2px}
+.switch{display:flex;align-items:center;gap:12px;font-weight:600}.switch input{appearance:none;-webkit-appearance:none;width:52px;height:30px;border-radius:15px;background:var(--line);position:relative;cursor:pointer;transition:background .2s;flex:none;min-height:0;border:0;padding:0}
+.switch input::after{content:"";position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#fff;box-shadow:0 1px 3px #0004;transition:transform .2s}.switch input:checked{background:var(--red)}.switch input:checked::after{transform:translateX(22px)}
+.checks{display:grid;gap:8px}.checks label{display:flex;gap:10px;align-items:center;font-weight:500}
+.status{display:flex;gap:12px;align-items:center;padding:14px 16px;border-radius:12px;background:var(--soft);font-size:14px}
+@media(max-width:640px){.inv-lot{grid-template-columns:minmax(0,1fr) 54px 76px}.inv-lot .sx{display:none}.tbl{font-size:13.5px}.tbl th,.tbl td{padding:8px}}
+</style>
+<section id="strumenti">
+ <div class="head"><h2>Strumenti</h2></div>
+ <div class="chips scroll tools" id="toolNav"><button data-tool="stupefacenti">Registro stupefacenti</button><button data-tool="resoconto">Resoconto lotti</button><button data-tool="lotti">Ricerca lotto</button><button data-tool="inventario">Inventario</button><button data-tool="scorte">Scorte suggerite</button><button data-tool="rapporto">Scadenze e sprechi</button><button data-tool="backup">Backup</button><button data-tool="impostazioni">Impostazioni</button></div>
+
+ <div data-panel="stupefacenti">
+  <div class="card pad" style="display:grid;gap:12px">
+   <div class="two" style="grid-template-columns:minmax(0,2fr) minmax(0,1fr) minmax(0,1fr)"><label class="fl">Prodotto<select id="stP"></select></label><label class="fl">Dal<input type="date" id="stDa"></label><label class="fl">Al<input type="date" id="stA"></label></div>
+   <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" id="stPdf"><svg class="i" viewBox="0 0 24 24"><path d="M7 3h7l5 5v13H7z"/><path d="M14 3v5h5M10 14h6M10 17h4"/></svg>PDF del registro</button><span class="hint" style="align-self:center">Il registro ufficiale resta quello previsto dalla normativa: questo riepilogo serve per compilarlo e verificarlo.</span></div>
+  </div>
+  <div class="kpis" id="stKpi" style="margin-top:16px"></div>
+  <div class="card" style="overflow:hidden"><div class="lotchips" id="stLots"></div><div class="scroll"><table class="tbl" id="stTbl"></table></div></div>
+ </div>
+
+ <div data-panel="resoconto">
+  <div class="card pad" style="display:flex;gap:12px;flex-wrap:wrap;align-items:end">
+   <label class="fl" style="flex:1 1 220px">Cerca<input id="rsQ" type="search" placeholder="Articolo o lotto"></label>
+   <label class="fl" style="flex:0 1 200px">Dove<select id="rsA"><option value="">Zaino e magazzino</option><option value="zaino">Solo zaino</option><option value="magazzino">Solo magazzino</option></select></label>
+   <label class="switch" style="font-size:14px;min-height:44px"><input type="checkbox" id="rsM">Solo con più lotti</label>
+   <div style="display:flex;gap:8px"><button class="btn" id="rsPdf"><svg class="i" viewBox="0 0 24 24"><path d="M7 3h7l5 5v13H7z"/><path d="M14 3v5h5M10 14h6M10 17h4"/></svg>PDF</button><button class="btn g" id="rsCsv">Copia CSV</button></div>
+  </div>
+  <div class="kpis" id="rsKpi" style="margin-top:16px"></div>
+  <div id="rsList"></div>
+ </div>
+
+ <div data-panel="lotti">
+  <div class="card pad" style="display:grid;gap:10px"><label class="fl">Numero di lotto<input id="lotQ" type="search" placeholder="Scrivi il lotto o una sua parte" autocomplete="off"></label><p class="hint" style="margin:0">Mostra dove si trova il lotto (zaino o magazzino) e la sua storia. In caso di richiamo puoi bloccarlo: un lotto bloccato non viene più usato per scarichi e ripristini.</p></div>
+  <div id="lotRes" style="margin-top:16px"></div>
+ </div>
+
+ <div data-panel="inventario">
+  <div class="kpis" id="invKpi"></div>
+  <div class="card blk" style="margin-top:0"><header><h3>Conteggio proposto</h3><button class="btn g s" id="invNew">Nuova proposta</button><p id="invSub"></p></header><div id="invBox"></div>
+   <div class="pad" style="border-top:1px solid var(--line);display:grid;gap:10px"><div class="two"><label class="fl">Chi ha contato<input id="invOp" placeholder="Nome e cognome"></label><div></div></div><div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center"><button class="btn" id="invOk">Conferma conteggio</button><span class="hint" id="invMsg" role="status"></span></div></div></div>
+  <div class="card blk"><header><h3>Ultimi inventari</h3></header><div id="invHist"></div></div>
+ </div>
+
+ <div data-panel="scorte">
+  <div class="card pad" style="display:grid;gap:10px"><p style="margin:0">La scorta minima suggerita copre i consumi durante i tempi di consegna della farmacia, con un margine del 50%, e non scende mai sotto la quantità che serve per rifornire lo zaino una volta. La scorta ottimale aggiunge un mese di consumi.</p><p class="hint" id="scoInfo" style="margin:0"></p></div>
+  <div class="card blk"><header><h3>Proposte</h3><button class="btn s" id="scoAll" hidden>Applica tutte</button></header><div class="scroll"><table class="tbl" id="scoTbl"></table></div></div>
+ </div>
+
+ <div data-panel="rapporto">
+  <div class="card pad" style="display:flex;gap:12px;flex-wrap:wrap;align-items:end"><label class="fl" style="flex:0 1 220px">Mese<input type="month" id="rpM"></label><button class="btn" id="rpPdf"><svg class="i" viewBox="0 0 24 24"><path d="M7 3h7l5 5v13H7z"/><path d="M14 3v5h5M10 14h6M10 17h4"/></svg>PDF del rapporto</button><button class="btn g" id="rpCsv">Copia CSV</button></div>
+  <div class="kpis" id="rpKpi" style="margin-top:16px"></div>
+  <div class="card blk" style="margin-top:0"><header><h3>Smaltiti nel mese</h3></header><div class="scroll"><table class="tbl" id="rpWaste"></table></div></div>
+  <div class="card blk"><header><h3>Lotti a rischio nei prossimi 90 giorni</h3><p>Stima su consumi degli ultimi 90 giorni: i pezzi che probabilmente non verranno usati prima della scadenza. Valuta reso o scambio con la farmacia.</p></header><div class="scroll"><table class="tbl" id="rpRisk"></table></div></div>
+ </div>
+
+ <div data-panel="backup">
+  <div class="kpis" id="bakKpi"></div>
+  <div class="card pad form" style="max-width:680px">
+   <p style="margin:0">In questa versione i dati sono salvati solo su questo telefono. Fai un backup regolarmente: il file si reimporta qui o su un altro telefono, e serve anche per passare i dati a un collega.</p>
+   <div style="display:flex;gap:10px;flex-wrap:wrap"><button type="button" class="btn" id="bakOut"><svg class="i" viewBox="0 0 24 24"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>Esporta backup</button><label class="btn g" for="bakIn"><svg class="i" viewBox="0 0 24 24"><path d="M12 20V9M7 14l5-5 5 5M5 4h14"/></svg>Importa backup</label><input type="file" id="bakIn" accept=".json,application/json" hidden></div>
+   <div class="hint" id="bakMsg" role="status"></div>
+   <div id="bakConfirm" hidden class="stupbox"><p id="bakTxt"></p><div style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="btn" id="bakYes">Sostituisci i dati</button><button type="button" class="btn g" id="bakNo">Annulla</button></div></div>
+   <div style="border-top:1px solid var(--line);padding-top:14px;display:grid;gap:8px"><p class="small muted" style="margin:0">Ripristino iniziale: cancella tutti i dati di questo telefono e ricarica l'elenco della check list.</p><div><button type="button" class="btn g" id="bakReset">Riporta ai dati iniziali</button></div></div>
+  </div>
+ </div>
+
+ <div data-panel="impostazioni">
+  <form class="card pad form" id="cfgForm" style="max-width:680px">
+   <label>Nome base / mezzo<input id="cBase" placeholder="Es. Elisoccorso base di…"></label>
+   <label>Email della farmacia<input id="cMail" type="email" placeholder="farmacia@ospedale.it"></label>
+   <div class="two"><label>Preavviso scadenze (giorni)<input id="cGg" type="number" min="30" step="1"></label><label>Tempi di consegna farmacia (giorni)<input id="cLead" type="number" min="1" step="1"></label></div>
+   <label>Articoli per ogni conteggio di inventario<input id="cInv" type="number" min="3" step="1"></label>
+   <div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn">Salva impostazioni</button><button type="button" class="btn g" id="csv">Copia inventario (CSV)</button></div>
+   <div class="hint" id="cMsg" role="status"></div>
+  </form>
+ </div>
+</section>
+</main>
+
+<style>
+dialog{border:0;border-radius:18px;padding:0;width:min(580px,94vw);background:var(--card);color:var(--ink);box-shadow:0 24px 70px #0006}
+dialog::backdrop{background:#0b0c10b3;backdrop-filter:blur(3px)}
+.dlg{padding:22px;display:grid;gap:14px}.dlg h2{font-size:26px}
+.lots{border-top:1px solid var(--line);padding-top:10px;display:grid;gap:6px}
+.lotE{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr) 76px;gap:6px}.lotH{font-size:12.5px;color:var(--mut)}
+.dact{display:flex;gap:8px;flex-wrap:wrap}
+.toast{position:fixed;left:50%;top:16px;transform:translate(-50%,-8px);background:var(--deck);color:#fff;padding:11px 18px;border-radius:12px;font-weight:600;z-index:60;transition:opacity .25s,transform .25s;opacity:0;pointer-events:none;max-width:92vw;box-shadow:0 10px 30px #0005;border-left:4px solid #ff5d70}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+.undo{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:61;display:flex;gap:16px;align-items:center;background:var(--deck);color:#fff;padding:10px 12px 10px 18px;border-radius:12px;box-shadow:0 10px 30px #0006;max-width:94vw;font-weight:600}
+.undo button{background:none;border:0;color:#ff8fa0;font-weight:700;font-size:15px;min-height:40px;padding:0 8px}
+@media(max-width:760px){.undo{bottom:96px}}
+dialog.rf{width:min(660px,96vw);max-height:92vh;border:0;overflow:hidden}
+.rf form{display:flex;flex-direction:column;max-height:92vh}
+.rfHead{background:linear-gradient(135deg,#a50d26,#c8102e 55%,#e0213f);color:#fff;padding:18px 22px;display:flex;gap:14px;align-items:center}
+.rfHead svg{width:44px;height:44px;flex:none}.rfHead h2{font-size:30px;letter-spacing:.03em}.rfHead span{font-size:14px;opacity:.92;display:block;margin-top:3px}
+.rfBody{padding:16px 22px;overflow:auto;display:grid;gap:12px}
+.rfRow{display:grid;grid-template-columns:28px minmax(0,1fr) 88px;gap:12px;align-items:center;padding:9px 0;border-bottom:1px solid var(--line)}
+.rfH{font-size:12.5px;color:var(--mut);padding:0}.rfRow small{display:block;color:var(--mut);font-size:12.5px}
+.rf label{display:grid;gap:5px;font-weight:600;font-size:14px}
+.rfFoot{display:flex;gap:8px;justify-content:flex-end;padding:14px 22px;border-top:1px solid var(--line);background:var(--soft)}
+</style>
+<dialog id="dlg"><form class="dlg form" id="fForm">
+ <h2 id="fTitle">Nuovo articolo</h2>
+ <label>Nome<input id="fN" required placeholder="Es. Adrenalina 1 mg"></label>
+ <label>Dosaggio / forma / contenuto<input id="fD" placeholder="Es. 1 mg/1 ml fiala"></label>
+ <div class="two"><label>Tipo<select id="fT"><option value="farmaco">Farmaco</option><option value="materiale">Materiale</option></select></label><label>Unità<input id="fU" placeholder="pz"></label></div>
+ <label class="switch" style="font-size:14px"><input type="checkbox" id="fK">Stupefacente (registro con operatore e testimone)</label>
+ <label>Ubicazione<input id="fP" list="ubicList" placeholder="Zaino principale › Borsa farmaci › 1° spazio"></label><datalist id="ubicList"></datalist>
+ <div class="two"><label>Soglia / scorta minima<input id="fMin" type="number" min="0" required></label><label>Dotazione / scorta ottimale<input id="fOtt" type="number" min="1" required></label></div>
+ <div id="fLots"></div>
+ <div class="two" id="fInit"><label>Lotto iniziale<input id="fL"></label><label>Scadenza<input id="fS" type="date"></label></div>
+ <label id="fInitQ">Quantità iniziale<input id="fQ" type="number" min="0"></label>
+ <div class="dact"><button class="btn">Salva</button><button class="btn g" type="button" id="fClose">Annulla</button><button class="btn g" type="button" id="fDel" hidden>Elimina articolo</button></div>
+</form></dialog>
+<dialog id="stDlg"><form class="dlg form" id="stForm">
+ <h2>Movimento stupefacente</h2><p class="small muted" id="stTxt" style="margin:0"></p>
+ <div class="two"><label>Operatore<input id="stOp" required></label><label>Testimone<input id="stTe" required></label></div>
+ <div class="hint" id="stMsg" role="status"></div>
+ <div class="dact"><button class="btn">Conferma</button><button type="button" class="btn g" id="stNo">Annulla</button></div>
+</form></dialog>
+<dialog id="rfDlg" class="rf" aria-labelledby="rfTitle"><form id="rfForm">
+ <div class="rfHead"><svg viewBox="0 0 44 44" aria-hidden="true"><circle cx="22" cy="22" r="20" fill="#fff" opacity=".16"/><path d="M22 11v13" stroke="#fff" stroke-width="4" stroke-linecap="round"/><circle cx="22" cy="31.5" r="2.6" fill="#fff"/></svg><div><h2 id="rfTitle">RICHIESTA FARMACIA</h2><span id="rfSub"></span></div></div>
+ <div class="rfBody">
+  <p class="small" id="rfIntro" style="margin:0"></p>
+  <div class="rfRow rfH"><span></span><span>Articolo</span><span>Q.tà richiesta</span></div>
+  <div id="rfRows"></div>
+  <label>Aggiungi un altro articolo<select id="rfAdd"></select></label>
+  <label>Note<textarea id="rfNote" rows="3" placeholder="Es. urgente, consegna entro venerdì…"></textarea></label>
+  <label>Richiedente<input id="rfOp" placeholder="Nome e cognome"></label>
+  <div class="hint" id="rfMsg" role="status"></div>
+ </div>
+ <div class="rfFoot"><button type="button" class="btn g" id="rfLater">Più tardi</button><button class="btn" id="rfOk">OK – crea PDF</button></div>
+</form></dialog>
+<style>
+dialog.cam{width:100vw;max-width:100vw;height:100dvh;max-height:100dvh;margin:0;border-radius:0;background:#000;color:#fff;padding:0}
+dialog.cam::backdrop{background:#000}
+.camWrap{display:grid;grid-template-rows:auto minmax(0,1fr) auto;height:100%}
+.camTop{display:flex;align-items:center;gap:12px;padding:calc(12px + env(safe-area-inset-top)) 16px 12px;background:#111318}
+.camTop b{font:700 20px "Barlow Semi Condensed",sans-serif}.camTop span{margin-left:auto;font:700 24px "Barlow Semi Condensed",sans-serif;color:#7cc3e3}
+.camView{position:relative;overflow:hidden;background:#000}
+.camView video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.camFrame{position:absolute;left:50%;top:46%;width:min(64vw,320px);aspect-ratio:1;transform:translate(-50%,-50%);border-radius:20px;box-shadow:0 0 0 100vmax #0009;border:3px solid #fff;transition:border-color .15s,transform .15s}
+.camFrame.ok{border-color:#7cc3e3;transform:translate(-50%,-50%) scale(1.04)}
+.camLast{position:absolute;left:12px;right:12px;top:12px;text-align:center;font-weight:700;background:#111318d9;border-radius:12px;padding:8px 12px;min-height:1em}
+.camLast:empty{display:none}
+.camMsg{position:absolute;left:12px;right:12px;bottom:14px;text-align:center;font-weight:600;text-shadow:0 1px 4px #000}
+.camNo{position:absolute;inset:0;display:grid;place-items:center;padding:28px;text-align:center;color:#c3c8d1;background:#111318}
+.camBot{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;padding:14px 16px calc(14px + env(safe-area-inset-bottom));background:#111318}
+.camBot label.btn{cursor:pointer}
+</style>
+<dialog id="camDlg" class="cam" aria-label="Carico rapido con fotocamera"><div class="camWrap">
+ <div class="camTop"><b>Carico rapido</b><span id="camCount">0 pz</span></div>
+ <div class="camView"><video id="camVid" playsinline muted autoplay></video><div class="camFrame" id="camFrame"></div><div class="camLast" id="camLast"></div><p class="camMsg" id="camMsg"></p>
+  <div class="camNo" id="camNo" hidden><div><svg class="i" viewBox="0 0 24 24" style="width:44px;height:44px;margin-bottom:10px"><path d="M4 8.5A2.5 2.5 0 0 1 6.5 6H8l1.5-2h5L16 6h1.5A2.5 2.5 0 0 1 20 8.5v9a2.5 2.5 0 0 1-2.5 2.5h-11A2.5 2.5 0 0 1 4 17.5z"/><circle cx="12" cy="12.5" r="3.5"/></svg><p style="margin:0 0 6px;font-weight:700;color:#fff">Fotocamera dal vivo non disponibile qui</p><p style="margin:0">Tocca “Scatta una foto” per ogni confezione: il conteggio funziona allo stesso modo.</p></div></div></div>
+ <div class="camBot"><button type="button" class="btn" id="camOcr">Leggi la scritta</button><label class="btn g" for="camPhoto">Scatta una foto</label><input id="camPhoto" type="file" accept="image/*" hidden><button type="button" class="btn" id="camDone">Fine</button></div>
+</div></dialog>
+<div class="toast" id="toast" role="status"></div>
+<div class="undo" id="undo" hidden><span id="undoTxt"></span><button type="button" id="undoBtn">Annulla</button></div>
+
+<script type="application/json" id="seed">[{"nome":"ISOPRENALINA 0.2 mg","ubic":"Borsa frigo","tipo":"farmaco","unita":"pz","min":3,"ott":4,"ordine":1,"lotti":[{"l":"","s":"","q":4}],"id":"a001"},{"nome":"CLORFENAMINA MALEATO 10 mg","ubic":"Borsa frigo","tipo":"farmaco","unita":"pz","min":0,"ott":1,"ordine":2,"lotti":[{"l":"","s":"","q":1}],"id":"a002"},{"nome":"FUROSEMIDE 20 mg","ubic":"Borsa frigo","tipo":"farmaco","unita":"pz","min":1,"ott":2,"ordine":3,"lotti":[{"l":"","s":"","q":2}],"id":"a003"},{"nome":"ATROPINA 1 mg","ubic":"Borsa frigo","tipo":"farmaco","unita":"pz","min":0,"ott":1,"ordine":4,"lotti":[{"l":"","s":"","q":1}],"id":"a004"},{"nome":"NALOXONE 4 mg","ubic":"Borsa frigo","tipo":"farmaco","unita":"pz","min":1,"ott":2,"ordine":5,"lotti":[{"l":"","s":"","q":2}],"id":"a005"},{"nome":"LEVETIRACETAM 500 mg","ubic":"Borsa frigo","tipo":"farmaco","unita":"pz","min":1,"ott":2,"ordine":6,"lotti":[{"l":"","s":"","q":2}],"id":"a006"},{"nome":"OSSITOCINA 5 U.I.","ubic":"Borsa frigo","tipo":"farmaco","unita":"pz","min":1,"ott":2,"ordine":7,"lotti":[{"l":"","s":"","q":2}],"id":"a007"},{"nome":"ADRENALINA 1 mg","ubic":"Borsa frigo","tipo":"farmaco","unita":"pz","min":9,"ott":10,"ordine":8,"lotti":[{"l":"","s":"","q":10}],"id":"a008"},{"nome":"FLUMAZENIL 10 mg","ubic":"Borsa frigo","tipo":"farmaco","unita":"pz","min":0,"ott":1,"ordine":9,"lotti":[{"l":"","s":"","q":1}],"id":"a009"},{"nome":"GLUCOSIO 33%","ubic":"Borsa frigo","tipo":"farmaco","unita":"pz","min":1,"ott":2,"ordine":10,"lotti":[{"l":"","s":"","q":2}],"id":"a010"},{"nome":"NORADRENALINA 2 mg","ubic":"Borsa frigo","tipo":"farmaco","unita":"pz","min":1,"ott":2,"ordine":11,"lotti":[{"l":"","s":"","q":2}],"id":"a011"},{"nome":"PANTOPRAZOLO 40 mg","ubic":"Borsa frigo","tipo":"farmaco","unita":"pz","min":0,"ott":1,"ordine":12,"lotti":[{"l":"","s":"","q":1}],"id":"a012"},{"nome":"METOPROLOLO 5 mg","ubic":"Borsa frigo","tipo":"farmaco","unita":"pz","min":0,"ott":1,"ordine":13,"lotti":[{"l":"","s":"","q":1}],"id":"a013"},{"nome":"LABETALOLO","ubic":"Borsa frigo","tipo":"farmaco","unita":"pz","min":0,"ott":1,"ordine":14,"lotti":[{"l":"","s":"","q":1}],"id":"a014"},{"nome":"URAPIDIL 50 mg","ubic":"Borsa frigo","tipo":"farmaco","unita":"pz","min":1,"ott":2,"ordine":15,"lotti":[{"l":"","s":"","q":2}],"id":"a015"},{"nome":"SOL FIS 10 ml","ubic":"Borsa frigo","tipo":"farmaco","unita":"pz","min":1,"ott":2,"ordine":16,"lotti":[{"l":"","s":"","q":2}],"id":"a016"},{"nome":"EPARINA 25000 U.I.","ubic":"Borsa frigo","tipo":"farmaco","unita":"pz","min":1,"ott":2,"ordine":17,"lotti":[{"l":"","s":"","q":2}],"id":"a017"},{"nome":"LIDOCAINA 200 mg","ubic":"Borsa frigo","tipo":"farmaco","unita":"pz","min":1,"ott":2,"ordine":18,"lotti":[{"l":"","s":"","q":2}],"id":"a018"},{"nome":"SUGAMMADEX 500 mg","ubic":"Borsa frigo","tipo":"farmaco","unita":"pz","min":2,"ott":3,"ordine":19,"lotti":[{"l":"","s":"","q":3}],"id":"a019"},{"nome":"MAGNESIO SOLFATO 1 gr","ubic":"Borsa frigo","tipo":"farmaco","unita":"pz","min":0,"ott":1,"ordine":20,"lotti":[{"l":"","s":"","q":1}],"id":"a020"},{"nome":"ROCURONIO 50 mg","ubic":"Borsa frigo","tipo":"farmaco","unita":"pz","min":4,"ott":5,"ordine":21,"lotti":[{"l":"","s":"","q":5}],"id":"a021"},{"nome":"ACIDO TRANEXAMICO 500 mg","ubic":"Borsa frigo","tipo":"farmaco","unita":"pz","min":3,"ott":4,"ordine":22,"lotti":[{"l":"","s":"","q":4}],"id":"a022"},{"nome":"ONDASENTRONE 8 mg","ubic":"Borsa frigo","tipo":"farmaco","unita":"pz","min":1,"ott":2,"ordine":23,"lotti":[{"l":"","s":"","q":2}],"id":"a023"},{"nome":"MIDAZOLAM 15 mg","ubic":"Borsa frigo","tipo":"farmaco","unita":"pz","min":3,"ott":4,"ordine":24,"lotti":[{"l":"","s":"","q":4}],"id":"a024"},{"nome":"PROPOFOL 50 ml 1%","ubic":"Borsa frigo","tipo":"farmaco","unita":"pz","min":1,"ott":2,"ordine":25,"lotti":[{"l":"","s":"","q":2}],"id":"a025"},{"nome":"GLUCAGONE 1 mg","ubic":"Borsa frigo","tipo":"farmaco","unita":"pz","min":4,"ott":5,"ordine":26,"lotti":[{"l":"","s":"","q":5}],"id":"a026"},{"nome":"CALAMITA","ubic":"Borsa frigo","tipo":"materiale","unita":"pz","min":0,"ott":1,"ordine":27,"lotti":[{"l":"","s":"","q":1}],"id":"a027"},{"nome":"KETAMINA 100 mg","ubic":"Borsa frigo","tipo":"farmaco","unita":"pz","min":3,"ott":4,"ordine":28,"lotti":[{"l":"","s":"","q":4}],"id":"a028"},{"nome":"MORFINA 10 mg","ubic":"Borsa frigo","tipo":"farmaco","unita":"pz","min":1,"ott":2,"ordine":29,"lotti":[{"l":"","s":"","q":2}],"id":"a029"},{"nome":"FENTANIL 100 mcg","ubic":"Borsa frigo","tipo":"farmaco","unita":"pz","min":2,"ott":3,"ordine":30,"lotti":[{"l":"","s":"","q":3}],"id":"a030"},{"nome":"KETOROLAC 30 mg","ubic":"Borsa frigo","tipo":"farmaco","unita":"pz","min":0,"ott":1,"ordine":31,"lotti":[{"l":"","s":"","q":1}],"id":"a031"},{"nome":"TRINITRINA 5 mg","ubic":"Borsa frigo","tipo":"farmaco","unita":"pz","min":1,"ott":2,"ordine":32,"lotti":[{"l":"","s":"","q":2}],"id":"a032"},{"nome":"BETAMETASONE 4 mg","ubic":"Borsa frigo","tipo":"farmaco","unita":"pz","min":0,"ott":1,"ordine":33,"lotti":[{"l":"","s":"","q":1}],"id":"a033"},{"nome":"AMIODARONE 150 mg","ubic":"Borsa frigo","tipo":"farmaco","unita":"pz","min":1,"ott":2,"ordine":34,"lotti":[{"l":"","s":"","q":2}],"id":"a034"},{"nome":"CEFAZOLINA 1 gr","ubic":"Borsa frigo","tipo":"farmaco","unita":"pz","min":0,"ott":1,"ordine":35,"lotti":[{"l":"","s":"","q":1}],"id":"a035"},{"nome":"ESMOLOLO","ubic":"Borsa frigo","tipo":"farmaco","unita":"pz","min":1,"ott":2,"ordine":36,"lotti":[{"l":"","s":"","q":2}],"id":"a036"},{"nome":"INSULINA RAPIDA 100 U","ubic":"Borsa frigo","tipo":"farmaco","unita":"pz","min":0,"ott":1,"ordine":37,"lotti":[{"l":"","s":"","q":1}],"id":"a037"},{"nome":"FLECTADOL 500 mg","ubic":"Borsa frigo","tipo":"farmaco","unita":"pz","min":0,"ott":1,"ordine":38,"lotti":[{"l":"","s":"","q":1}],"id":"a038"},{"nome":"SOL FIS 100 ml","ubic":"Borsa frigo","tipo":"farmaco","unita":"pz","min":0,"ott":1,"ordine":39,"lotti":[{"l":"","s":"","q":1}],"id":"a039"},{"nome":"DEFLUSSORE CON MICROGOCCIOLATORE","ubic":"Borsa frigo","tipo":"materiale","unita":"pz","min":0,"ott":1,"ordine":40,"lotti":[{"l":"","s":"","q":1}],"id":"a040"},{"nome":"RUBINETTO","ubic":"Borsa frigo","tipo":"materiale","unita":"pz","min":0,"ott":1,"ordine":41,"lotti":[{"l":"","s":"","q":1}],"id":"a041"},{"nome":"AGHI CANULA N° 14 – 16 – 18 – 20","ubic":"Borsa frigo","tipo":"materiale","unita":"pz","min":1,"ott":2,"ordine":42,"lotti":[{"l":"","s":"","q":2}],"id":"a042"},{"nome":"SIRINGHE 20 – 10 CC","ubic":"Borsa frigo","tipo":"materiale","unita":"pz","min":1,"ott":2,"ordine":43,"lotti":[{"l":"","s":"","q":2}],"id":"a043"},{"nome":"SIRINGHE EPARINA","ubic":"Borsa frigo","tipo":"materiale","unita":"pz","min":1,"ott":2,"ordine":44,"lotti":[{"l":"","s":"","q":2}],"id":"a044"},{"nome":"MAD","ubic":"Borsa frigo","tipo":"materiale","unita":"pz","min":0,"ott":1,"ordine":45,"lotti":[{"l":"","s":"","q":1}],"id":"a045"},{"nome":"AGHI ROSA","ubic":"Borsa frigo","tipo":"materiale","unita":"pz","min":4,"ott":5,"ordine":46,"lotti":[{"l":"","s":"","q":5}],"id":"a046"},{"nome":"AGHI AZZURRI IM","ubic":"Borsa frigo","tipo":"materiale","unita":"pz","min":1,"ott":2,"ordine":47,"lotti":[{"l":"","s":"","q":2}],"id":"a047"},{"nome":"BENDA COADESIVA ALTA","ubic":"Borsa frigo","tipo":"materiale","unita":"pz","min":0,"ott":1,"ordine":48,"lotti":[{"l":"","s":"","q":1}],"id":"a048"},{"nome":"LACCIO EMOSTATICO","ubic":"Borsa frigo","tipo":"materiale","unita":"pz","min":0,"ott":1,"ordine":49,"lotti":[{"l":"","s":"","q":1}],"id":"a049"},{"nome":"CEROTTI IV 3000","ubic":"Borsa frigo","tipo":"materiale","unita":"pz","min":2,"ott":3,"ordine":50,"lotti":[{"l":"","s":"","q":3}],"id":"a050"},{"nome":"TOURNIQUET","ubic":"Zaino principale (impervio) › Tasca superiore","tipo":"materiale","unita":"pz","min":1,"ott":2,"ordine":51,"lotti":[{"l":"","s":"","q":2}],"id":"a051"},{"nome":"FORBICI ROBIN","ubic":"Zaino principale (impervio) › Tasca superiore","tipo":"materiale","unita":"pz","min":0,"ott":1,"ordine":52,"lotti":[{"l":"","s":"","q":1}],"id":"a052"},{"nome":"PACCHI GARZE","ubic":"Zaino principale (impervio) › Tasca superiore","tipo":"materiale","unita":"pz","min":1,"ott":2,"ordine":53,"lotti":[{"l":"","s":"","q":2}],"id":"a053"},{"nome":"METALLINA","ubic":"Zaino principale (impervio) › Tasca superiore","tipo":"materiale","unita":"pz","min":1,"ott":2,"ordine":54,"lotti":[{"l":"","s":"","q":2}],"id":"a054"},{"nome":"CONT. PER TAGLIENTI","ubic":"Zaino principale (impervio) › Tasca dx","tipo":"materiale","unita":"pz","min":0,"ott":1,"ordine":55,"lotti":[{"l":"","s":"","q":1}],"id":"a055"},{"nome":"TRAPANO E-ZIO","ubic":"Zaino principale (impervio) › Tasca dx › Kit intraossea (EZ-IO)","tipo":"materiale","unita":"pz","min":0,"ott":1,"ordine":56,"lotti":[{"l":"","s":"","q":1}],"id":"a056"},{"nome":"AGHI E-ZIO MIS 15 (ROSA)","ubic":"Zaino principale (impervio) › Tasca dx › Kit intraossea (EZ-IO)","tipo":"materiale","unita":"pz","min":0,"ott":1,"ordine":57,"lotti":[{"l":"","s":"","q":1}],"id":"a057"},{"nome":"AGHI E-ZIO MIS 25 (BLU)","ubic":"Zaino principale (impervio) › Tasca dx › Kit intraossea (EZ-IO)","tipo":"materiale","unita":"pz","min":0,"ott":1,"ordine":58,"lotti":[{"l":"","s":"","q":1}],"id":"a058"},{"nome":"AGHI E-ZIO MIS 45 (GIALLO)","ubic":"Zaino principale (impervio) › Tasca dx › Kit intraossea (EZ-IO)","tipo":"materiale","unita":"pz","min":0,"ott":1,"ordine":59,"lotti":[{"l":"","s":"","q":1}],"id":"a059"},{"nome":"APPLICATORE CON CLOREXIDINA 2%","ubic":"Zaino principale (impervio) › Tasca dx › Kit intraossea (EZ-IO)","tipo":"materiale","unita":"pz","min":0,"ott":1,"ordine":60,"lotti":[{"l":"","s":"","q":1}],"id":"a060"},{"nome":"CONTENITORE TAGLIENTI","ubic":"Zaino principale (impervio) › Tasca dx › Kit intraossea (EZ-IO)","tipo":"materiale","unita":"pz","min":0,"ott":1,"ordine":61,"lotti":[{"l":"","s":"","q":1}],"id":"a061"},{"nome":"FIALE LIDOCAINA","ubic":"Zaino principale (impervio) › Tasca dx › Kit intraossea (EZ-IO)","tipo":"farmaco","unita":"pz","min":0,"ott":1,"ordine":62,"lotti":[{"l":"","s":"","q":1}],"id":"a062"},{"nome":"FIALA FISOLOGICA","ubic":"Zaino principale (impervio) › Tasca dx › Kit intraossea (EZ-IO)","tipo":"farmaco","unita":"pz","min":0,"ott":1,"ordine":63,"lotti":[{"l":"","s":"","q":1}],"id":"a063"},{"nome":"SIRINGA 10 CC","ubic":"Zaino principale (impervio) › Tasca dx › Kit intraossea (EZ-IO)","tipo":"materiale","unita":"pz","min":0,"ott":1,"ordine":64,"lotti":[{"l":"","s":"","q":1}],"id":"a064"},{"nome":"AGHI ROSA","ubic":"Zaino principale (impervio) › Tasca dx › Kit intraossea (EZ-IO)","tipo":"materiale","unita":"pz","min":2,"ott":3,"ordine":65,"lotti":[{"l":"","s":"","q":3}],"id":"a065"},{"nome":"SACCHETTI RIFIUTI","ubic":"Zaino principale (impervio) › Tasca dx › Kit intraossea (EZ-IO)","tipo":"materiale","unita":"pz","min":1,"ott":2,"ordine":66,"lotti":[{"l":"","s":"","q":2}],"id":"a066"},{"nome":"I – GEL MISURA 3","ubic":"Zaino principale (impervio) › Tasca sx","tipo":"materiale","unita":"pz","min":0,"ott":1,"ordine":67,"lotti":[{"l":"","s":"","q":1}],"id":"a067"},{"nome":"I – GEL MISURA 4","ubic":"Zaino principale (impervio) › Tasca sx","tipo":"materiale","unita":"pz","min":0,"ott":1,"ordine":68,"lotti":[{"l":"","s":"","q":1}],"id":"a068"},{"nome":"I – GEL MISURA 5","ubic":"Zaino principale (impervio) › Tasca sx","tipo":"materiale","unita":"pz","min":0,"ott":1,"ordine":69,"lotti":[{"l":"","s":"","q":1}],"id":"a069"},{"nome":"SET UNICO","ubic":"Zaino principale (impervio) › Tasca anteriore","tipo":"materiale","unita":"pz","min":0,"ott":1,"ordine":70,"lotti":[{"l":"","s":"","q":1}],"id":"a070"},{"nome":"COPERTA TERMICA","ubic":"Zaino principale (impervio) › Tasca anteriore","tipo":"materiale","unita":"pz","min":0,"ott":1,"ordine":71,"lotti":[{"l":"","s":"","q":1}],"id":"a071"},{"nome":"SET CVC MONOLUME","ubic":"Zaino principale (impervio) › Tasca anteriore","tipo":"materiale","unita":"pz","min":0,"ott":1,"ordine":72,"lotti":[{"l":"","s":"","q":1}],"id":"a072"},{"nome":"MANICO LARINGO","ubic":"Zaino principale (impervio) › Vano principale › Sacca intubazione","tipo":"materiale","unita":"pz","min":0,"ott":1,"ordine":73,"lotti":[{"l":"","s":"","q":1}],"id":"a073"},{"nome":"LAMA LARING. MIS 2","ubic":"Zaino principale (impervio) › Vano principale › Sacca intubazione","tipo":"materiale","unita":"pz","min":0,"ott":1,"ordine":74,"lotti":[{"l":"","s":"","q":1}],"id":"a074"},{"nome":"LAMA LARING. MIS 3","ubic":"Zaino principale (impervio) › Vano principale › Sacca intubazione","tipo":"materiale","unita":"pz","min":0,"ott":1,"ordine":75,"lotti":[{"l":"","s":"","q":1}],"id":"a075"},{"nome":"LAMA LARING. MIS 4","ubic":"Zaino principale (impervio) › Vano principale › Sacca intubazione","tipo":"materiale","unita":"pz","min":1,"ott":2,"ordine":76,"lotti":[{"l":"","s":"","q":2}],"id":"a076"},{"nome":"TUBO ENDOTRACHEALE MIS. 6","ubic":"Zaino principale (impervio) › Vano principale › Sacca intubazione","tipo":"materiale","unita":"pz","min":0,"ott":1,"ordine":77,"lotti":[{"l":"","s":"","q":1}],"id":"a077"},{"nome":"TUBO ENDOTRACHEALE MIS. 6,5","ubic":"Zaino principale (impervio) › Vano principale › Sacca intubazione","tipo":"materiale","unita":"pz","min":0,"ott":1,"ordine":78,"lotti":[{"l":"","s":"","q":1}],"id":"a078"},{"nome":"TUBO ENDOTRACHEALE MIS. 7","ubic":"Zaino principale (impervio) › Vano principale › Sacca intubazione","tipo":"materiale","unita":"pz","min":0,"ott":1,"ordine":79,"lotti":[{"l":"","s":"","q":1}],"id":"a079"},{"nome":"TUBO ENDOTRACHEALE MIS. 7,5","ubic":"Zaino principale (impervio) › Vano principale › Sacca intubazione","tipo":"materiale","unita":"pz","min":0,"ott":1,"ordine":80,"lotti":[{"l":"","s":"","q":1}],"id":"a080"},{"nome":"TUBO ENDOTRACHEALE MIS. 8","ubic":"Zaino principale (impervio) › Vano principale › Sacca intubazione","tipo":"materiale","unita":"pz","min":0,"ott":1,"ordine":81,"lotti":[{"l":"","s":"","q":1}],"id":"a081"},{"nome":"TUBO ENDOTRACHEALE MIS. 8,5","ubic":"Zaino principale (impervio) › Vano principale › Sacca intubazione","tipo":"materiale","unita":"pz","min":0,"ott":1,"ordine":82,"lotti":[{"l":"","s":"","q":1}],"id":"a082"},{"nome":"FILTRO ANTIBATTERICO","ubic":"Zaino principale (impervio) › Vano principale › Sacca intubazione","tipo":"materiale","unita":"pz","min":0,"ott":1,"ordine":83,"lotti":[{"l":"","s":"","q":1}],"id":"a083"},{"nome":"CORRUGATO MOUNT","ubic":"Zaino principale (impervio) › Vano principale › Sacca intubazione","tipo":"materiale","unita":"pz","min":0,"ott":1,"ordine":84,"lotti":[{"l":"","s":"","q":1}],"id":"a084"},{"nome":"BOUGIE","ubic":"Zaino principale (impervio) › Vano principale › Sacca intubazione","tipo":"materiale","unita":"pz","min":0,"ott":1,"ordine":85,"lotti":[{"l":"","s":"","q":1}],"id":"a085"},{"nome":"GEL LUBRIFICANTE","ubic":"Zaino principale (impervio) › Vano principale › Sacca intubazione","tipo":"materiale","unita":"pz","min":0,"ott":1,"ordine":86,"lotti":[{"l":"","s":"","q":1}],"id":"a086"},{"nome":"PINZA MAGIL","ubic":"Zaino principale (impervio) › Vano principale › Sacca intubazione","tipo":"materiale","unita":"pz","min":0,"ott":1,"ordine":87,"lotti":[{"l":"","s":"","q":1}],"id":"a087"},{"nome":"BENDA COESIVA FISSAGGIO TUBO","ubic":"Zaino principale (impervio) › Vano principale › Sacca intubazione","tipo":"materiale","unita":"pz","min":0,"ott":1,"ordine":88,"lotti":[{"l":"","s":"","q":1}],"id":"a088"},{"nome":"NASTRO TELA","ubic":"Zaino principale (impervio) › Vano principale › Sacca intubazione","tipo":"materiale","unita":"pz","min":0,"ott":1,"ordine":89,"lotti":[{"l":"","s":"","q":1}],"id":"a089"},{"nome":"MANDRINO INTUBAZIONE MEDIO","ubic":"Zaino principale (impervio) › Vano principale › Sacca intubazione","tipo":"materiale","unita":"pz","min":0,"ott":1,"ordine":90,"lotti":[{"l":"","s":"","q":1}],"id":"a090"},{"nome":"SIRINGA 20 CC","ubic":"Zaino principale (impervio) › Vano principale › Sacca intubazione","tipo":"materiale","unita":"pz","min":0,"ott":1,"ordine":91,"lotti":[{"l":"","s":"","q":1}],"id":"a091"},{"nome":"SIRINGA 10 CC","ubic":"Zaino principale (impervio) › Vano principale › Sacca intubazione","tipo":"materiale","unita":"pz","min":0,"ott":1,"ordine":92,"lotti":[{"l":"","s":"","q":1}],"id":"a092"},{"nome":"VIDEOLARINGO","ubic":"Zaino principale (impervio) › Vano principale › Videolaringo","tipo":"materiale","unita":"pz","min":0,"ott":1,"ordine":93,"lotti":[{"l":"","s":"","q":1}],"id":"a093"},{"nome":"BATTERIA SCORTA","ubic":"Zaino principale (impervio) › Vano principale › Videolaringo","tipo":"materiale","unita":"pz","min":0,"ott":1,"ordine":94,"lotti":[{"l":"","s":"","q":1}],"id":"a094"},{"nome":"LAME MIS 1","ubic":"Zaino principale (impervio) › Vano principale › Videolaringo","tipo":"materiale","unita":"pz","min":0,"ott":1,"ordine":95,"lotti":[{"l":"","s":"","q":1}],"id":"a095"},{"nome":"LAME MIS 2","ubic":"Zaino principale (impervio) › Vano principale › Videolaringo","tipo":"materiale","unita":"pz","min":0,"ott":1,"ordine":96,"lotti":[{"l":"","s":"","q":1}],"id":"a096"},{"nome":"LAME MIS 3","ubic":"Zaino principale (impervio) › Vano principale › Videolaringo","tipo":"materiale","unita":"pz","min":0,"ott":1,"ordine":97,"lotti":[{"l":"","s":"","q":1}],"id":"a097"},{"nome":"LAME MIS 4","ubic":"Zaino principale (impervio) › Vano principale › Videolaringo","tipo":"materiale","unita":"pz","min":0,"ott":1,"ordine":98,"lotti":[{"l":"","s":"","q":1}],"id":"a098"},{"nome":"LAME MIS X","ubic":"Zaino principale (impervio) › Vano principale › Videolaringo","tipo":"materiale","unita":"pz","min":0,"ott":1,"ordine":99,"lotti":[{"l":"","s":"","q":1}],"id":"a099"},{"nome":"METILPREDNISOLONE SODIO SUCCINATO 125 mg","ubic":"Zaino principale (impervio) › Vano principale › Borsa farmaci › 1° spazio","tipo":"farmaco","unita":"pz","min":1,"ott":2,"ordine":100,"lotti":[{"l":"","s":"","q":2}],"id":"a100"},{"nome":"FLUMAZENIL 1mg","ubic":"Zaino principale (impervio) › Vano principale › Borsa farmaci › 1° spazio","tipo":"farmaco","unita":"pz","min":0,"ott":1,"ordine":101,"lotti":[{"l":"","s":"","q":1}],"id":"a101"},{"nome":"LABETALOLO 100 mg","ubic":"Zaino principale (impervio) › Vano principale › Borsa farmaci › 1° spazio","tipo":"farmaco","unita":"pz","min":0,"ott":1,"ordine":102,"lotti":[{"l":"","s":"","q":1}],"id":"a102"},{"nome":"DOBUTAMINA 250 mg","ubic":"Zaino principale (impervio) › Vano principale › Borsa farmaci › 1° spazio","tipo":"farmaco","unita":"pz","min":0,"ott":1,"ordine":103,"lotti":[{"l":"","s":"","q":1}],"id":"a103"},{"nome":"FLECTADOL 500 mg","ubic":"Zaino principale (impervio) › Vano principale › Borsa farmaci › 1° spazio","tipo":"farmaco","unita":"pz","min":0,"ott":1,"ordine":104,"lotti":[{"l":"","s":"","q":1}],"id":"a104"},{"nome":"SODIO BICARBONATO FLACONE 100 ML","ubic":"Zaino principale (impervio) › Vano principale › Borsa farmaci › 1° spazio","tipo":"farmaco","unita":"pz","min":0,"ott":1,"ordine":105,"lotti":[{"l":"","s":"","q":1}],"id":"a105"},{"nome":"AMIODARONE 150 mg","ubic":"Zaino principale (impervio) › Vano principale › Borsa farmaci › 2° spazio","tipo":"farmaco","unita":"pz","min":1,"ott":2,"ordine":106,"lotti":[{"l":"","s":"","q":2}],"id":"a106"},{"nome":"METOPROLOLO 5 mg","ubic":"Zaino principale (impervio) › Vano principale › Borsa farmaci › 2° spazio","tipo":"farmaco","unita":"pz","min":0,"ott":1,"ordine":107,"lotti":[{"l":"","s":"","q":1}],"id":"a107"},{"nome":"TRINITRINA 5 mg","ubic":"Zaino principale (impervio) › Vano principale › Borsa farmaci › 2° spazio","tipo":"farmaco","unita":"pz","min":1,"ott":2,"ordine":108,"lotti":[{"l":"","s":"","q":2}],"id":"a108"},{"nome":"FUROSEMIDE 20 mg","ubic":"Zaino principale (impervio) › Vano principale › Borsa farmaci › 2° spazio","tipo":"farmaco","unita":"pz","min":3,"ott":4,"ordine":109,"lotti":[{"l":"","s":"","q":4}],"id":"a109"},{"nome":"ADENOSINA 6 mg","ubic":"Zaino principale (impervio) › Vano principale › Borsa farmaci › 3° spazio","tipo":"farmaco","unita":"pz","min":5,"ott":6,"ordine":110,"lotti":[{"l":"","s":"","q":6}],"id":"a110"},{"nome":"KETOROLAC 30 mg","ubic":"Zaino principale (impervio) › Vano principale › Borsa farmaci › 3° spazio","tipo":"farmaco","unita":"pz","min":1,"ott":2,"ordine":111,"lotti":[{"l":"","s":"","q":2}],"id":"a111"},{"nome":"CLORFENAMINA MALEATO 10 mg","ubic":"Zaino principale (impervio) › Vano principale › Borsa farmaci › 3° spazio","tipo":"farmaco","unita":"pz","min":1,"ott":2,"ordine":112,"lotti":[{"l":"","s":"","q":2}],"id":"a112"},{"nome":"ACIDO TRANEXAMICO 500 mg","ubic":"Zaino principale (impervio) › Vano principale › Borsa farmaci › 3° spazio","tipo":"farmaco","unita":"pz","min":3,"ott":4,"ordine":113,"lotti":[{"l":"","s":"","q":4}],"id":"a113"},{"nome":"VERAPAMIL 5 mg","ubic":"Zaino principale (impervio) › Vano principale › Borsa farmaci › 3° spazio","tipo":"farmaco","unita":"pz","min":1,"ott":2,"ordine":114,"lotti":[{"l":"","s":"","q":2}],"id":"a114"},{"nome":"ONDASENTRONE 8 mg","ubic":"Zaino principale (impervio) › Vano principale › Borsa farmaci › 4° spazio","tipo":"farmaco","unita":"pz","min":1,"ott":2,"ordine":115,"lotti":[{"l":"","s":"","q":2}],"id":"a115"},{"nome":"MIDAZOLAM 15 mg","ubic":"Zaino principale (impervio) › Vano principale › Borsa farmaci › 4° spazio","tipo":"farmaco","unita":"pz","min":2,"ott":3,"ordine":116,"lotti":[{"l":"","s":"","q":3}],"id":"a116"},{"nome":"BETAMETASONE 4 mg","ubic":"Zaino principale (impervio) › Vano principale › Borsa farmaci › 4° spazio","tipo":"farmaco","unita":"pz","min":1,"ott":2,"ordine":117,"lotti":[{"l":"","s":"","q":2}],"id":"a117"},{"nome":"NALOXONE 4 mg","ubic":"Zaino principale (impervio) › Vano principale › Borsa farmaci › 4° spazio","tipo":"farmaco","unita":"pz","min":2,"ott":3,"ordine":118,"lotti":[{"l":"","s":"","q":3}],"id":"a118"},{"nome":"ATROPINA 1mg","ubic":"Zaino principale (impervio) › Vano principale › Borsa farmaci › 5° spazio","tipo":"farmaco","unita":"pz","min":2,"ott":3,"ordine":119,"lotti":[{"l":"","s":"","q":3}],"id":"a119"},{"nome":"CALCIO GLUCONATO 1 gr","ubic":"Zaino principale (impervio) › Vano principale › Borsa farmaci › 5° spazio","tipo":"farmaco","unita":"pz","min":2,"ott":3,"ordine":120,"lotti":[{"l":"","s":"","q":3}],"id":"a120"},{"nome":"MAGNESIO SOLFATO 1 gr","ubic":"Zaino principale (impervio) › Vano principale › Borsa farmaci › 5° spazio","tipo":"farmaco","unita":"pz","min":1,"ott":2,"ordine":121,"lotti":[{"l":"","s":"","q":2}],"id":"a121"},{"nome":"SOL FIS 10 ml","ubic":"Zaino principale (impervio) › Vano principale › Borsa farmaci › 6° spazio","tipo":"farmaco","unita":"pz","min":1,"ott":2,"ordine":122,"lotti":[{"l":"","s":"","q":2}],"id":"a122"},{"nome":"CEFAZOLINA 1 gr","ubic":"Zaino principale (impervio) › Vano principale › Borsa farmaci › 6° spazio","tipo":"farmaco","unita":"pz","min":0,"ott":1,"ordine":123,"lotti":[{"l":"","s":"","q":1}],"id":"a123"},{"nome":"METILTIONINIO CLORURO","ubic":"Zaino principale (impervio) › Vano principale › Borsa farmaci › 6° spazio","tipo":"farmaco","unita":"pz","min":1,"ott":2,"ordine":124,"lotti":[{"l":"","s":"","q":2}],"id":"a124"},{"nome":"GLUCOSIO 33%","ubic":"Zaino principale (impervio) › Vano principale › Borsa farmaci › 6° spazio","tipo":"farmaco","unita":"pz","min":1,"ott":2,"ordine":125,"lotti":[{"l":"","s":"","q":2}],"id":"a125"},{"nome":"ESMOLOLO 100 mg","ubic":"Zaino principale (impervio) › Vano principale › Borsa farmaci › 6° spazio","tipo":"farmaco","unita":"pz","min":1,"ott":2,"ordine":126,"lotti":[{"l":"","s":"","q":2}],"id":"a126"},{"nome":"SOL FIS 100 ml","ubic":"Zaino principale (impervio) › Vano principale › Sacca infusione","tipo":"farmaco","unita":"pz","min":1,"ott":2,"ordine":127,"lotti":[{"l":"","s":"","q":2}],"id":"a127"},{"nome":"SOL FIS 250 ml","ubic":"Zaino principale (impervio) › Vano principale › Sacca infusione","tipo":"farmaco","unita":"pz","min":1,"ott":2,"ordine":128,"lotti":[{"l":"","s":"","q":2}],"id":"a128"},{"nome":"GLUCOSATA 5% 250 ml","ubic":"Zaino principale (impervio) › Vano principale › Sacca infusione","tipo":"farmaco","unita":"pz","min":0,"ott":1,"ordine":129,"lotti":[{"l":"","s":"","q":1}],"id":"a129"},{"nome":"DEFLUSSORE CON MICROGOCCIOLATORE","ubic":"Zaino principale (impervio) › Vano principale › Sacca infusione","tipo":"materiale","unita":"pz","min":0,"ott":1,"ordine":130,"lotti":[{"l":"","s":"","q":1}],"id":"a130"},{"nome":"DEFLUSSORE","ubic":"Zaino principale (impervio) › Vano principale › Sacca infusione","tipo":"materiale","unita":"pz","min":0,"ott":1,"ordine":131,"lotti":[{"l":"","s":"","q":1}],"id":"a131"},{"nome":"AGHI CANULA 14G","ubic":"Zaino principale (impervio) › Vano principale › Sacca infusione","tipo":"materiale","unita":"pz","min":1,"ott":2,"ordine":132,"lotti":[{"l":"","s":"","q":2}],"id":"a132"},{"nome":"AGHI CANULA 16G","ubic":"Zaino principale (impervio) › Vano principale › Sacca infusione","tipo":"materiale","unita":"pz","min":1,"ott":2,"ordine":133,"lotti":[{"l":"","s":"","q":2}],"id":"a133"},{"nome":"AGHI CANULA 18G","ubic":"Zaino principale (impervio) › Vano principale › Sacca infusione","tipo":"materiale","unita":"pz","min":1,"ott":2,"ordine":134,"lotti":[{"l":"","s":"","q":2}],"id":"a134"},{"nome":"AGHI CANULA 20G","ubic":"Zaino principale (impervio) › Vano principale › Sacca infusione","tipo":"materiale","unita":"pz","min":1,"ott":2,"ordine":135,"lotti":[{"l":"","s":"","q":2}],"id":"a135"},{"nome":"AGHI CANULA 22G","ubic":"Zaino principale (impervio) › Vano principale › Sacca infusione","tipo":"materiale","unita":"pz","min":1,"ott":2,"ordine":136,"lotti":[{"l":"","s":"","q":2}],"id":"a136"},{"nome":"LACCIO EMOSTATICO","ubic":"Zaino principale (impervio) › Vano principale › Sacca infusione","tipo":"materiale","unita":"pz","min":0,"ott":1,"ordine":137,"lotti":[{"l":"","s":"","q":1}],"id":"a137"},{"nome":"CEROTTO TELA 2,5 CM","ubic":"Zaino principale (impervio) › Vano principale › Sacca infusione","tipo":"materiale","unita":"pz","min":0,"ott":1,"ordine":138,"lotti":[{"l":"","s":"","q":1}],"id":"a138"},{"nome":"RUBINETTI TRE VIE","ubic":"Zaino principale (impervio) › Vano principale › Sacca infusione","tipo":"materiale","unita":"pz","min":1,"ott":2,"ordine":139,"lotti":[{"l":"","s":"","q":2}],"id":"a139"},{"nome":"SIRINGA 10 CC","ubic":"Zaino principale (impervio) › Vano principale › Sacca infusione","tipo":"materiale","unita":"pz","min":1,"ott":2,"ordine":140,"lotti":[{"l":"","s":"","q":2}],"id":"a140"},{"nome":"SIRINGA 20 CC","ubic":"Zaino principale (impervio) › Vano principale › Sacca infusione","tipo":"materiale","unita":"pz","min":1,"ott":2,"ordine":141,"lotti":[{"l":"","s":"","q":2}],"id":"a141"},{"nome":"MAD","ubic":"Zaino principale (impervio) › Vano principale › Sacca infusione","tipo":"materiale","unita":"pz","min":0,"ott":1,"ordine":142,"lotti":[{"l":"","s":"","q":1}],"id":"a142"},{"nome":"AGHI ROSA DILUIZ.","ubic":"Zaino principale (impervio) › Vano principale › Sacca infusione","tipo":"materiale","unita":"pz","min":4,"ott":5,"ordine":143,"lotti":[{"l":"","s":"","q":5}],"id":"a143"},{"nome":"CEROTTO IV 3000","ubic":"Zaino principale (impervio) › Vano principale › Sacca infusione","tipo":"materiale","unita":"pz","min":2,"ott":3,"ordine":144,"lotti":[{"l":"","s":"","q":3}],"id":"a144"},{"nome":"TAPPO AGOCANULA","ubic":"Zaino principale (impervio) › Vano principale › Sacca infusione","tipo":"materiale","unita":"pz","min":1,"ott":2,"ordine":145,"lotti":[{"l":"","s":"","q":2}],"id":"a145"},{"nome":"FIBRINOGENO 1,5 gr","ubic":"Zaino principale (impervio) › Retro frontale › Sacca gialla trasparente","tipo":"farmaco","unita":"pz","min":0,"ott":1,"ordine":146,"lotti":[{"l":"","s":"","q":1}],"id":"a146"},{"nome":"GUANTI STERILI MIS. 6,5","ubic":"Zaino principale (impervio) › Retro frontale › Sacca gialla trasparente","tipo":"materiale","unita":"pz","min":0,"ott":1,"ordine":147,"lotti":[{"l":"","s":"","q":1}],"id":"a147"},{"nome":"GUANTI STERILI MIS. 7","ubic":"Zaino principale (impervio) › Retro frontale › Sacca gialla trasparente","tipo":"materiale","unita":"pz","min":0,"ott":1,"ordine":148,"lotti":[{"l":"","s":"","q":1}],"id":"a148"},{"nome":"GUANTI STERILI MIS. 8","ubic":"Zaino principale (impervio) › Retro frontale › Sacca gialla trasparente","tipo":"materiale","unita":"pz","min":0,"ott":1,"ordine":149,"lotti":[{"l":"","s":"","q":1}],"id":"a149"},{"nome":"SFIGMOMANOMETRO","ubic":"Zaino principale (impervio) › Retro frontale › Sacca rossa trasparente","tipo":"materiale","unita":"pz","min":0,"ott":1,"ordine":150,"lotti":[{"l":"","s":"","q":1}],"id":"a150"},{"nome":"FONENDOSCOPIO","ubic":"Zaino principale (impervio) › Retro frontale › Sacca rossa trasparente","tipo":"materiale","unita":"pz","min":0,"ott":1,"ordine":151,"lotti":[{"l":"","s":"","q":1}],"id":"a151"},{"nome":"SET GLICEMIA","dett":"Apparecchio, strisce reattive, pungidito","ubic":"Zaino principale (impervio) › Retro frontale › Sacca rossa trasparente","tipo":"materiale","unita":"pz","min":0,"ott":1,"ordine":152,"lotti":[{"l":"","s":"","q":1}],"id":"a152"},{"nome":"PALLONE AUTOESPANDIBILE","ubic":"Zaino principale (impervio) › Retro frontale › Sacca blu trasparente (ventilazione)","tipo":"materiale","unita":"pz","min":0,"ott":1,"ordine":153,"lotti":[{"l":"","s":"","q":1}],"id":"a153"},{"nome":"MASCHERA VENTILAZIONE MIS 3/4","ubic":"Zaino principale (impervio) › Retro frontale › Sacca blu trasparente (ventilazione)","tipo":"materiale","unita":"pz","min":0,"ott":1,"ordine":154,"lotti":[{"l":"","s":"","q":1}],"id":"a154"},{"nome":"MASCHERA VENTILAZIONE MIS 5","ubic":"Zaino principale (impervio) › Retro frontale › Sacca blu trasparente (ventilazione)","tipo":"materiale","unita":"pz","min":0,"ott":1,"ordine":155,"lotti":[{"l":"","s":"","q":1}],"id":"a155"},{"nome":"MASCHERA VENTILAZIONE MIS 6","ubic":"Zaino principale (impervio) › Retro frontale › Sacca blu trasparente (ventilazione)","tipo":"materiale","unita":"pz","min":0,"ott":1,"ordine":156,"lotti":[{"l":"","s":"","q":1}],"id":"a156"},{"nome":"TUBO RACCORDO OSSIGENO","ubic":"Zaino principale (impervio) › Retro frontale › Sacca blu trasparente (ventilazione)","tipo":"materiale","unita":"pz","min":0,"ott":1,"ordine":157,"lotti":[{"l":"","s":"","q":1}],"id":"a157"},{"nome":"RESERVOIR ADULTO","ubic":"Zaino principale (impervio) › Retro frontale › Sacca blu trasparente (ventilazione)","tipo":"materiale","unita":"pz","min":0,"ott":1,"ordine":158,"lotti":[{"l":"","s":"","q":1}],"id":"a158"},{"nome":"TUBO CORRUGATO","ubic":"Zaino principale (impervio) › Retro frontale › Sacca blu trasparente (ventilazione)","tipo":"materiale","unita":"pz","min":0,"ott":1,"ordine":159,"lotti":[{"l":"","s":"","q":1}],"id":"a159"},{"nome":"FILTRO ANTIBATTERICO","ubic":"Zaino principale (impervio) › Retro frontale › Sacca blu trasparente (ventilazione)","tipo":"materiale","unita":"pz","min":0,"ott":1,"ordine":160,"lotti":[{"l":"","s":"","q":1}],"id":"a160"},{"nome":"CANULE DI MAYO MIS. 3","ubic":"Zaino principale (impervio) › Retro frontale › Sacca blu trasparente (ventilazione)","tipo":"materiale","unita":"pz","min":0,"ott":1,"ordine":161,"lotti":[{"l":"","s":"","q":1}],"id":"a161"},{"nome":"CANULE DI MAYO MIS. 4","ubic":"Zaino principale (impervio) › Retro frontale › Sacca blu trasparente (ventilazione)","tipo":"materiale","unita":"pz","min":0,"ott":1,"ordine":162,"lotti":[{"l":"","s":"","q":1}],"id":"a162"},{"nome":"CANULE DI MAYO MIS. 5","ubic":"Zaino principale (impervio) › Retro frontale › Sacca blu trasparente (ventilazione)","tipo":"materiale","unita":"pz","min":0,"ott":1,"ordine":163,"lotti":[{"l":"","s":"","q":1}],"id":"a163"},{"nome":"PACCHI GARZE","ubic":"Zaino principale (impervio) › Retro frontale › Sacca viola trasparente (medicazione)","tipo":"materiale","unita":"pz","min":2,"ott":3,"ordine":164,"lotti":[{"l":"","s":"","q":3}],"id":"a164"},{"nome":"TELINO STERILE","ubic":"Zaino principale (impervio) › Retro frontale › Sacca viola trasparente (medicazione)","tipo":"materiale","unita":"pz","min":0,"ott":1,"ordine":165,"lotti":[{"l":"","s":"","q":1}],"id":"a165"},{"nome":"BENDA COESIVA ALTA","ubic":"Zaino principale (impervio) › Retro frontale › Sacca viola trasparente (medicazione)","tipo":"materiale","unita":"pz","min":1,"ott":2,"ordine":166,"lotti":[{"l":"","s":"","q":2}],"id":"a166"},{"nome":"SET CHIRURGICO","dett":"Bisturi, pinza anatomica, pinza chirurgica, forbici, porta aghi, mosquito, klemmer grossa, fili sutura 0-00-vycril, steristrip","ubic":"Zaino principale (impervio) › Retro frontale › Sacca viola trasparente (medicazione)","tipo":"materiale","unita":"pz","min":0,"ott":1,"ordine":167,"lotti":[{"l":"","s":"","q":1}],"id":"a167"},{"nome":"RINGER 500 ML","ubic":"Secondo zaino","tipo":"farmaco","unita":"pz","min":0,"ott":1,"ordine":168,"lotti":[{"l":"","s":"","q":1}],"id":"a168"},{"nome":"SOL FIS 100 ml","ubic":"Secondo zaino","tipo":"farmaco","unita":"pz","min":1,"ott":2,"ordine":169,"lotti":[{"l":"","s":"","q":2}],"id":"a169"},{"nome":"SOL FIS 250 ml","ubic":"Secondo zaino","tipo":"farmaco","unita":"pz","min":1,"ott":2,"ordine":170,"lotti":[{"l":"","s":"","q":2}],"id":"a170"},{"nome":"PARACETAMOLO 1gr","ubic":"Secondo zaino","tipo":"farmaco","unita":"pz","min":0,"ott":1,"ordine":171,"lotti":[{"l":"","s":"","q":1}],"id":"a171"},{"nome":"MASCHERA RESERVOIR ADULTI","ubic":"Secondo zaino › Ossigenoterapia / aerosol (sacca blu)","tipo":"materiale","unita":"pz","min":0,"ott":1,"ordine":172,"lotti":[{"l":"","s":"","q":1}],"id":"a172"},{"nome":"MASCHERA AEROSOL ADULTI","ubic":"Secondo zaino › Ossigenoterapia / aerosol (sacca blu)","tipo":"materiale","unita":"pz","min":0,"ott":1,"ordine":173,"lotti":[{"l":"","s":"","q":1}],"id":"a173"},{"nome":"NEBULIZZATORE","ubic":"Secondo zaino › Ossigenoterapia / aerosol (sacca blu)","tipo":"materiale","unita":"pz","min":0,"ott":1,"ordine":174,"lotti":[{"l":"","s":"","q":1}],"id":"a174"},{"nome":"TUBO OSSIGENO","ubic":"Secondo zaino › Ossigenoterapia / aerosol (sacca blu)","tipo":"materiale","unita":"pz","min":0,"ott":1,"ordine":175,"lotti":[{"l":"","s":"","q":1}],"id":"a175"},{"nome":"MASCHERA VENTURI","ubic":"Secondo zaino › Ossigenoterapia / aerosol (sacca blu)","tipo":"materiale","unita":"pz","min":0,"ott":1,"ordine":176,"lotti":[{"l":"","s":"","q":1}],"id":"a176"},{"nome":"SALBUTAMOLO IPRATROPIO BROMURO gtt","ubic":"Secondo zaino › Ossigenoterapia / aerosol (sacca blu)","tipo":"farmaco","unita":"pz","min":0,"ott":1,"ordine":177,"lotti":[{"l":"","s":"","q":1}],"id":"a177"},{"nome":"SALBUTAMOLO SPRAY","ubic":"Secondo zaino › Ossigenoterapia / aerosol (sacca blu)","tipo":"farmaco","unita":"pz","min":0,"ott":1,"ordine":178,"lotti":[{"l":"","s":"","q":1}],"id":"a178"},{"nome":"SIRINGA 10 ml","ubic":"Secondo zaino › Ossigenoterapia / aerosol (sacca blu)","tipo":"materiale","unita":"pz","min":0,"ott":1,"ordine":179,"lotti":[{"l":"","s":"","q":1}],"id":"a179"},{"nome":"AGHI ROSA DILUIZIONE","ubic":"Secondo zaino › Ossigenoterapia / aerosol (sacca blu)","tipo":"materiale","unita":"pz","min":1,"ott":2,"ordine":180,"lotti":[{"l":"","s":"","q":2}],"id":"a180"},{"nome":"SOL FIS 10 ml","ubic":"Secondo zaino › Ossigenoterapia / aerosol (sacca blu)","tipo":"farmaco","unita":"pz","min":1,"ott":2,"ordine":181,"lotti":[{"l":"","s":"","q":2}],"id":"a181"},{"nome":"SIRINGA 60 ml","ubic":"Secondo zaino › Sacca gialla","tipo":"materiale","unita":"pz","min":1,"ott":2,"ordine":182,"lotti":[{"l":"","s":"","q":2}],"id":"a182"},{"nome":"PROLUNGA SPIRALE","ubic":"Secondo zaino › Sacca gialla","tipo":"materiale","unita":"pz","min":1,"ott":2,"ordine":183,"lotti":[{"l":"","s":"","q":2}],"id":"a183"},{"nome":"GARZE MEDICATE PER USTIONI","ubic":"Secondo zaino › Sacca gialla","tipo":"materiale","unita":"pz","min":7,"ott":8,"ordine":184,"lotti":[{"l":"","s":"","q":8}],"id":"a184"},{"nome":"TERMOMETRO","ubic":"Secondo zaino › Sacca gialla","tipo":"materiale","unita":"pz","min":0,"ott":1,"ordine":185,"lotti":[{"l":"","s":"","q":1}],"id":"a185"},{"nome":"SET EGA","dett":"Stampante, siringhe eparinate, bigem tem cards, modulo ega, rotolo stampante scorta","ubic":"Secondo zaino › Sacca EGA","tipo":"materiale","unita":"pz","min":0,"ott":1,"ordine":186,"lotti":[{"l":"","s":"","q":1}],"id":"a186"},{"nome":"T-POD","ubic":"Secondo zaino › Sacca EGA","tipo":"materiale","unita":"pz","min":0,"ott":1,"ordine":187,"lotti":[{"l":"","s":"","q":1}],"id":"a187"},{"nome":"SPREMISACCA","ubic":"Secondo zaino › Tasca rete","tipo":"materiale","unita":"pz","min":0,"ott":1,"ordine":188,"lotti":[{"l":"","s":"","q":1}],"id":"a188"},{"nome":"SACCHETTI RACCOLTA","ubic":"Secondo zaino › Tasca rete","tipo":"materiale","unita":"pz","min":1,"ott":2,"ordine":189,"lotti":[{"l":"","s":"","q":2}],"id":"a189"},{"nome":"CATETERE VESCICALE","ubic":"Secondo zaino › Tasca rete","tipo":"materiale","unita":"pz","min":0,"ott":1,"ordine":190,"lotti":[{"l":"","s":"","q":1}],"id":"a190"},{"nome":"SONDINO NASOGASTRICO","ubic":"Secondo zaino › Tasca rete","tipo":"materiale","unita":"pz","min":0,"ott":1,"ordine":191,"lotti":[{"l":"","s":"","q":1}],"id":"a191"},{"nome":"POMATA DI LIDOCAINA","ubic":"Secondo zaino › Tasca rete","tipo":"farmaco","unita":"pz","min":0,"ott":1,"ordine":192,"lotti":[{"l":"","s":"","q":1}],"id":"a192"},{"nome":"ACIDO TRANEXAMICO 500 mg","area":"magazzino","ubic":"Magazzino › Farmaci","tipo":"farmaco","unita":"pz","min":8,"ott":16,"ordine":1001,"chiavi":["ACIDOTRANEXAMICO500MG"],"daInv":true,"lotti":[],"id":"m001"},{"nome":"ADENOSINA 6 mg","area":"magazzino","ubic":"Magazzino › Farmaci","tipo":"farmaco","unita":"pz","min":6,"ott":12,"ordine":1002,"chiavi":["ADENOSINA6MG"],"daInv":true,"lotti":[],"id":"m002"},{"nome":"ADRENALINA 1 mg","area":"magazzino","ubic":"Magazzino › Farmaci","tipo":"farmaco","unita":"pz","min":10,"ott":20,"ordine":1003,"chiavi":["ADRENALINA1MG"],"daInv":true,"lotti":[],"id":"m003"},{"nome":"AMIODARONE 150 mg","area":"magazzino","ubic":"Magazzino › Farmaci","tipo":"farmaco","unita":"pz","min":4,"ott":8,"ordine":1004,"chiavi":["AMIODARONE150MG"],"daInv":true,"lotti":[],"id":"m004"},{"nome":"ATROPINA 1 mg","area":"magazzino","ubic":"Magazzino › Farmaci","tipo":"farmaco","unita":"pz","min":4,"ott":8,"ordine":1005,"chiavi":["ATROPINA1MG"],"daInv":true,"lotti":[],"id":"m005"},{"nome":"BETAMETASONE 4 mg","area":"magazzino","ubic":"Magazzino › Farmaci","tipo":"farmaco","unita":"pz","min":3,"ott":6,"ordine":1006,"chiavi":["BETAMETASONE4MG"],"daInv":true,"lotti":[],"id":"m006"},{"nome":"CALCIO GLUCONATO 1 gr","area":"magazzino","ubic":"Magazzino › Farmaci","tipo":"farmaco","unita":"pz","min":3,"ott":6,"ordine":1007,"chiavi":["CALCIOGLUCONATO1GR"],"daInv":true,"lotti":[],"id":"m007"},{"nome":"CEFAZOLINA 1 gr","area":"magazzino","ubic":"Magazzino › Farmaci","tipo":"farmaco","unita":"pz","min":2,"ott":4,"ordine":1008,"chiavi":["CEFAZOLINA1GR"],"daInv":true,"lotti":[],"id":"m008"},{"nome":"CLORFENAMINA MALEATO 10 mg","area":"magazzino","ubic":"Magazzino › Farmaci","tipo":"farmaco","unita":"pz","min":3,"ott":6,"ordine":1009,"chiavi":["CLORFENAMINAMALEATO10MG"],"daInv":true,"lotti":[],"id":"m009"},{"nome":"DOBUTAMINA 250 mg","area":"magazzino","ubic":"Magazzino › Farmaci","tipo":"farmaco","unita":"pz","min":1,"ott":2,"ordine":1010,"chiavi":["DOBUTAMINA250MG"],"daInv":true,"lotti":[],"id":"m010"},{"nome":"EPARINA 25000 U.I.","area":"magazzino","ubic":"Magazzino › Farmaci","tipo":"farmaco","unita":"pz","min":2,"ott":4,"ordine":1011,"chiavi":["EPARINA25000UI"],"daInv":true,"lotti":[],"id":"m011"},{"nome":"ESMOLOLO 100 mg","area":"magazzino","ubic":"Magazzino › Farmaci","tipo":"farmaco","unita":"pz","min":4,"ott":8,"ordine":1012,"chiavi":["ESMOLOLO","ESMOLOLO100MG"],"daInv":true,"lotti":[],"id":"m012"},{"nome":"FENTANIL 100 mcg","area":"magazzino","ubic":"Magazzino › Farmaci","tipo":"farmaco","unita":"pz","min":3,"ott":6,"ordine":1013,"chiavi":["FENTANIL100MCG"],"daInv":true,"lotti":[],"id":"m013","stup":true},{"nome":"FIALA FISOLOGICA","area":"magazzino","ubic":"Magazzino › Farmaci","tipo":"farmaco","unita":"pz","min":1,"ott":2,"ordine":1014,"chiavi":["FIALAFISOLOGICA"],"daInv":true,"lotti":[],"id":"m014"},{"nome":"FIALE LIDOCAINA","area":"magazzino","ubic":"Magazzino › Farmaci","tipo":"farmaco","unita":"pz","min":1,"ott":2,"ordine":1015,"chiavi":["FIALELIDOCAINA"],"daInv":true,"lotti":[],"id":"m015"},{"nome":"FIBRINOGENO 1,5 gr","area":"magazzino","ubic":"Magazzino › Farmaci","tipo":"farmaco","unita":"pz","min":1,"ott":2,"ordine":1016,"chiavi":["FIBRINOGENO15GR"],"daInv":true,"lotti":[],"id":"m016"},{"nome":"FLECTADOL 500 mg","area":"magazzino","ubic":"Magazzino › Farmaci","tipo":"farmaco","unita":"pz","min":2,"ott":4,"ordine":1017,"chiavi":["FLECTADOL500MG"],"daInv":true,"lotti":[],"id":"m017"},{"nome":"FLUMAZENIL 10 mg","area":"magazzino","ubic":"Magazzino › Farmaci","tipo":"farmaco","unita":"pz","min":1,"ott":2,"ordine":1018,"chiavi":["FLUMAZENIL10MG"],"daInv":true,"lotti":[],"id":"m018"},{"nome":"FLUMAZENIL 1mg","area":"magazzino","ubic":"Magazzino › Farmaci","tipo":"farmaco","unita":"pz","min":1,"ott":2,"ordine":1019,"chiavi":["FLUMAZENIL1MG"],"daInv":true,"lotti":[],"id":"m019"},{"nome":"FUROSEMIDE 20 mg","area":"magazzino","ubic":"Magazzino › Farmaci","tipo":"farmaco","unita":"pz","min":6,"ott":12,"ordine":1020,"chiavi":["FUROSEMIDE20MG"],"daInv":true,"lotti":[],"id":"m020"},{"nome":"GLUCAGONE 1 mg","area":"magazzino","ubic":"Magazzino › Farmaci","tipo":"farmaco","unita":"pz","min":5,"ott":10,"ordine":1021,"chiavi":["GLUCAGONE1MG"],"daInv":true,"lotti":[],"id":"m021"},{"nome":"GLUCOSATA 5% 250 ml","area":"magazzino","ubic":"Magazzino › Farmaci","tipo":"farmaco","unita":"pz","min":1,"ott":2,"ordine":1022,"chiavi":["GLUCOSATA5%250ML"],"daInv":true,"lotti":[],"id":"m022"},{"nome":"GLUCOSIO 33%","area":"magazzino","ubic":"Magazzino › Farmaci","tipo":"farmaco","unita":"pz","min":4,"ott":8,"ordine":1023,"chiavi":["GLUCOSIO33%"],"daInv":true,"lotti":[],"id":"m023"},{"nome":"INSULINA RAPIDA 100 U","area":"magazzino","ubic":"Magazzino › Farmaci","tipo":"farmaco","unita":"pz","min":1,"ott":2,"ordine":1024,"chiavi":["INSULINARAPIDA100U"],"daInv":true,"lotti":[],"id":"m024"},{"nome":"ISOPRENALINA 0.2 mg","area":"magazzino","ubic":"Magazzino › Farmaci","tipo":"farmaco","unita":"pz","min":4,"ott":8,"ordine":1025,"chiavi":["ISOPRENALINA02MG"],"daInv":true,"lotti":[],"id":"m025"},{"nome":"KETAMINA 100 mg","area":"magazzino","ubic":"Magazzino › Farmaci","tipo":"farmaco","unita":"pz","min":4,"ott":8,"ordine":1026,"chiavi":["KETAMINA100MG"],"daInv":true,"lotti":[],"id":"m026","stup":true},{"nome":"KETOROLAC 30 mg","area":"magazzino","ubic":"Magazzino › Farmaci","tipo":"farmaco","unita":"pz","min":3,"ott":6,"ordine":1027,"chiavi":["KETOROLAC30MG"],"daInv":true,"lotti":[],"id":"m027"},{"nome":"LABETALOLO 100 mg","area":"magazzino","ubic":"Magazzino › Farmaci","tipo":"farmaco","unita":"pz","min":2,"ott":4,"ordine":1028,"chiavi":["LABETALOLO","LABETALOLO100MG"],"daInv":true,"lotti":[],"id":"m028"},{"nome":"LEVETIRACETAM 500 mg","area":"magazzino","ubic":"Magazzino › Farmaci","tipo":"farmaco","unita":"pz","min":2,"ott":4,"ordine":1029,"chiavi":["LEVETIRACETAM500MG"],"daInv":true,"lotti":[],"id":"m029"},{"nome":"LIDOCAINA 200 mg","area":"magazzino","ubic":"Magazzino › Farmaci","tipo":"farmaco","unita":"pz","min":2,"ott":4,"ordine":1030,"chiavi":["LIDOCAINA200MG"],"daInv":true,"lotti":[],"id":"m030"},{"nome":"MAGNESIO SOLFATO 1 gr","area":"magazzino","ubic":"Magazzino › Farmaci","tipo":"farmaco","unita":"pz","min":3,"ott":6,"ordine":1031,"chiavi":["MAGNESIOSOLFATO1GR"],"daInv":true,"lotti":[],"id":"m031"},{"nome":"METILPREDNISOLONE SODIO SUCCINATO 125 mg","area":"magazzino","ubic":"Magazzino › Farmaci","tipo":"farmaco","unita":"pz","min":2,"ott":4,"ordine":1032,"chiavi":["METILPREDNISOLONESODIOSUCCINATO125MG"],"daInv":true,"lotti":[],"id":"m032"},{"nome":"METILTIONINIO CLORURO","area":"magazzino","ubic":"Magazzino › Farmaci","tipo":"farmaco","unita":"pz","min":2,"ott":4,"ordine":1033,"chiavi":["METILTIONINIOCLORURO"],"daInv":true,"lotti":[],"id":"m033"},{"nome":"METOPROLOLO 5 mg","area":"magazzino","ubic":"Magazzino › Farmaci","tipo":"farmaco","unita":"pz","min":2,"ott":4,"ordine":1034,"chiavi":["METOPROLOLO5MG"],"daInv":true,"lotti":[],"id":"m034"},{"nome":"MIDAZOLAM 15 mg","area":"magazzino","ubic":"Magazzino › Farmaci","tipo":"farmaco","unita":"pz","min":7,"ott":14,"ordine":1035,"chiavi":["MIDAZOLAM15MG"],"daInv":true,"lotti":[],"id":"m035","stup":true},{"nome":"MORFINA 10 mg","area":"magazzino","ubic":"Magazzino › Farmaci","tipo":"farmaco","unita":"pz","min":2,"ott":4,"ordine":1036,"chiavi":["MORFINA10MG"],"daInv":true,"lotti":[],"id":"m036","stup":true},{"nome":"NALOXONE 4 mg","area":"magazzino","ubic":"Magazzino › Farmaci","tipo":"farmaco","unita":"pz","min":5,"ott":10,"ordine":1037,"chiavi":["NALOXONE4MG"],"daInv":true,"lotti":[],"id":"m037"},{"nome":"NORADRENALINA 2 mg","area":"magazzino","ubic":"Magazzino › Farmaci","tipo":"farmaco","unita":"pz","min":2,"ott":4,"ordine":1038,"chiavi":["NORADRENALINA2MG"],"daInv":true,"lotti":[],"id":"m038"},{"nome":"ONDASENTRONE 8 mg","area":"magazzino","ubic":"Magazzino › Farmaci","tipo":"farmaco","unita":"pz","min":4,"ott":8,"ordine":1039,"chiavi":["ONDASENTRONE8MG"],"daInv":true,"lotti":[],"id":"m039"},{"nome":"OSSITOCINA 5 U.I.","area":"magazzino","ubic":"Magazzino › Farmaci","tipo":"farmaco","unita":"pz","min":2,"ott":4,"ordine":1040,"chiavi":["OSSITOCINA5UI"],"daInv":true,"lotti":[],"id":"m040"},{"nome":"PANTOPRAZOLO 40 mg","area":"magazzino","ubic":"Magazzino › Farmaci","tipo":"farmaco","unita":"pz","min":1,"ott":2,"ordine":1041,"chiavi":["PANTOPRAZOLO40MG"],"daInv":true,"lotti":[],"id":"m041"},{"nome":"PARACETAMOLO 1gr","area":"magazzino","ubic":"Magazzino › Farmaci","tipo":"farmaco","unita":"pz","min":1,"ott":2,"ordine":1042,"chiavi":["PARACETAMOLO1GR"],"daInv":true,"lotti":[],"id":"m042"},{"nome":"POMATA DI LIDOCAINA","area":"magazzino","ubic":"Magazzino › Farmaci","tipo":"farmaco","unita":"pz","min":1,"ott":2,"ordine":1043,"chiavi":["POMATADILIDOCAINA"],"daInv":true,"lotti":[],"id":"m043"},{"nome":"PROPOFOL 50 ml 1%","area":"magazzino","ubic":"Magazzino › Farmaci","tipo":"farmaco","unita":"pz","min":2,"ott":4,"ordine":1044,"chiavi":["PROPOFOL50ML1%"],"daInv":true,"lotti":[],"id":"m044"},{"nome":"RINGER 500 ML","area":"magazzino","ubic":"Magazzino › Farmaci","tipo":"farmaco","unita":"pz","min":1,"ott":2,"ordine":1045,"chiavi":["RINGER500ML"],"daInv":true,"lotti":[],"id":"m045"},{"nome":"ROCURONIO 50 mg","area":"magazzino","ubic":"Magazzino › Farmaci","tipo":"farmaco","unita":"pz","min":5,"ott":10,"ordine":1046,"chiavi":["ROCURONIO50MG"],"daInv":true,"lotti":[],"id":"m046"},{"nome":"SALBUTAMOLO IPRATROPIO BROMURO gtt","area":"magazzino","ubic":"Magazzino › Farmaci","tipo":"farmaco","unita":"pz","min":1,"ott":2,"ordine":1047,"chiavi":["SALBUTAMOLOIPRATROPIOBROMUROGTT"],"daInv":true,"lotti":[],"id":"m047"},{"nome":"SALBUTAMOLO SPRAY","area":"magazzino","ubic":"Magazzino › Farmaci","tipo":"farmaco","unita":"pz","min":1,"ott":2,"ordine":1048,"chiavi":["SALBUTAMOLOSPRAY"],"daInv":true,"lotti":[],"id":"m048"},{"nome":"SODIO BICARBONATO FLACONE 100 ML","area":"magazzino","ubic":"Magazzino › Farmaci","tipo":"farmaco","unita":"pz","min":1,"ott":2,"ordine":1049,"chiavi":["SODIOBICARBONATOFLACONE100ML"],"daInv":true,"lotti":[],"id":"m049"},{"nome":"SOL FIS 10 ml","area":"magazzino","ubic":"Magazzino › Farmaci","tipo":"farmaco","unita":"pz","min":6,"ott":12,"ordine":1050,"chiavi":["SOLFIS10ML"],"daInv":true,"lotti":[],"id":"m050"},{"nome":"SOL FIS 100 ml","area":"magazzino","ubic":"Magazzino › Farmaci","tipo":"farmaco","unita":"pz","min":5,"ott":10,"ordine":1051,"chiavi":["SOLFIS100ML"],"daInv":true,"lotti":[],"id":"m051"},{"nome":"SOL FIS 250 ml","area":"magazzino","ubic":"Magazzino › Farmaci","tipo":"farmaco","unita":"pz","min":4,"ott":8,"ordine":1052,"chiavi":["SOLFIS250ML"],"daInv":true,"lotti":[],"id":"m052"},{"nome":"SUGAMMADEX 500 mg","area":"magazzino","ubic":"Magazzino › Farmaci","tipo":"farmaco","unita":"pz","min":3,"ott":6,"ordine":1053,"chiavi":["SUGAMMADEX500MG"],"daInv":true,"lotti":[],"id":"m053"},{"nome":"TRINITRINA 5 mg","area":"magazzino","ubic":"Magazzino › Farmaci","tipo":"farmaco","unita":"pz","min":4,"ott":8,"ordine":1054,"chiavi":["TRINITRINA5MG"],"daInv":true,"lotti":[],"id":"m054"},{"nome":"URAPIDIL 50 mg","area":"magazzino","ubic":"Magazzino › Farmaci","tipo":"farmaco","unita":"pz","min":2,"ott":4,"ordine":1055,"chiavi":["URAPIDIL50MG"],"daInv":true,"lotti":[],"id":"m055"},{"nome":"VERAPAMIL 5 mg","area":"magazzino","ubic":"Magazzino › Farmaci","tipo":"farmaco","unita":"pz","min":2,"ott":4,"ordine":1056,"chiavi":["VERAPAMIL5MG"],"daInv":true,"lotti":[],"id":"m056"},{"nome":"AGHI AZZURRI IM","area":"magazzino","ubic":"Magazzino › Materiale","tipo":"materiale","unita":"pz","min":2,"ott":4,"ordine":1057,"chiavi":["AGHIAZZURRIIM"],"daInv":true,"lotti":[],"id":"m057"},{"nome":"AGHI CANULA 14G","area":"magazzino","ubic":"Magazzino › Materiale","tipo":"materiale","unita":"pz","min":2,"ott":4,"ordine":1058,"chiavi":["AGHICANULA14G"],"daInv":true,"lotti":[],"id":"m058"},{"nome":"AGHI CANULA 16G","area":"magazzino","ubic":"Magazzino › Materiale","tipo":"materiale","unita":"pz","min":2,"ott":4,"ordine":1059,"chiavi":["AGHICANULA16G"],"daInv":true,"lotti":[],"id":"m059"},{"nome":"AGHI CANULA 18G","area":"magazzino","ubic":"Magazzino › Materiale","tipo":"materiale","unita":"pz","min":2,"ott":4,"ordine":1060,"chiavi":["AGHICANULA18G"],"daInv":true,"lotti":[],"id":"m060"},{"nome":"AGHI CANULA 20G","area":"magazzino","ubic":"Magazzino › Materiale","tipo":"materiale","unita":"pz","min":2,"ott":4,"ordine":1061,"chiavi":["AGHICANULA20G"],"daInv":true,"lotti":[],"id":"m061"},{"nome":"AGHI CANULA 22G","area":"magazzino","ubic":"Magazzino › Materiale","tipo":"materiale","unita":"pz","min":2,"ott":4,"ordine":1062,"chiavi":["AGHICANULA22G"],"daInv":true,"lotti":[],"id":"m062"},{"nome":"AGHI CANULA N° 14 – 16 – 18 – 20","area":"magazzino","ubic":"Magazzino › Materiale","tipo":"materiale","unita":"pz","min":2,"ott":4,"ordine":1063,"chiavi":["AGHICANULAN14161820"],"daInv":true,"lotti":[],"id":"m063"},{"nome":"AGHI E-ZIO MIS 15 (ROSA)","area":"magazzino","ubic":"Magazzino › Materiale","tipo":"materiale","unita":"pz","min":1,"ott":2,"ordine":1064,"chiavi":["AGHIEZIOMIS15ROSA"],"daInv":true,"lotti":[],"id":"m064"},{"nome":"AGHI E-ZIO MIS 25 (BLU)","area":"magazzino","ubic":"Magazzino › Materiale","tipo":"materiale","unita":"pz","min":1,"ott":2,"ordine":1065,"chiavi":["AGHIEZIOMIS25BLU"],"daInv":true,"lotti":[],"id":"m065"},{"nome":"AGHI E-ZIO MIS 45 (GIALLO)","area":"magazzino","ubic":"Magazzino › Materiale","tipo":"materiale","unita":"pz","min":1,"ott":2,"ordine":1066,"chiavi":["AGHIEZIOMIS45GIALLO"],"daInv":true,"lotti":[],"id":"m066"},{"nome":"AGHI ROSA","area":"magazzino","ubic":"Magazzino › Materiale","tipo":"materiale","unita":"pz","min":8,"ott":16,"ordine":1067,"chiavi":["AGHIROSA"],"daInv":true,"lotti":[],"id":"m067"},{"nome":"AGHI ROSA DILUIZIONE","area":"magazzino","ubic":"Magazzino › Materiale","tipo":"materiale","unita":"pz","min":7,"ott":14,"ordine":1068,"chiavi":["AGHIROSADILUIZ","AGHIROSADILUIZIONE"],"daInv":true,"lotti":[],"id":"m068"},{"nome":"APPLICATORE CON CLOREXIDINA 2%","area":"magazzino","ubic":"Magazzino › Materiale","tipo":"materiale","unita":"pz","min":1,"ott":2,"ordine":1069,"chiavi":["APPLICATORECONCLOREXIDINA2%"],"daInv":true,"lotti":[],"id":"m069"},{"nome":"BENDA COADESIVA ALTA","area":"magazzino","ubic":"Magazzino › Materiale","tipo":"materiale","unita":"pz","min":3,"ott":6,"ordine":1070,"chiavi":["BENDACOADESIVAALTA","BENDACOESIVAALTA"],"daInv":true,"lotti":[],"id":"m070"},{"nome":"BENDA COESIVA FISSAGGIO TUBO","area":"magazzino","ubic":"Magazzino › Materiale","tipo":"materiale","unita":"pz","min":1,"ott":2,"ordine":1071,"chiavi":["BENDACOESIVAFISSAGGIOTUBO"],"daInv":true,"lotti":[],"id":"m071"},{"nome":"BOUGIE","area":"magazzino","ubic":"Magazzino › Materiale","tipo":"materiale","unita":"pz","min":1,"ott":2,"ordine":1072,"chiavi":["BOUGIE"],"daInv":true,"lotti":[],"id":"m072"},{"nome":"CANULE DI MAYO MIS. 3","area":"magazzino","ubic":"Magazzino › Materiale","tipo":"materiale","unita":"pz","min":1,"ott":2,"ordine":1073,"chiavi":["CANULEDIMAYOMIS3"],"daInv":true,"lotti":[],"id":"m073"},{"nome":"CANULE DI MAYO MIS. 4","area":"magazzino","ubic":"Magazzino › Materiale","tipo":"materiale","unita":"pz","min":1,"ott":2,"ordine":1074,"chiavi":["CANULEDIMAYOMIS4"],"daInv":true,"lotti":[],"id":"m074"},{"nome":"CANULE DI MAYO MIS. 5","area":"magazzino","ubic":"Magazzino › Materiale","tipo":"materiale","unita":"pz","min":1,"ott":2,"ordine":1075,"chiavi":["CANULEDIMAYOMIS5"],"daInv":true,"lotti":[],"id":"m075"},{"nome":"CATETERE VESCICALE","area":"magazzino","ubic":"Magazzino › Materiale","tipo":"materiale","unita":"pz","min":1,"ott":2,"ordine":1076,"chiavi":["CATETEREVESCICALE"],"daInv":true,"lotti":[],"id":"m076"},{"nome":"CEROTTI IV 3000","area":"magazzino","ubic":"Magazzino › Materiale","tipo":"materiale","unita":"pz","min":6,"ott":12,"ordine":1077,"chiavi":["CEROTTIIV3000","CEROTTOIV3000"],"daInv":true,"lotti":[],"id":"m077"},{"nome":"CEROTTO TELA 2,5 CM","area":"magazzino","ubic":"Magazzino › Materiale","tipo":"materiale","unita":"pz","min":1,"ott":2,"ordine":1078,"chiavi":["CEROTTOTELA25CM"],"daInv":true,"lotti":[],"id":"m078"},{"nome":"CONTENITORE TAGLIENTI","area":"magazzino","ubic":"Magazzino › Materiale","tipo":"materiale","unita":"pz","min":2,"ott":4,"ordine":1079,"chiavi":["CONTENITORETAGLIENTI","CONTPERTAGLIENTI"],"daInv":true,"lotti":[],"id":"m079"},{"nome":"COPERTA TERMICA","area":"magazzino","ubic":"Magazzino › Materiale","tipo":"materiale","unita":"pz","min":1,"ott":2,"ordine":1080,"chiavi":["COPERTATERMICA"],"daInv":true,"lotti":[],"id":"m080"},{"nome":"CORRUGATO MOUNT","area":"magazzino","ubic":"Magazzino › Materiale","tipo":"materiale","unita":"pz","min":1,"ott":2,"ordine":1081,"chiavi":["CORRUGATOMOUNT"],"daInv":true,"lotti":[],"id":"m081"},{"nome":"DEFLUSSORE","area":"magazzino","ubic":"Magazzino › Materiale","tipo":"materiale","unita":"pz","min":1,"ott":2,"ordine":1082,"chiavi":["DEFLUSSORE"],"daInv":true,"lotti":[],"id":"m082"},{"nome":"DEFLUSSORE CON MICROGOCCIOLATORE","area":"magazzino","ubic":"Magazzino › Materiale","tipo":"materiale","unita":"pz","min":2,"ott":4,"ordine":1083,"chiavi":["DEFLUSSORECONMICROGOCCIOLATORE"],"daInv":true,"lotti":[],"id":"m083"},{"nome":"FILTRO ANTIBATTERICO","area":"magazzino","ubic":"Magazzino › Materiale","tipo":"materiale","unita":"pz","min":2,"ott":4,"ordine":1084,"chiavi":["FILTROANTIBATTERICO"],"daInv":true,"lotti":[],"id":"m084"},{"nome":"GARZE MEDICATE PER USTIONI","area":"magazzino","ubic":"Magazzino › Materiale","tipo":"materiale","unita":"pz","min":8,"ott":16,"ordine":1085,"chiavi":["GARZEMEDICATEPERUSTIONI"],"daInv":true,"lotti":[],"id":"m085"},{"nome":"GEL LUBRIFICANTE","area":"magazzino","ubic":"Magazzino › Materiale","tipo":"materiale","unita":"pz","min":1,"ott":2,"ordine":1086,"chiavi":["GELLUBRIFICANTE"],"daInv":true,"lotti":[],"id":"m086"},{"nome":"GUANTI STERILI MIS. 6,5","area":"magazzino","ubic":"Magazzino › Materiale","tipo":"materiale","unita":"pz","min":1,"ott":2,"ordine":1087,"chiavi":["GUANTISTERILIMIS65"],"daInv":true,"lotti":[],"id":"m087"},{"nome":"GUANTI STERILI MIS. 7","area":"magazzino","ubic":"Magazzino › Materiale","tipo":"materiale","unita":"pz","min":1,"ott":2,"ordine":1088,"chiavi":["GUANTISTERILIMIS7"],"daInv":true,"lotti":[],"id":"m088"},{"nome":"GUANTI STERILI MIS. 8","area":"magazzino","ubic":"Magazzino › Materiale","tipo":"materiale","unita":"pz","min":1,"ott":2,"ordine":1089,"chiavi":["GUANTISTERILIMIS8"],"daInv":true,"lotti":[],"id":"m089"},{"nome":"I – GEL MISURA 3","area":"magazzino","ubic":"Magazzino › Materiale","tipo":"materiale","unita":"pz","min":1,"ott":2,"ordine":1090,"chiavi":["IGELMISURA3"],"daInv":true,"lotti":[],"id":"m090"},{"nome":"I – GEL MISURA 4","area":"magazzino","ubic":"Magazzino › Materiale","tipo":"materiale","unita":"pz","min":1,"ott":2,"ordine":1091,"chiavi":["IGELMISURA4"],"daInv":true,"lotti":[],"id":"m091"},{"nome":"I – GEL MISURA 5","area":"magazzino","ubic":"Magazzino › Materiale","tipo":"materiale","unita":"pz","min":1,"ott":2,"ordine":1092,"chiavi":["IGELMISURA5"],"daInv":true,"lotti":[],"id":"m092"},{"nome":"LACCIO EMOSTATICO","area":"magazzino","ubic":"Magazzino › Materiale","tipo":"materiale","unita":"pz","min":2,"ott":4,"ordine":1093,"chiavi":["LACCIOEMOSTATICO"],"daInv":true,"lotti":[],"id":"m093"},{"nome":"LAMA LARING. MIS 2","area":"magazzino","ubic":"Magazzino › Materiale","tipo":"materiale","unita":"pz","min":1,"ott":2,"ordine":1094,"chiavi":["LAMALARINGMIS2"],"daInv":true,"lotti":[],"id":"m094"},{"nome":"LAMA LARING. MIS 3","area":"magazzino","ubic":"Magazzino › Materiale","tipo":"materiale","unita":"pz","min":1,"ott":2,"ordine":1095,"chiavi":["LAMALARINGMIS3"],"daInv":true,"lotti":[],"id":"m095"},{"nome":"LAMA LARING. MIS 4","area":"magazzino","ubic":"Magazzino › Materiale","tipo":"materiale","unita":"pz","min":2,"ott":4,"ordine":1096,"chiavi":["LAMALARINGMIS4"],"daInv":true,"lotti":[],"id":"m096"},{"nome":"LAME MIS 1","area":"magazzino","ubic":"Magazzino › Materiale","tipo":"materiale","unita":"pz","min":1,"ott":2,"ordine":1097,"chiavi":["LAMEMIS1"],"daInv":true,"lotti":[],"id":"m097"},{"nome":"LAME MIS 2","area":"magazzino","ubic":"Magazzino › Materiale","tipo":"materiale","unita":"pz","min":1,"ott":2,"ordine":1098,"chiavi":["LAMEMIS2"],"daInv":true,"lotti":[],"id":"m098"},{"nome":"LAME MIS 3","area":"magazzino","ubic":"Magazzino › Materiale","tipo":"materiale","unita":"pz","min":1,"ott":2,"ordine":1099,"chiavi":["LAMEMIS3"],"daInv":true,"lotti":[],"id":"m099"},{"nome":"LAME MIS 4","area":"magazzino","ubic":"Magazzino › Materiale","tipo":"materiale","unita":"pz","min":1,"ott":2,"ordine":1100,"chiavi":["LAMEMIS4"],"daInv":true,"lotti":[],"id":"m100"},{"nome":"LAME MIS X","area":"magazzino","ubic":"Magazzino › Materiale","tipo":"materiale","unita":"pz","min":1,"ott":2,"ordine":1101,"chiavi":["LAMEMISX"],"daInv":true,"lotti":[],"id":"m101"},{"nome":"MAD","area":"magazzino","ubic":"Magazzino › Materiale","tipo":"materiale","unita":"pz","min":2,"ott":4,"ordine":1102,"chiavi":["MAD"],"daInv":true,"lotti":[],"id":"m102"},{"nome":"MANDRINO INTUBAZIONE MEDIO","area":"magazzino","ubic":"Magazzino › Materiale","tipo":"materiale","unita":"pz","min":1,"ott":2,"ordine":1103,"chiavi":["MANDRINOINTUBAZIONEMEDIO"],"daInv":true,"lotti":[],"id":"m103"},{"nome":"MASCHERA AEROSOL ADULTI","area":"magazzino","ubic":"Magazzino › Materiale","tipo":"materiale","unita":"pz","min":1,"ott":2,"ordine":1104,"chiavi":["MASCHERAAEROSOLADULTI"],"daInv":true,"lotti":[],"id":"m104"},{"nome":"MASCHERA RESERVOIR ADULTI","area":"magazzino","ubic":"Magazzino › Materiale","tipo":"materiale","unita":"pz","min":1,"ott":2,"ordine":1105,"chiavi":["MASCHERARESERVOIRADULTI"],"daInv":true,"lotti":[],"id":"m105"},{"nome":"MASCHERA VENTILAZIONE MIS 3/4","area":"magazzino","ubic":"Magazzino › Materiale","tipo":"materiale","unita":"pz","min":1,"ott":2,"ordine":1106,"chiavi":["MASCHERAVENTILAZIONEMIS34"],"daInv":true,"lotti":[],"id":"m106"},{"nome":"MASCHERA VENTILAZIONE MIS 5","area":"magazzino","ubic":"Magazzino › Materiale","tipo":"materiale","unita":"pz","min":1,"ott":2,"ordine":1107,"chiavi":["MASCHERAVENTILAZIONEMIS5"],"daInv":true,"lotti":[],"id":"m107"},{"nome":"MASCHERA VENTILAZIONE MIS 6","area":"magazzino","ubic":"Magazzino › Materiale","tipo":"materiale","unita":"pz","min":1,"ott":2,"ordine":1108,"chiavi":["MASCHERAVENTILAZIONEMIS6"],"daInv":true,"lotti":[],"id":"m108"},{"nome":"MASCHERA VENTURI","area":"magazzino","ubic":"Magazzino › Materiale","tipo":"materiale","unita":"pz","min":1,"ott":2,"ordine":1109,"chiavi":["MASCHERAVENTURI"],"daInv":true,"lotti":[],"id":"m109"},{"nome":"METALLINA","area":"magazzino","ubic":"Magazzino › Materiale","tipo":"materiale","unita":"pz","min":2,"ott":4,"ordine":1110,"chiavi":["METALLINA"],"daInv":true,"lotti":[],"id":"m110"},{"nome":"NASTRO TELA","area":"magazzino","ubic":"Magazzino › Materiale","tipo":"materiale","unita":"pz","min":1,"ott":2,"ordine":1111,"chiavi":["NASTROTELA"],"daInv":true,"lotti":[],"id":"m111"},{"nome":"NEBULIZZATORE","area":"magazzino","ubic":"Magazzino › Materiale","tipo":"materiale","unita":"pz","min":1,"ott":2,"ordine":1112,"chiavi":["NEBULIZZATORE"],"daInv":true,"lotti":[],"id":"m112"},{"nome":"PACCHI GARZE","area":"magazzino","ubic":"Magazzino › Materiale","tipo":"materiale","unita":"pz","min":5,"ott":10,"ordine":1113,"chiavi":["PACCHIGARZE"],"daInv":true,"lotti":[],"id":"m113"},{"nome":"PROLUNGA SPIRALE","area":"magazzino","ubic":"Magazzino › Materiale","tipo":"materiale","unita":"pz","min":2,"ott":4,"ordine":1114,"chiavi":["PROLUNGASPIRALE"],"daInv":true,"lotti":[],"id":"m114"},{"nome":"RESERVOIR ADULTO","area":"magazzino","ubic":"Magazzino › Materiale","tipo":"materiale","unita":"pz","min":1,"ott":2,"ordine":1115,"chiavi":["RESERVOIRADULTO"],"daInv":true,"lotti":[],"id":"m115"},{"nome":"RUBINETTI TRE VIE","area":"magazzino","ubic":"Magazzino › Materiale","tipo":"materiale","unita":"pz","min":2,"ott":4,"ordine":1116,"chiavi":["RUBINETTITREVIE"],"daInv":true,"lotti":[],"id":"m116"},{"nome":"RUBINETTO","area":"magazzino","ubic":"Magazzino › Materiale","tipo":"materiale","unita":"pz","min":1,"ott":2,"ordine":1117,"chiavi":["RUBINETTO"],"daInv":true,"lotti":[],"id":"m117"},{"nome":"SACCHETTI RACCOLTA","area":"magazzino","ubic":"Magazzino › Materiale","tipo":"materiale","unita":"pz","min":2,"ott":4,"ordine":1118,"chiavi":["SACCHETTIRACCOLTA"],"daInv":true,"lotti":[],"id":"m118"},{"nome":"SACCHETTI RIFIUTI","area":"magazzino","ubic":"Magazzino › Materiale","tipo":"materiale","unita":"pz","min":2,"ott":4,"ordine":1119,"chiavi":["SACCHETTIRIFIUTI"],"daInv":true,"lotti":[],"id":"m119"},{"nome":"SET CHIRURGICO","area":"magazzino","ubic":"Magazzino › Materiale","tipo":"materiale","unita":"pz","min":1,"ott":2,"ordine":1120,"chiavi":["SETCHIRURGICO"],"daInv":true,"lotti":[],"dett":"Bisturi, pinza anatomica, pinza chirurgica, forbici, porta aghi, mosquito, klemmer grossa, fili sutura 0-00-vycril, steristrip","id":"m120"},{"nome":"SET CVC MONOLUME","area":"magazzino","ubic":"Magazzino › Materiale","tipo":"materiale","unita":"pz","min":1,"ott":2,"ordine":1121,"chiavi":["SETCVCMONOLUME"],"daInv":true,"lotti":[],"id":"m121"},{"nome":"SET UNICO","area":"magazzino","ubic":"Magazzino › Materiale","tipo":"materiale","unita":"pz","min":1,"ott":2,"ordine":1122,"chiavi":["SETUNICO"],"daInv":true,"lotti":[],"id":"m122"},{"nome":"SIRINGA 10 CC","area":"magazzino","ubic":"Magazzino › Materiale","tipo":"materiale","unita":"pz","min":5,"ott":10,"ordine":1123,"chiavi":["SIRINGA10CC","SIRINGA10ML"],"daInv":true,"lotti":[],"id":"m123"},{"nome":"SIRINGA 20 CC","area":"magazzino","ubic":"Magazzino › Materiale","tipo":"materiale","unita":"pz","min":3,"ott":6,"ordine":1124,"chiavi":["SIRINGA20CC"],"daInv":true,"lotti":[],"id":"m124"},{"nome":"SIRINGA 60 ml","area":"magazzino","ubic":"Magazzino › Materiale","tipo":"materiale","unita":"pz","min":2,"ott":4,"ordine":1125,"chiavi":["SIRINGA60ML"],"daInv":true,"lotti":[],"id":"m125"},{"nome":"SIRINGHE 20 – 10 CC","area":"magazzino","ubic":"Magazzino › Materiale","tipo":"materiale","unita":"pz","min":2,"ott":4,"ordine":1126,"chiavi":["SIRINGHE2010CC"],"daInv":true,"lotti":[],"id":"m126"},{"nome":"SIRINGHE EPARINA","area":"magazzino","ubic":"Magazzino › Materiale","tipo":"materiale","unita":"pz","min":2,"ott":4,"ordine":1127,"chiavi":["SIRINGHEEPARINA"],"daInv":true,"lotti":[],"id":"m127"},{"nome":"SONDINO NASOGASTRICO","area":"magazzino","ubic":"Magazzino › Materiale","tipo":"materiale","unita":"pz","min":1,"ott":2,"ordine":1128,"chiavi":["SONDINONASOGASTRICO"],"daInv":true,"lotti":[],"id":"m128"},{"nome":"TAPPO AGOCANULA","area":"magazzino","ubic":"Magazzino › Materiale","tipo":"materiale","unita":"pz","min":2,"ott":4,"ordine":1129,"chiavi":["TAPPOAGOCANULA"],"daInv":true,"lotti":[],"id":"m129"},{"nome":"TELINO STERILE","area":"magazzino","ubic":"Magazzino › Materiale","tipo":"materiale","unita":"pz","min":1,"ott":2,"ordine":1130,"chiavi":["TELINOSTERILE"],"daInv":true,"lotti":[],"id":"m130"},{"nome":"TOURNIQUET","area":"magazzino","ubic":"Magazzino › Materiale","tipo":"materiale","unita":"pz","min":2,"ott":4,"ordine":1131,"chiavi":["TOURNIQUET"],"daInv":true,"lotti":[],"id":"m131"},{"nome":"TUBO CORRUGATO","area":"magazzino","ubic":"Magazzino › Materiale","tipo":"materiale","unita":"pz","min":1,"ott":2,"ordine":1132,"chiavi":["TUBOCORRUGATO"],"daInv":true,"lotti":[],"id":"m132"},{"nome":"TUBO ENDOTRACHEALE MIS. 6","area":"magazzino","ubic":"Magazzino › Materiale","tipo":"materiale","unita":"pz","min":1,"ott":2,"ordine":1133,"chiavi":["TUBOENDOTRACHEALEMIS6"],"daInv":true,"lotti":[],"id":"m133"},{"nome":"TUBO ENDOTRACHEALE MIS. 6,5","area":"magazzino","ubic":"Magazzino › Materiale","tipo":"materiale","unita":"pz","min":1,"ott":2,"ordine":1134,"chiavi":["TUBOENDOTRACHEALEMIS65"],"daInv":true,"lotti":[],"id":"m134"},{"nome":"TUBO ENDOTRACHEALE MIS. 7","area":"magazzino","ubic":"Magazzino › Materiale","tipo":"materiale","unita":"pz","min":1,"ott":2,"ordine":1135,"chiavi":["TUBOENDOTRACHEALEMIS7"],"daInv":true,"lotti":[],"id":"m135"},{"nome":"TUBO ENDOTRACHEALE MIS. 7,5","area":"magazzino","ubic":"Magazzino › Materiale","tipo":"materiale","unita":"pz","min":1,"ott":2,"ordine":1136,"chiavi":["TUBOENDOTRACHEALEMIS75"],"daInv":true,"lotti":[],"id":"m136"},{"nome":"TUBO ENDOTRACHEALE MIS. 8","area":"magazzino","ubic":"Magazzino › Materiale","tipo":"materiale","unita":"pz","min":1,"ott":2,"ordine":1137,"chiavi":["TUBOENDOTRACHEALEMIS8"],"daInv":true,"lotti":[],"id":"m137"},{"nome":"TUBO ENDOTRACHEALE MIS. 8,5","area":"magazzino","ubic":"Magazzino › Materiale","tipo":"materiale","unita":"pz","min":1,"ott":2,"ordine":1138,"chiavi":["TUBOENDOTRACHEALEMIS85"],"daInv":true,"lotti":[],"id":"m138"},{"nome":"TUBO OSSIGENO","area":"magazzino","ubic":"Magazzino › Materiale","tipo":"materiale","unita":"pz","min":1,"ott":2,"ordine":1139,"chiavi":["TUBOOSSIGENO"],"daInv":true,"lotti":[],"id":"m139"},{"nome":"TUBO RACCORDO OSSIGENO","area":"magazzino","ubic":"Magazzino › Materiale","tipo":"materiale","unita":"pz","min":1,"ott":2,"ordine":1140,"chiavi":["TUBORACCORDOOSSIGENO"],"daInv":true,"lotti":[],"id":"m140"}]</script>
+<script>
+{
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+const today=()=>{const d=new Date();d.setHours(0,0,0,0);return d};
+const iso=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+const pd=s=>{const [y,m,d]=String(s).split('-').map(Number);return new Date(y,(m||1)-1,d||1)};
+const dd=s=>s?Math.round((pd(s)-today())/864e5):Infinity;
+const fd=s=>s?pd(s).toLocaleDateString('it-IT'):'—';
+const fdt=t=>new Date(t).toLocaleString('it-IT',{dateStyle:'short',timeStyle:'short'});
+const ft=t=>{const d=new Date(t);return d.toLocaleDateString('it-IT',{day:'2-digit',month:'2-digit'})+'<br>'+d.toLocaleTimeString('it-IT',{hour:'2-digit',minute:'2-digit'})};
+const MESI=['gen','feb','mar','apr','mag','giu','lug','ago','set','ott','nov','dic'];
+let sampleFn=null, canPhoto=false, lastScan=null, zx=null, jsP=null;
+let O=[], I=[], rfRows=[], rfSeen=new Set(), ready={}, invList=null, tool='stupefacenti';
+let lastBak=0;const KEY='hemsfarmacia-dati-v1';
+const syncTxt=(t,on)=>{$('#sync span').textContent=t;$('#sync').classList.toggle('on',!!on)};
+let db=null, F=[], M=[], R=[], C={email:'',base:'',giorni:30,lead:7,invN:12}, loaded=false, tipo='scarico', editId=null;
+const G=()=>Math.max(30,+C.giorni||30);
+const lots=f=>(f.lotti||[]).filter(l=>+l.q>0);
+const okLot=l=>+l.q>0&&!l.bl&&dd(l.s)>=0;
+const usable=f=>(f.lotti||[]).filter(okLot).reduce((a,l)=>a+ +l.q,0);
+const physical=f=>lots(f).reduce((a,l)=>a+ +l.q,0);
+const nextExp=f=>lots(f).map(l=>l.s).filter(Boolean).sort()[0];
+const noDate=f=>f.tipo!=='materiale'&&lots(f).some(l=>!l.s);
+const byOrd=(a,b)=>(a.ordine??1e9)-(b.ordine??1e9)||a.nome.localeCompare(b.nome);
+const byExp=(a,b)=>(a.s||'9').localeCompare(b.s||'9');
+let filt='tutto', vista='zaino', cRows=[{l:'',s:'',q:''}], sQty={}, lotFid=null;
+const lotTxt=m=>m.righe&&m.righe.length?m.righe.map(r=>`${r.l||'—'} ×${r.q}`).join(', '):(m.lotto||'');
+const area=f=>f.area==='magazzino'?'magazzino':'zaino';
+const norm=x=>String(x||'').toUpperCase().replace(/[^A-Z0-9%]/g,'');
+const mFor=z=>F.find(m=>area(m)==='magazzino'&&(m.id===z.mid||(m.chiavi||[]).includes(norm(z.nome))||norm(m.nome)===norm(z.nome)));
+const prodOf=f=>area(f)==='magazzino'?f:(mFor(f)||f);
+const itemsOf=p=>F.filter(f=>prodOf(f).id===p.id);
+const isStup=f=>!!(f.stup||prodOf(f).stup);
+const status=f=>{if(f.daInv)return 'inv';const u=usable(f);return u<=0?'out':u<=+f.min?'low':'ok'};
+const isLow=f=>['low','out'].includes(status(f));
+const openReq=fid=>R.find(r=>r.fid===fid&&r.stato!=='evasa');
+const delta=m=>m.tipo==='carico'?+m.qta:m.tipo==='rettifica'?(m.piu?+m.qta:-m.qta):m.tipo==='trasferimento'?0:-m.qta;
+function toast(t){const e=$('#toast');e.textContent=t;e.classList.add('on');clearTimeout(toast.k);toast.k=setTimeout(()=>e.classList.remove('on'),2800)}
+try{$('#mOp').value=localStorage.getItem('hf-op')||''}catch(e){}
+
+/* ---------- archivio ---------- */
+const store={farmaci:()=>F,movimenti:()=>M,richieste:()=>R,ordini:()=>O,inventari:()=>I};
+function persist(){try{localStorage.setItem(KEY,JSON.stringify({v:1,F,M,R,O,I,C,bak:lastBak,saved:Date.now()}))}catch(e){toast('Memoria non disponibile o piena: esporta subito un backup')}}
+function save(col,obj){
+ const arr=store[col](), i=arr.findIndex(x=>x.id===obj.id);
+ if(i>=0)arr[i]=obj;else arr.push(obj);
+ render();persist();
+}
+function remove(col,id){
+ const arr=store[col](),i=arr.findIndex(x=>x.id===id);if(i>=0)arr.splice(i,1);render();persist();
+}
+function logMov(o){save('movimenti',{id:uid(),t:Date.now(),op:$('#mOp').value.trim(),...o})}
+function checkReorder(f,afterLoad){
+ if(area(f)!=='magazzino'||f.daInv)return;
+ const u=usable(f), r=openReq(f.id);
+ if(u<=+f.min && !r){
+  save('richieste',{id:uid(),t:Date.now(),fid:f.id,nome:f.nome,dett:f.dett||'',ubic:f.ubic||'',unita:f.unita||'',qta:Math.max(+f.ott-u,1),giac:u,min:+f.min,stato:'aperta',auto:true});
+ } else if(afterLoad && u>+f.min && r){save('richieste',{...r,stato:'evasa',evasa:Date.now()})}
+}
+function askStup(txt){return new Promise(res=>{const d=$('#stDlg');$('#stTxt').textContent=txt;$('#stOp').value=$('#mOp').value;$('#stTe').value=$('#mTe').value||'';$('#stMsg').textContent='';d.showModal();
+ const done=v=>{$('#stForm').onsubmit=null;$('#stNo').onclick=null;d.oncancel=null;d.close();res(v)};
+ $('#stForm').onsubmit=e=>{e.preventDefault();const op=$('#stOp').value.trim(),te=$('#stTe').value.trim();if(!op||!te){$('#stMsg').textContent='Servono operatore e testimone.';return}if(op.toLowerCase()===te.toLowerCase()){$('#stMsg').textContent='Il testimone deve essere una persona diversa dall’operatore.';return}done({op,te})};
+ $('#stNo').onclick=()=>done(null);d.oncancel=e=>{e.preventDefault();done(null)}})}
+
+/* ---------- render ---------- */
+function render(){
+ $('#baseName').textContent=C.base||'Farmacia di bordo';
+ const zl=F.filter(f=>area(f)==='zaino'&&isLow(f)), ml=F.filter(f=>area(f)==='magazzino'&&isLow(f)), L=F.flatMap(f=>(f.lotti||[]).map((l,i)=>({...l,i,f})).filter(l=>+l.q>0));
+ const exp=L.filter(l=>dd(l.s)<0), near=L.filter(l=>dd(l.s)>=0&&dd(l.s)<=G()), op=R.filter(r=>r.stato==='aperta');
+ const lamp=(n,t,c,v,fl)=>`<button class="lamp ${n?'on '+c:''}" data-go="${v}"${fl?` data-filt="${fl}"`:''}><b>${n}</b><span>${t}</span></button>`;
+ $('#lamps').innerHTML=lamp(zl.length,'zaino da ripristinare','r','richieste')+lamp(ml.length,'magazzino sotto scorta','a','magazzino','reintegro')+lamp(near.length,`lotti in scadenza entro ${G()} giorni`,'a','scadenze')+lamp(exp.length,'lotti scaduti','r','scadenze');
+ const badge=(v,n)=>{const b=$(`#tabs [data-v=${v}]`);let i=b.querySelector('i');if(n){if(!i){i=document.createElement('i');b.append(i)}i.textContent=n}else if(i)i.remove()};
+ badge('richieste',op.length+zl.length);badge('scadenze',exp.length+near.length);
+ renderMag();renderMov();renderScad(L);renderReq();renderOrd();renderTool();autoRF();
+}
+function pathHtml(u){const p=String(u||'Senza ubicazione').split(' › ');return p.map((s,i)=>i===p.length-1?`<b>${esc(s)}</b>`:`${esc(s)}<span class="sep">›</span>`).join(' ')}
+function rowHtml(f){
+ const u=usable(f),s=status(f),top=Math.max(+f.ott,u,1),ne=nextExp(f),dn=ne?dd(ne):null,mat=f.tipo==='materiale';
+ const mz=area(f)==='magazzino',mm=mz?null:mFor(f),bl=lots(f).some(l=>l.bl);
+ const tag=s==='inv'?'<span class="tag o">Da inventariare</span>':s==='out'?'<span class="tag r">Esaurito</span>':s==='low'?`<span class="tag a">${mz?'Sotto scorta':'Da ripristinare'}</span>`:'';
+ const et=bl?'<span class="tag r">Lotto bloccato</span>':dn!=null&&dn<0?'<span class="tag r">Lotto scaduto</span>':dn!=null&&dn<=G()?`<span class="tag a">Scade in ${dn} gg</span>`:noDate(f)?'<span class="tag o">Scadenza da inserire</span>':ne?`<span class="muted small">Scad. ${fd(ne)}</span>`:'';
+ return `<div class="row ${s}" data-id="${esc(f.id)}" tabindex="0"><div class="nm"><b>${esc(f.nome)}${isStup(f)?'<span class="tag k">STUP</span>':''}</b><span>${mat?'Materiale':'Farmaco'}${f.dett?' · '+esc(f.dett):''}</span></div>
+  <div class="lvlw"><div class="lvl"><i style="width:${Math.min(100,u/top*100)}%"></i><u style="left:${Math.min(99,f.min/top*100)}%"></u></div><small>${mz?'minimo':'soglia'} ${esc(f.min)} · ${mz?'ottimale':'dotazione'} ${esc(f.ott)}${mm?(mm.daInv?' · magazzino da inventariare':' · in magazzino '+usable(mm)):''}${openReq(f.id)?' · in richiesta':''}</small></div>
+  <div class="st">${tag||et}</div><div class="qt">${u}<small>${esc(f.unita||'pz')}</small></div></div>`}
+function renderMag(){
+ const q=$('#q').value.trim().toLowerCase(),inA=F.filter(f=>area(f)===vista);
+ $$('#chips button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.f===filt));
+ $('#magTitle').textContent=vista==='zaino'?'Zaino':'Magazzino';
+ $('#invNote').hidden=!(vista==='magazzino'&&inA.some(f=>f.daInv));
+ const low=inA.filter(isLow).length,scad=inA.filter(f=>{const n=nextExp(f);return n&&dd(n)<=G()}).length;
+ $('#magSub').textContent=`${inA.length} articoli · ${low} ${vista==='zaino'?'da ripristinare':'sotto scorta'} · ${scad} con lotti in scadenza`;
+ if(!F.length){$('#magList').innerHTML=`<div class="card empty">${loaded?'Nessun articolo in elenco. Aggiungi il primo con “Articolo”.':'Caricamento…'}</div>`;return}
+ const fl={inv:f=>f.daInv,tutto:()=>true,farmaci:f=>f.tipo!=='materiale',materiale:f=>f.tipo==='materiale',stup:isStup,reintegro:isLow,scadenze:f=>{const n=nextExp(f);return noDate(f)||(n&&dd(n)<=G())}}[filt]||(()=>true);
+ const list=inA.filter(f=>fl(f)&&(f.nome+' '+(f.dett||'')+' '+(f.ubic||'')).toLowerCase().includes(q)).sort(byOrd);
+ const groups=[];list.forEach(f=>{const u=f.ubic||'Senza ubicazione';let g=groups[groups.length-1];if(!g||g.u!==u){g={u,a:[]};groups.push(g)}g.a.push(f)});
+ $('#magList').innerHTML=groups.map(g=>`<div class="card grp"><header>${pathHtml(g.u)}<span class="cnt">${g.a.length}</span></header>${g.a.map(rowHtml).join('')}</div>`).join('')||'<div class="card empty">Nessun risultato.</div>';
+}
+function renderMov(){
+ const sel=$('#mF'),v=sel.value,q=$('#mFind').value.trim().toLowerCase(),groups={};
+ [...F].filter(f=>area(f)===(tipo==='scarico'?'zaino':'magazzino')).sort(byOrd).filter(f=>!q||(f.nome+' '+(f.ubic||'')).toLowerCase().includes(q)||f.id===v).forEach(f=>(groups[(area(f)==='zaino'?'Zaino › ':'')+(f.ubic||'')]??=[]).push(f));
+ sel.innerHTML='<option value="">Scegli…</option>'+Object.entries(groups).map(([g,a])=>`<optgroup label="${esc(g)}">`+a.map(f=>`<option value="${esc(f.id)}">${esc(f.nome)} (${usable(f)})</option>`).join('')+'</optgroup>').join('');
+ sel.value=v;hint();
+ const lab={carico:'Carico',scarico:'Scarico',eliminazione:'Smaltito',rettifica:'Rettifica',trasferimento:'Ripristino zaino'};
+ $('#movLog').innerHTML=[...M].sort((a,b)=>b.t-a.t).slice(0,50).map(m=>{const d=delta(m),cl=m.tipo==='trasferimento'?'p':d>0?'p':'m';return `<li><time>${ft(m.t)}</time><div><b>${esc(m.nome)}</b><div class="small muted">${lab[m.tipo]||esc(m.tipo)}${lotTxt(m)?' · lotti '+esc(lotTxt(m)):''}${m.mot?' · '+esc(m.mot):''}${m.op?' · '+esc(m.op):''}${m.te?' · test. '+esc(m.te):''}</div></div><span class="q ${cl}">${m.tipo==='trasferimento'||d>0?'+':'−'}${esc(m.qta)}</span></li>`}).join('')||'<li class="muted">Nessun movimento registrato.</li>';
+}
+function renderScad(L){
+ const g=G(),s=[...L].sort(byExp);
+ $('#scInfo').textContent=`Avviso ${g} giorni prima della scadenza · zaino e magazzino insieme`;
+ const exp=L.filter(l=>l.s&&dd(l.s)<0).reduce((a,l)=>a+ +l.q,0),mon=[];
+ for(let k=0;k<6;k++){const d=new Date();d.setDate(1);d.setMonth(d.getMonth()+k);const key=`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}`;const n=L.filter(l=>l.s&&l.s.startsWith(key)&&dd(l.s)>=0).reduce((a,l)=>a+ +l.q,0);mon.push({lab:MESI[d.getMonth()]+(k===0||d.getMonth()===0?' '+String(d.getFullYear()).slice(2):''),n,c:k<=1?'a':''})}
+ const bars=[{lab:'scaduti',n:exp,c:'r'},...mon],mx=Math.max(1,...bars.map(b=>b.n));
+ $('#mbars').innerHTML=bars.map(b=>`<div class="mb ${b.n?b.c:''}" title="${b.n} pezzi"><b>${b.n}</b><div class="bar" style="height:${Math.max(3,b.n/mx*100)}%"></div><small>${esc(b.lab)}</small></div>`).join('');
+ const groups=[['Scaduti','r',l=>l.s&&dd(l.s)<0],[`Entro ${g} giorni`,'a',l=>l.s&&dd(l.s)>=0&&dd(l.s)<=g],['Entro 90 giorni','',l=>l.s&&dd(l.s)>g&&dd(l.s)<=Math.max(90,g)],['Più avanti','',l=>l.s&&dd(l.s)>Math.max(90,g)],['Scadenza da inserire','n',l=>!l.s&&l.f.tipo!=='materiale']];
+ const html=groups.map(([t,c,fn])=>{const it=s.filter(fn);if(!it.length)return'';
+  if(c==='n')it.sort((a,b)=>byOrd(a.f,b.f));
+  return `<div class="card sgroup"><header><h3>${t}</h3><span class="tag ${c==='r'||c==='a'?c:'o'}">${it.length}</span>${c==='r'?`<button class="btn s" style="margin-left:auto" data-delall="1">Elimina tutti gli scaduti</button>`:''}</header>${c==='n'?'<p class="small muted" style="margin:0;padding:10px 20px 0">Inserisci la data: il lotto entra subito nello scadenzario.</p>':''}`+it.map(l=>{const n=dd(l.s);
+   const d=l.s?`${fd(l.s)}<small>${n<0?'scaduto da '+(-n)+' gg':n===0?'scade oggi':'tra '+n+' gg'}</small>`:'—<small>da inserire</small>';
+   const act=!l.s?`<input type="date" data-setexp="${esc(l.f.id)}|${l.i}" aria-label="Scadenza ${esc(l.f.nome)}">`:c==='r'?`<button class="btn s" data-del="${esc(l.f.id)}|${l.i}">Elimina</button>`:c==='a'?`<button class="btn g s" data-del="${esc(l.f.id)}|${l.i}">Elimina</button>`:'';
+   return `<div class="sc-row ${c}"><div class="d">${d}</div><div><b>${esc(l.f.nome)}</b>${isStup(l.f)?'<span class="tag k">STUP</span>':''}${l.bl?' <span class="tag r">Bloccato</span>':''}<div class="small muted">Lotto ${esc(l.l||'—')} · ${esc(l.q)} ${esc(l.f.unita||'pz')} · ${area(l.f)==='zaino'?'Zaino › ':''}${esc(l.f.ubic||'')}</div></div><div class="acts">${act}</div></div>`}).join('')+'</div>'}).join('');
+ $('#scList').innerHTML=html||`<div class="card empty" style="margin-top:16px">${loaded?'Nessun lotto registrato.':'Caricamento…'}</div>`;
+}
+document.addEventListener('change',e=>{const i=e.target.closest('[data-setexp]');if(!i||!i.value)return;
+ const [id,ix]=i.dataset.setexp.split('|'),f=F.find(x=>x.id===id);if(!f)return;
+ const L=(f.lotti||[]).map(l=>({...l}));if(!L[+ix])return;L[+ix].s=i.value;save('farmaci',{...f,lotti:L});toast('Scadenza salvata: '+f.nome)});
+function renderReq(){
+ const miss=F.filter(f=>area(f)==='magazzino'&&isLow(f)&&!openReq(f.id));$('#genMiss').hidden=!miss.length;
+ const zr=F.filter(f=>area(f)==='zaino'&&isLow(f)).sort(byOrd);$('#ripAll').hidden=!zr.some(z=>{const m=mFor(z);return m&&usable(m)>0});
+ $('#ripList').innerHTML=zr.map(z=>{const m=mFor(z),need=+z.ott-usable(z),av=m?usable(m):0;return `<div class="req"><div><b>${esc(z.nome)}</b>${isStup(z)?'<span class="tag k">STUP</span>':''} <span class="tag ${usable(z)?'a':'r'}">Mancano ${need}</span><div class="small muted">${esc(z.ubic||'')} · presenti ${usable(z)} su ${esc(z.ott)} · ${m?(m.daInv?'magazzino da inventariare':'in magazzino '+av):'non presente in magazzino'}</div></div><div class="acts"><button class="btn s" data-rip="${esc(z.id)}" ${av?'':'disabled'}>Ripristina</button></div></div>`}).join('')||`<div class="empty">${loaded?'Zaino completo: niente da ripristinare.':'Caricamento…'}</div>`;
+ const lab={aperta:'Da richiedere',inviata:'Richiesta',evasa:'Evasa'},cl={aperta:'r',inviata:'a',evasa:'o'};
+ const list=[...R].sort((a,b)=>(a.stato==='evasa')-(b.stato==='evasa')||b.t-a.t).slice(0,60);
+ $('#reqList').innerHTML=list.map(r=>`<div class="req ${r.stato==='evasa'?'done':''}"><div><b>${esc(r.nome)}</b> <span class="tag ${cl[r.stato]}">${lab[r.stato]}</span>${r.ordine?` <span class="tag b">n. ${esc(r.ordine)}</span>`:''}<div class="small muted">presenti ${esc(r.giac)}, minimo ${esc(r.min)} · richiesti ${esc(r.qta)} ${esc(r.unita||'pz')} · ${fdt(r.t)}</div></div>
+ <div class="acts">${r.stato!=='evasa'?`<button class="btn g s" data-done="${esc(r.id)}">Segna evasa</button>`:`<button class="btn g s" data-rdel="${esc(r.id)}">Rimuovi</button>`}</div></div>`).join('')||`<div class="empty">${loaded?'Nessun articolo in richiesta. Quando il magazzino scende sotto la scorta minima si apre da sola la RICHIESTA FARMACIA.':'Caricamento…'}</div>`;
+}
+
+/* ---------- navigazione ---------- */
+const TOOLS=['stupefacenti','resoconto','lotti','inventario','scorte','rapporto','backup','impostazioni'];
+const views=['zaino','magazzino','movimenti','scadenze','richieste','strumenti',...TOOLS];
+function show(){const v=views.includes(location.hash.slice(1))?location.hash.slice(1):'zaino';
+ const sec=v==='zaino'||v==='magazzino'?'elenco':TOOLS.includes(v)?'strumenti':v;
+ if(sec==='elenco'&&vista!==v){vista=v;filt='tutto';renderMag()}
+ if(TOOLS.includes(v))tool=v;
+ $$('main section').forEach(s=>s.classList.toggle('on',s.id===sec));
+ const tab=sec==='elenco'?v:sec;$$('#tabs button').forEach(b=>b.setAttribute('aria-current',b.dataset.v===tab));
+ $$('#toolNav button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.tool===tool));$$('[data-panel]').forEach(p=>p.hidden=p.dataset.panel!==tool);if(sec==='strumenti')renderTool(true)}
+addEventListener('hashchange',show);
+document.addEventListener('click',e=>{const b=e.target.closest('[data-v],[data-go]');if(b){let to=b.dataset.v||b.dataset.go;if(to==='strumenti')to=tool;if((to==='zaino'||to==='magazzino')&&to!==vista){vista=to;filt='tutto'}if(b.dataset.filt)filt=b.dataset.filt;location.hash=to;renderMag();scrollTo(0,0)}});
+$('#toolNav').addEventListener('click',e=>{const b=e.target.closest('[data-tool]');if(b)location.hash=b.dataset.tool});
+$('#q').addEventListener('input',renderMag);
+$('#chips').addEventListener('click',e=>{const b=e.target.closest('[data-f]');if(b){filt=b.dataset.f;renderMag()}});
+$('#mFind').addEventListener('input',renderMov);
+
+/* ---------- carico / scarico ---------- */
+function setTipo(t){tipo=t;$$('.seg button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.t===t));
+ $$('.cOnly').forEach(e=>e.hidden=t!=='carico');$$('.sOnly').forEach(e=>e.hidden=t!=='scarico');$('#mGo').textContent=t==='carico'?'Registra carico in magazzino':'Registra scarico dallo zaino';
+ $('#tipoHint').textContent=t==='carico'?'Arrivi dalla farmacia: entrano nel magazzino.':'Pezzi usati: escono dallo zaino. Poi ripristini lo zaino dal magazzino in Richieste.';
+ if($('#mF').value){const f=F.find(x=>x.id===$('#mF').value);if(f&&area(f)!==(t==='scarico'?'zaino':'magazzino'))$('#mF').value=''}renderMov();if(typeof renderBatch==='function')renderBatch()}
+$$('.seg button').forEach(b=>b.onclick=()=>setTipo(b.dataset.t));
+function hint(){const f=F.find(x=>x.id===$('#mF').value);
+ $('#stupBox').hidden=!(f&&isStup(f));
+ $('#mHint').textContent=f?`${area(f)==='zaino'?'Zaino':'Magazzino'} · disponibili ${usable(f)} ${f.unita||'pz'} in ${lots(f).filter(okLot).length} lotti · minimo ${f.min}${nextExp(f)?' · prima scadenza '+fd(nextExp(f)):''}`:'';
+ renderLots()}
+function lotTotal(){return tipo==='carico'?cRows.reduce((a,r)=>a+(Math.floor(+r.q)||0),0):Object.values(sQty).reduce((a,v)=>a+(Math.floor(+v)||0),0)}
+function updTot(){const f=F.find(x=>x.id===$('#mF').value);$('#lotTot').textContent=`${lotTotal()} ${f?.unita||'pz'}`}
+function renderLots(){const f=F.find(x=>x.id===$('#mF').value),box=$('#lotRows');
+ if(lotFid!==(f?.id||null)){lotFid=f?.id||null;sQty={}}
+ if(tipo==='carico'){
+  const ex=f?lots(f).filter(l=>!l.bl&&(l.l||l.s)).sort(byExp):[];
+  box.innerHTML=`<div class="lr lotH"><span>Lotto</span><span>Scadenza</span><span>Pezzi</span><span></span></div>`+cRows.map((r,i)=>`<div class="lr"><input data-cr="${i}|l" value="${esc(r.l)}" placeholder="Es. A23B45" aria-label="Lotto riga ${i+1}"><input type="date" data-cr="${i}|s" value="${esc(r.s)}" aria-label="Scadenza riga ${i+1}"><input type="number" min="1" inputmode="numeric" data-cr="${i}|q" value="${esc(r.q)}" placeholder="0" aria-label="Pezzi riga ${i+1}"><button type="button" class="x" data-crx="${i}" aria-label="Togli riga">×</button></div>`).join('')
+   +(ex.length?`<div class="lchips"><span class="muted">Lotti già presenti, tocca per aggiungere pezzi:</span>${ex.map(l=>`<button type="button" data-crp="${esc(l.l||'')}|${esc(l.s||'')}">${esc(l.l||'—')} · ${fd(l.s)} · ${esc(l.q)} pz</button>`).join('')}</div>`:'');
+ }else{
+  if(!f){box.innerHTML='<div class="lr s"><span class="meta">Scegli un articolo: qui compaiono i suoi lotti.</span></div>';updTot();return}
+  const all=(f.lotti||[]).map((l,i)=>({...l,i})).filter(l=>+l.q>0).sort(byExp);
+  box.innerHTML=all.map(l=>{const ok=okLot(l),n=dd(l.s);return `<div class="lr s ${ok?'':'dis'}"><div><b>Lotto ${esc(l.l||'—')}</b><div class="meta">scad. ${fd(l.s)}${l.s?` (${n<0?'scaduto':n===0?'oggi':'tra '+n+' gg'})`:''} · disponibili ${esc(l.q)}${l.bl?' · bloccato':''}</div></div>${ok?`<input type="number" min="0" max="${esc(l.q)}" inputmode="numeric" data-sq="${l.i}" value="${esc(sQty[l.i]??'')}" placeholder="0" aria-label="Pezzi del lotto ${esc(l.l||'')}">`:'<span class="tag r">non usabile</span>'}</div>`}).join('')||'<div class="lr s"><span class="meta">Nessun lotto presente per questo articolo.</span></div>';
+ }
+ updTot()}
+$('#lotRows').addEventListener('input',e=>{const t=e.target;if(t.dataset.cr){const [i,k]=t.dataset.cr.split('|');if(cRows[+i])cRows[+i][k]=t.value}if(t.dataset.sq!=null)sQty[t.dataset.sq]=t.value;updTot()});
+$('#lotRows').addEventListener('click',e=>{const x=e.target.closest('[data-crx]'),p=e.target.closest('[data-crp]');
+ if(x){cRows.splice(+x.dataset.crx,1);if(!cRows.length)cRows=[{l:'',s:'',q:''}];renderLots()}
+ if(p){const [l,s]=p.dataset.crp.split('|');const em=cRows.find(r=>!r.l&&!r.s&&!r.q);if(em){em.l=l;em.s=s}else cRows.push({l,s,q:''});renderLots();const qs=$$('#lotRows [data-cr$="|q"]');(qs.find(i=>!i.value)||qs[qs.length-1])?.focus()}});
+$('#addLot').onclick=()=>{cRows.push({l:'',s:'',q:''});renderLots();const ins=$$('#lotRows [data-cr$="|l"]');ins[ins.length-1]?.focus()};
+$('#autoGo').onclick=()=>{const f=F.find(x=>x.id===$('#mF').value);let n=Math.floor(+$('#mAuto').value)||0;if(!f||!n)return;sQty={};(f.lotti||[]).map((l,i)=>({...l,i})).filter(okLot).sort(byExp).forEach(l=>{if(!n)return;const t=Math.min(n,+l.q);sQty[l.i]=t;n-=t});renderLots();$('#mMsg').textContent=n?`Mancano ${n} pezzi: non ci sono abbastanza lotti utilizzabili.`:''};
+$('#mF').onchange=hint;
+function pick(f){$('#mFind').value='';renderMov();$('#mF').value=f.id;hint()}
+function byCode(g,pref){const hit=F.filter(f=>(f.codici||[]).includes(g));if(!hit.length)return null;const ps=new Set(hit.map(f=>prodOf(f).id));const c=F.filter(f=>ps.has(prodOf(f).id));return c.find(f=>area(f)===pref)||c[0]}
+function gs1(raw){const out={};let s=String(raw||'').trim().replace(/^\](d2|C1|Q3|e0)/,'');
+ if(/^\(\d{2,4}\)/.test(s)){const re=/\((\d{2,4})\)([^(]*)/g;let m;while((m=re.exec(s)))out[m[1]]=m[2].trim()}
+ else{s=s.replace(/^\x1d/,'');const FIX={'00':18,'01':14,'02':14,'11':6,'13':6,'15':6,'16':6,'17':6};let i=0,guard=0;
+  while(i<s.length&&guard++<20){const ai=s.slice(i,i+2);if(FIX[ai]){out[ai]=s.slice(i+2,i+2+FIX[ai]);i+=2+FIX[ai];if(s[i]==='\x1d')i++;continue}
+   const v3=s.slice(i,i+3),a=['710','711','712','713','714','240','241'].includes(v3)?v3:['10','21','22','30'].includes(ai)?ai:null;if(!a)break;
+   let j=s.indexOf('\x1d',i+a.length);if(j<0)j=s.length;out[a]=s.slice(i+a.length,j);i=j+1}}
+ const r={};if(out['01'])r.gtin=out['01'];if(out['10'])r.lotto=out['10'];if(out['710'])r.aic=out['710'];
+ const e=out['17']||out['15'];if(e&&/^\d{6}$/.test(e)){const y=2000+ +e.slice(0,2),mo=+e.slice(2,4);let d=+e.slice(4,6);if(!d)d=new Date(y,mo,0).getDate();if(mo>=1&&mo<=12)r.scad=`${y}-${String(mo).padStart(2,'0')}-${String(d).padStart(2,'0')}`}
+ if(!r.gtin&&/^\d{8,14}$/.test(s))r.gtin=s;return r}
+const canScan=true;let zxl=null;
+function loadZX(){return zxl||(zxl=new Promise((ok,ko)=>{if(window.ZXing)return ok(window.ZXing);const sc=document.createElement('script');sc.src='zxing.min.js';sc.onload=()=>window.ZXing?ok(window.ZXing):ko(new Error('zxing'));sc.onerror=()=>{zxl=null;ko(new Error('zxing'))};document.head.appendChild(sc)}))}
+async function shrink(file,max){try{const bmp=await createImageBitmap(file);const k=Math.min(1,max/Math.max(bmp.width,bmp.height));if(k>=1)return URL.createObjectURL(file);const c=document.createElement('canvas');c.width=Math.round(bmp.width*k);c.height=Math.round(bmp.height*k);c.getContext('2d').drawImage(bmp,0,0,c.width,c.height);return await new Promise(r=>c.toBlob(b=>r(URL.createObjectURL(b)),'image/jpeg',.92))}catch(e){return URL.createObjectURL(file)}}
+async function decodeCode(file){
+ if('BarcodeDetector' in window){try{const sup=await BarcodeDetector.getSupportedFormats();const fm=['data_matrix','qr_code','code_128','ean_13'].filter(x=>sup.includes(x));if(fm.length){const bd=new BarcodeDetector({formats:fm});const r=await bd.detect(await createImageBitmap(file));if(r&&r.length)return r[0].rawValue}}catch(e){}}
+ try{const Z=await loadZX();const h=new Map();h.set(Z.DecodeHintType.TRY_HARDER,true);h.set(Z.DecodeHintType.POSSIBLE_FORMATS,[Z.BarcodeFormat.DATA_MATRIX,Z.BarcodeFormat.QR_CODE,Z.BarcodeFormat.CODE_128,Z.BarcodeFormat.EAN_13]);
+  for(const mx of [1600,2400,1000]){const url=await shrink(file,mx);try{const rd=new Z.BrowserMultiFormatReader(h);const res=await rd.decodeFromImageUrl(url);if(res)return res.getText()}catch(e){}finally{URL.revokeObjectURL(url)}}}catch(e){}
+ return null}
+function applyRead(lt,sc,f,src){const msg=$('#photoMsg');
+ if(f)pick(f);const cur=F.find(x=>x.id===$('#mF').value);
+ if(tipo==='carico'){if(lt||sc){let r=cRows.find(x=>norm(x.l)===norm(lt)&&x.s===sc&&lt);if(!r){r=cRows.find(x=>!x.l&&!x.s&&!x.q);if(!r){r={l:'',s:'',q:''};cRows.push(r)}r.l=lt||r.l;r.s=sc||r.s}r.q=String((Math.floor(+r.q)||0)+1);renderLots()}}
+ else if(cur&&lt){const i=(cur.lotti||[]).findIndex(l=>okLot(l)&&norm(l.l)===norm(lt));if(i>=0){sQty[i]=String((Math.floor(+sQty[i])||0)+1);renderLots()}}
+ msg.textContent=`${src}: lotto ${lt||'non leggibile'}, scadenza ${sc?fd(sc):'non leggibile'}${f?' · '+f.nome:''}. Aggiunto 1 pezzo: correggi il numero se serve.`}
+$('#mPhoto').onchange=async e=>{const file=e.target.files[0];e.target.value='';if(!file)return;
+ const msg=$('#photoMsg');msg.textContent='Cerco il codice sulla confezione…';
+ const raw=await decodeCode(file);
+ if(raw){const g=gs1(raw);if(g.lotto||g.scad||g.gtin){lastScan=g.gtin?{gtin:g.gtin}:null;applyRead(g.lotto||'',g.scad||'',g.gtin?byCode(g.gtin,tipo==='carico'?'magazzino':'zaino'):null,'Codice letto');if(g.gtin&&!byCode(g.gtin,'magazzino'))msg.textContent+=' Codice nuovo: scegli l’articolo e verrà riconosciuto le prossime volte.';return}}
+ try{const r=await ocrRead(file,msg);if(r.lotto||r.scad){applyRead(r.lotto,r.scad,null,'Scritta letta');return}msg.textContent='Non ho trovato lotto e scadenza nella scritta: avvicinati, più luce, oppure inserisci i dati a mano.'}catch(e){msg.textContent='Lettore di testo non disponibile: inserisci i dati a mano.'}};
+$('#movForm').onsubmit=e=>{e.preventDefault();
+ const f=F.find(x=>x.id===$('#mF').value),msg=$('#mMsg'),op=$('#mOp').value.trim(),te=$('#mTe').value.trim();
+ if(!f){msg.textContent='Scegli un articolo.';return}
+ const q=lotTotal();if(!(q>0)){msg.textContent='Indica quanti pezzi per ciascun lotto.';return}
+ if(isStup(f)){if(!op||!te){msg.textContent='Stupefacente: servono operatore e testimone.';return}if(op.toLowerCase()===te.toLowerCase()){msg.textContent='Il testimone deve essere una persona diversa dall’operatore.';return}if(tipo==='scarico'&&!$('#mMot').value.trim()){msg.textContent='Stupefacente: indica la missione.';return}}
+ try{localStorage.setItem('hf-op',op)}catch(e){}
+ let L=(f.lotti||[]).map(l=>({...l}));const extra=isStup(f)?{te}:{};
+ const learn=o=>{if(lastScan&&lastScan.gtin&&!(o.codici||[]).includes(lastScan.gtin)){o.codici=[...(o.codici||[]),lastScan.gtin];const p=prodOf(f);if(p.id!==f.id&&!(p.codici||[]).includes(lastScan.gtin))save('farmaci',{...p,codici:[...(p.codici||[]),lastScan.gtin]})}lastScan=null;return o};
+ const desc=rows=>rows.map(r=>`${r.q} del lotto ${r.l||'—'}`).join(', ');
+ if(tipo==='carico'){
+  const rows=cRows.map(r=>({l:String(r.l||'').trim(),s:r.s||'',q:Math.floor(+r.q)||0})).filter(r=>r.q>0);
+  const noS=rows.find(r=>!r.s);if(noS){msg.textContent=`Indica la scadenza del lotto ${noS.l||'senza numero'}.`;return}
+  if(f.tipo!=='materiale'&&rows.some(r=>!r.l)){msg.textContent='Indica il numero di lotto in ogni riga.';return}
+  rows.forEach(r=>{const ex=L.find(l=>(l.l||'')===r.l&&(l.s||'')===r.s&&!l.bl);if(ex)ex.q=+ex.q+r.q;else L.push({l:r.l,s:r.s,q:r.q})});
+  const nf=learn({...f,lotti:L,daInv:false});save('farmaci',nf);logMov({tipo:'carico',fid:f.id,nome:f.nome,qta:q,lotto:rows.map(r=>r.l||'—').join(', '),righe:rows,note:$('#mN').value.trim(),...extra});
+  checkReorder(nf,true);msg.textContent=`Caricati ${q} ${f.unita||'pz'} di ${f.nome}: ${desc(rows)}.`;cRows=[{l:'',s:'',q:''}];
+ }else{
+  const rows=[];
+  for(const [i,v] of Object.entries(sQty)){const n=Math.floor(+v)||0;if(!n)continue;const l=L[+i];if(!l||!okLot(l)){msg.textContent='Uno dei lotti scelti non è utilizzabile.';return}if(n>+l.q){msg.textContent=`Lotto ${l.l||'—'}: disponibili solo ${l.q} ${f.unita||'pz'}.`;return}l.q=+l.q-n;rows.push({l:l.l||'',s:l.s||'',q:n})}
+  const nf=learn({...f,lotti:L.filter(l=>+l.q>0)});save('farmaci',nf);
+  logMov({tipo:'scarico',fid:f.id,nome:f.nome,qta:q,lotto:rows.map(r=>r.l||'—').join(', '),righe:rows,mot:$('#mMot').value.trim(),note:$('#mN').value.trim(),...extra});
+  checkReorder(nf);msg.textContent=`Scaricati ${q} ${f.unita||'pz'} di ${f.nome}: ${desc(rows)}.`;sQty={};
+ }
+ $('#mN').value='';$('#mMot').value='';$('#mAuto').value='';hint();
+};
+
+
+/* ---------- lettura della scritta (OCR offline) ---------- */
+let ocrW=null;
+const absU=p=>new URL(p,location.href).href;
+async function ocrWorker(prog){if(ocrW)return ocrW;
+ await new Promise((ok,ko)=>{if(window.Tesseract)return ok();const s=document.createElement('script');s.src='tesseract.min.js';s.onload=ok;s.onerror=()=>ko(new Error('ocr'));document.head.appendChild(s)});
+ ocrW=await Tesseract.createWorker('eng',1,{workerPath:absU('worker.min.js'),corePath:absU('./'),langPath:absU('./'),gzip:true,workerBlobURL:false,logger:m=>prog&&prog(m)});
+ try{await ocrW.setParameters({tessedit_pageseg_mode:'11'})}catch(e){}return ocrW}
+async function prepImg(src){const bmp=src instanceof HTMLCanvasElement?src:await createImageBitmap(src);const w=bmp.width,h=bmp.height,k=Math.min(1,2200/Math.max(w,h));
+ const c=document.createElement('canvas');c.width=Math.round(w*k);c.height=Math.round(h*k);const x=c.getContext('2d');try{x.filter='grayscale(1) contrast(1.35)'}catch(e){}x.drawImage(bmp,0,0,c.width,c.height);return c}
+const MON={GEN:1,JAN:1,FEB:2,MAR:3,APR:4,MAG:5,MAY:5,GIU:6,JUN:6,LUG:7,JUL:7,AGO:8,AUG:8,SET:9,SEP:9,OTT:10,OCT:10,NOV:11,DIC:12,DEC:12};
+function mkDate(y,m,d){y=+y;if(y<100)y+=2000;m=+m;if(!(m>=1&&m<=12)||y<2000||y>2099)return'';d=d?+d:new Date(y,m,0).getDate();if(!(d>=1&&d<=31))return'';return `${y}-${String(m).padStart(2,'0')}-${String(d).padStart(2,'0')}`}
+function findDate(s){let m;
+ if((m=s.match(/(20\d\d)[-\/.](\d{1,2})[-\/.](\d{1,2})/)))return mkDate(m[1],m[2],m[3]);
+ if((m=s.match(/\b(\d{1,2})[-\/.](\d{1,2})[-\/.](20\d\d|\d\d)\b/)))return mkDate(m[3],m[2],m[1]);
+ if((m=s.match(/\b(20\d\d)[-\/.](\d{1,2})\b/)))return mkDate(m[1],m[2]);
+ if((m=s.match(/\b(\d{1,2})[-\/.](20\d\d)\b/)))return mkDate(m[2],m[1]);
+ if((m=s.match(/\b([A-Z]{3})[A-Z]*[-\/. ]*(20\d\d|\d\d)\b/))&&MON[m[1]])return mkDate(m[2],MON[m[1]]);
+ if((m=s.match(/\b(\d{1,2})[-\/.](\d\d)\b/)))return mkDate(m[2],m[1]);
+ return''}
+function parseLabel(raw){const t=String(raw||'').toUpperCase().replace(/[|]/g,'I'),lines=t.split(/\n/).map(l=>l.trim()).filter(Boolean),flat=t.replace(/\s/g,'');let lot='',exp='';
+ let m=flat.match(/\(10\)([A-Z0-9\-]{3,20})/);if(m)lot=m[1];
+ m=flat.match(/\(17\)(\d{6})/);if(m)exp=mkDate(m[1].slice(0,2),m[1].slice(2,4),+m[1].slice(4,6)||0);
+ for(let i=0;i<lines.length;i++){const ln=lines[i];
+  if(!lot){const k=ln.match(/(?:\bLOTTO|\bLOTE|\bLOT|\bBATCH|\bCH\.?-?B\.?|^L\.)\s*(?:N[O°º.]*)?\s*[:.#]?\s*([A-Z0-9][A-Z0-9\-\/]{2,19})?/);
+   if(k){let v=k[1]||'';if(!v&&lines[i+1])v=(lines[i+1].match(/^([A-Z0-9][A-Z0-9\-\/]{2,19})/)||[])[1]||'';if(v&&!/^(EXP|SCAD|USE)/.test(v))lot=v}}
+  if(!exp&&/(EXP|SCAD|USE ?BY|\bVAL|\bCAD|\bSC\b)/.test(ln)){let rest=ln.replace(/^.*?(EXP\w*|SCAD\w*|USE ?BY|VAL\w*|CAD\w*|SC)[\s:.]*/,'');let d=findDate(rest.replace(/O/g,'0').replace(/[IL]/g,'1'));if(!d&&lines[i+1])d=findDate(lines[i+1].replace(/O/g,'0'));if(d)exp=d}}
+ if(!exp){const ds=lines.map(l=>findDate(l)).filter(Boolean).filter(d=>dd(d)>=0).sort();if(ds.length)exp=ds[ds.length-1]}
+ lot=lot.replace(/[^A-Z0-9\-\/]/g,'');return {lotto:lot,scad:exp,testo:t}}
+async function ocrRead(src,el){const set=x=>{if(el)el.textContent=x};set('Preparo la lettura della scritta…');
+ const w=await ocrWorker(m=>{if(m.status==='recognizing text')set(`Leggo la scritta… ${Math.round((m.progress||0)*100)}%`);else if(/load|initializ/.test(m.status||''))set('Preparo il lettore di testo (la prima volta richiede qualche secondo)…')});
+ const {data}=await w.recognize(await prepImg(src));return parseLabel(data&&data.text)}
+
+/* ---------- carico rapido ---------- */
+let batch=[],camStream=null,camOn=false,camLast={v:'',t:0},camTimer=null,bdet=null,zxR=null;
+const camDlg=$('#camDlg'),vid=$('#camVid'),cvs=document.createElement('canvas');
+function beep(){try{const a=beep.c||(beep.c=new (window.AudioContext||window.webkitAudioContext)());const o=a.createOscillator(),g=a.createGain();o.frequency.value=1320;g.gain.value=.07;o.connect(g);g.connect(a.destination);o.start();o.stop(a.currentTime+.08)}catch(e){}try{navigator.vibrate&&navigator.vibrate(50)}catch(e){}}
+function addScan(g,f){
+ f=f||(g.gtin?byCode(g.gtin,'magazzino'):null);if(f&&area(f)!=='magazzino')f=mFor(f)||null;
+ const key=e=>(e.fid||'g:'+e.gtin)+'|'+norm(e.l)+'|'+(e.s||'');
+ const ne={fid:f?f.id:null,gtin:g.gtin||'',l:g.lotto||'',s:g.scad||'',q:1};
+ const ex=batch.find(e=>key(e)===key(ne));if(ex)ex.q++;else batch.unshift(ne);
+ renderBatch();return {f,e:ex||ne}}
+function renderBatch(){const tot=batch.reduce((a,e)=>a+e.q,0);
+ $('#batch').hidden=!batch.length||tipo!=='carico';$('#camCount').textContent=`${tot} pz`;
+ $('#bTot').textContent=`${tot} ${tot===1?'pezzo':'pezzi'} da caricare`;$('#qSave').textContent=`Registra carico (${tot} pz)`;
+ const mag=F.filter(f=>area(f)==='magazzino').sort(byOrd);
+ $('#bList').innerHTML=batch.map((e,i)=>{const f=F.find(x=>x.id===e.fid),bad=!f||!e.s||(!e.l&&f.tipo!=='materiale');
+  return `<div class="bi ${bad?'err':''}"><div>${f?`<b>${esc(f.nome)}</b>${isStup(f)?'<span class="tag k">STUP</span>':''}`:`<select data-bf="${i}" aria-label="Articolo"><option value="">Quale articolo è? Scegli…</option>${mag.map(m=>`<option value="${esc(m.id)}">${esc(m.nome)}</option>`).join('')}</select>`}<div class="small muted">Lotto ${esc(e.l||'—')} · scad. ${e.s?fd(e.s):'—'}${e.gtin?' · cod. '+esc(e.gtin):''}</div></div>
+  <div class="q"><button type="button" data-bm="${i}" aria-label="Togli un pezzo">−</button><b>${e.q}</b><button type="button" data-bp="${i}" aria-label="Aggiungi un pezzo">+</button></div>
+  ${(!e.l||!e.s)?`<div class="fix">${!e.l?`<input data-bl="${i}" placeholder="Lotto" aria-label="Lotto">`:'<span></span>'}${!e.s?`<input type="date" data-bs="${i}" aria-label="Scadenza">`:''}</div>`:''}</div>`}).join('')}
+$('#bList').addEventListener('click',e=>{const m=e.target.closest('[data-bm]'),p=e.target.closest('[data-bp]');
+ if(m){const i=+m.dataset.bm;batch[i].q--;if(batch[i].q<=0)batch.splice(i,1);renderBatch()}
+ if(p){batch[+p.dataset.bp].q++;renderBatch()}});
+$('#bList').addEventListener('change',e=>{const t=e.target;
+ if(t.dataset.bf!=null){batch[+t.dataset.bf].fid=t.value||null;renderBatch()}
+ if(t.dataset.bl!=null&&t.value.trim()){batch[+t.dataset.bl].l=t.value.trim();renderBatch()}
+ if(t.dataset.bs!=null&&t.value){batch[+t.dataset.bs].s=t.value;renderBatch()}});
+$('#bClear').onclick=()=>{const b=$('#bClear');if(!b.dataset.sure){b.dataset.sure=1;b.textContent='Conferma';setTimeout(()=>{delete b.dataset.sure;b.textContent='Svuota'},3000);return}batch=[];renderBatch()};
+$('#qSave').onclick=async()=>{const msg=$('#bMsg');
+ if(batch.some(e=>{const f=F.find(x=>x.id===e.fid);return !f||!e.s||(!e.l&&f.tipo!=='materiale')})){msg.textContent='Completa le righe evidenziate: articolo, lotto e scadenza.';return}
+ const by={};batch.forEach(e=>(by[e.fid]??=[]).push(e));
+ let cr={};if(Object.keys(by).some(id=>isStup(F.find(x=>x.id===id)))){const r=await askStup('Il carico comprende stupefacenti: indica operatore e testimone.');if(!r)return;cr=r}
+ let tot=0;
+ Object.entries(by).forEach(([id,es])=>{const f=F.find(x=>x.id===id);const L=(f.lotti||[]).map(l=>({...l})),rows=[];
+  es.forEach(e=>{const ex=L.find(l=>norm(l.l)===norm(e.l)&&(l.s||'')===e.s&&!l.bl);if(ex)ex.q=+ex.q+e.q;else L.push({l:e.l,s:e.s,q:e.q});const r=rows.find(r=>norm(r.l)===norm(e.l)&&r.s===e.s);if(r)r.q+=e.q;else rows.push({l:e.l,s:e.s,q:e.q})});
+  const nf={...f,lotti:L,daInv:false,codici:[...new Set([...(f.codici||[]),...es.map(e=>e.gtin).filter(Boolean)])]};save('farmaci',nf);
+  const q=rows.reduce((a,r)=>a+r.q,0);tot+=q;
+  logMov({tipo:'carico',fid:f.id,nome:f.nome,qta:q,lotto:rows.map(r=>r.l||'—').join(', '),righe:rows,note:'Carico rapido',...(isStup(f)?cr:{})});checkReorder(nf,true)});
+ const n=Object.keys(by).length;batch=[];renderBatch();msg.textContent='';$('#mMsg').textContent=`Caricati ${tot} pezzi di ${n} ${n===1?'articolo':'articoli'} in magazzino.`;toast('Carico registrato')};
+async function camOpen(){camDlg.showModal();renderBatch();$('#camNo').hidden=true;$('#camMsg').textContent='Avvio fotocamera…';$('#camLast').textContent='';
+ try{if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia)throw new Error('no');
+  camStream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'},width:{ideal:1920},height:{ideal:1080}},audio:false});
+  vid.srcObject=camStream;await vid.play();camOn=true;$('#camMsg').textContent='Inquadra il codice Data Matrix, oppure la scritta con lotto e scadenza e tocca “Leggi la scritta”';
+  bdet=null;if('BarcodeDetector' in window){try{const sup=await BarcodeDetector.getSupportedFormats();const fm=['data_matrix','qr_code','code_128','ean_13'].filter(x=>sup.includes(x));if(fm.length)bdet=new BarcodeDetector({formats:fm})}catch(e){}}
+  if(!bdet&&!zxR){try{const Z=await loadZX();const h=new Map();h.set(Z.DecodeHintType.TRY_HARDER,true);h.set(Z.DecodeHintType.POSSIBLE_FORMATS,[Z.BarcodeFormat.DATA_MATRIX,Z.BarcodeFormat.QR_CODE,Z.BarcodeFormat.CODE_128,Z.BarcodeFormat.EAN_13]);zxR=new Z.MultiFormatReader();zxR.setHints(h)}catch(e){$('#camMsg').textContent='Lettore codici non disponibile: usa “Scatta una foto”'}}
+  camTick()}
+ catch(e){camOn=false;$('#camNo').hidden=false;$('#camMsg').textContent=''}}
+function camStop(){camOn=false;clearTimeout(camTimer);try{camStream&&camStream.getTracks().forEach(t=>t.stop())}catch(e){}camStream=null;vid.srcObject=null}
+async function camTick(){if(!camOn)return;let raw=null;
+ try{if(vid.readyState>=2&&vid.videoWidth){if(bdet){const r=await bdet.detect(vid);if(r&&r.length)raw=r[0].rawValue}
+  else if(zxR&&window.ZXing){const Z=window.ZXing,vw=vid.videoWidth,vh=vid.videoHeight,sz=Math.min(vw,vh)*.72;cvs.width=cvs.height=Math.min(900,Math.round(sz));cvs.getContext('2d').drawImage(vid,(vw-sz)/2,(vh-sz)/2-vh*.04,sz,sz,0,0,cvs.width,cvs.height);
+   try{raw=zxR.decode(new Z.BinaryBitmap(new Z.HybridBinarizer(new Z.HTMLCanvasElementLuminanceSource(cvs)))).getText()}catch(e){}}}}catch(e){}
+ if(raw)gotRaw(raw,true);
+ if(camOn)camTimer=setTimeout(camTick,bdet?160:240)}
+function gotRaw(raw,live){const now=Date.now();if(live&&raw===camLast.v&&now-camLast.t<1500){camLast.t=now;return}camLast={v:raw,t:now};
+ const g=gs1(raw);if(!(g.gtin||g.lotto||g.scad)){$('#camMsg').textContent='Codice letto, ma senza lotto né scadenza';return}
+ scanned(g,null)}
+function scanned(g,f){const r=addScan(g,f);beep();const fr=$('#camFrame');fr.classList.add('ok');setTimeout(()=>fr.classList.remove('ok'),350);
+ $('#camLast').textContent=`${r.f?r.f.nome:'Articolo da scegliere'} · lotto ${r.e.l||'—'} · ${r.e.q} pz`;$('#camMsg').textContent='Letto! Inquadra la prossima confezione'}
+$('#camPhoto').onchange=async e=>{const file=e.target.files[0];e.target.value='';if(!file)return;$('#camMsg').textContent='Leggo la foto…';
+ const raw=await decodeCode(file);if(raw){gotRaw(raw,false);return}
+ if(canPhoto&&sampleFn){$('#camMsg').textContent='Nessun codice: leggo l’etichetta…';
+  try{const names=F.filter(f=>area(f)==='magazzino').map(f=>f.nome).join('; ');
+   const r=await sampleFn.json(`La foto mostra la confezione o l'etichetta di un farmaco o di un dispositivo medico. Leggi il numero di LOTTO (LOT, Lotto, L., Batch) e la data di SCADENZA (EXP, Scad., Use by o clessidra). Se la scadenza ha solo mese e anno, usa l'ultimo giorno del mese. Se il prodotto corrisponde con certezza a uno di questi articoli, riportane il nome esatto: ${names}.\nRispondi solo con JSON: {"lotto": string|null, "scadenza": "AAAA-MM-GG"|null, "articolo": string|null}. Non inventare: se un dato non è leggibile metti null.`,{images:[file],cache:false});
+   const lt=r&&r.lotto?String(r.lotto).trim().slice(0,60):'',sc=r&&typeof r.scadenza==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(r.scadenza)?r.scadenza:'';
+   const f=r&&r.articolo?F.find(x=>area(x)==='magazzino'&&norm(x.nome)===norm(r.articolo))||null:null;
+   if(lt||sc||f){scanned({lotto:lt,scad:sc},f);return}}catch(err){}}
+ try{const r=await ocrRead(file,$('#camMsg'));if(r.lotto||r.scad){scanned({lotto:r.lotto,scad:r.scad},null);return}}catch(e){}
+ $('#camMsg').textContent='Non sono riuscito a leggere: riprova più vicino e con più luce'};
+$('#camOcr').onclick=async()=>{const b=$('#camOcr');if(b.disabled)return;
+ if(!camOn||!vid.videoWidth){$('#camPhoto').click();return}
+ b.disabled=true;try{const c=document.createElement('canvas');c.width=vid.videoWidth;c.height=vid.videoHeight;c.getContext('2d').drawImage(vid,0,0);
+  const r=await ocrRead(c,$('#camMsg'));if(r.lotto||r.scad)scanned({lotto:r.lotto,scad:r.scad},null);else $('#camMsg').textContent='Non ho trovato lotto e scadenza: avvicina l’etichetta e riprova'}
+ catch(e){$('#camMsg').textContent='Lettore di testo non disponibile'}finally{b.disabled=false}};
+$('#qStart').onclick=camOpen;$('#qMore').onclick=camOpen;
+$('#camDone').onclick=()=>camDlg.close();camDlg.addEventListener('close',()=>{camStop();renderBatch();if(batch.length)$('#batch').scrollIntoView({behavior:'smooth',block:'start'})});
+
+/* ---------- scadenze ---------- */
+document.addEventListener('click',async e=>{const b=e.target.closest('[data-dispose]');if(!b)return;
+ if(!b.dataset.sure){b.dataset.sure=1;b.textContent='Conferma smaltimento';return}
+ const [id,ix]=b.dataset.dispose.split('|'),f=F.find(x=>x.id===id);if(!f)return;const lot=(f.lotti||[])[+ix];if(!lot)return;
+ let cr={};if(isStup(f)){const r=await askStup(`Smaltimento di ${lot.q} ${f.unita||'pz'} di ${f.nome}, lotto ${lot.l||'—'}.`);if(!r)return;cr=r}
+ const nf={...f,lotti:(f.lotti||[]).filter((l,i)=>i!==+ix)};save('farmaci',nf);
+ logMov({tipo:'eliminazione',fid:f.id,nome:f.nome,qta:+lot.q,lotto:lot.l||'',scad:lot.s,mot:'Smaltimento per scadenza',...cr});checkReorder(nf);toast('Lotto smaltito');
+});
+
+let undoK=null;
+async function delLots(list){const by={};list.forEach(([id,i])=>{(by[id]??=[]).push(+i)});
+ const items=Object.keys(by).map(id=>F.find(x=>x.id===id)).filter(Boolean);if(!items.length)return;
+ let cr={};if(items.some(isStup)){const r=await askStup('Eliminazione di lotti di stupefacenti: indica operatore e testimone per il registro.');if(!r)return;cr=r}
+ const old=items.map(f=>({...f,lotti:(f.lotti||[]).map(l=>({...l}))})),mids=[];let pz=0;
+ items.forEach(f=>{const ix=by[f.id],gone=(f.lotti||[]).filter((l,i)=>ix.includes(i)&&+l.q>0);if(!gone.length)return;
+  const nf={...f,lotti:(f.lotti||[]).filter((l,i)=>!ix.includes(i))};save('farmaci',nf);
+  const q=gone.reduce((a,l)=>a+ +l.q,0);pz+=q;const id=uid();mids.push(id);
+  save('movimenti',{id,t:Date.now(),op:$('#mOp').value.trim(),tipo:'eliminazione',fid:f.id,nome:f.nome,qta:q,lotto:gone.map(l=>l.l||'—').join(', '),righe:gone.map(l=>({l:l.l||'',s:l.s||'',q:+l.q})),mot:'Eliminato perché scaduto',...(isStup(f)?cr:{})});checkReorder(nf)});
+ clearTimeout(undoK);$('#undoTxt').textContent=`Eliminati ${pz} pezzi${items.length>1?' di '+items.length+' articoli':''}`;$('#undo').hidden=false;
+ $('#undoBtn').onclick=()=>{old.forEach(f=>save('farmaci',f));mids.forEach(id=>remove('movimenti',id));$('#undo').hidden=true;toast('Eliminazione annullata')};
+ undoK=setTimeout(()=>$('#undo').hidden=true,7000)}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-del]'),all=e.target.closest('[data-delall]');
+ if(b){const [id,i]=b.dataset.del.split('|');delLots([[id,i]])}
+ if(all){const list=F.flatMap(f=>(f.lotti||[]).map((l,i)=>[f.id,i,l]).filter(([,,l])=>+l.q>0&&l.s&&dd(l.s)<0).map(([id,i])=>[id,i]));delLots(list)}});
+
+/* ---------- richieste e ripristino ---------- */
+document.addEventListener('click',e=>{const d=e.target.closest('[data-done]'),x=e.target.closest('[data-rdel]');
+ if(d){const r=R.find(y=>y.id===d.dataset.done);if(r)save('richieste',{...r,stato:'evasa',evasa:Date.now()})}
+ if(x)remove('richieste',x.dataset.rdel)});
+$('#genMiss').onclick=()=>F.filter(f=>area(f)==='magazzino'&&isLow(f)&&!openReq(f.id)).forEach(f=>checkReorder(f));
+function ripristina(z,quiet,cr){
+ const m=mFor(z),need=+z.ott-usable(z);if(need<=0)return 0;
+ if(!m){quiet||toast(z.nome+': non presente in magazzino');return 0}
+ const ML=(m.lotti||[]).map(l=>({...l})),ZL=(z.lotti||[]).map(l=>({...l}));let rest=need;const used=[],rg=[];
+ ML.filter(okLot).sort(byExp).forEach(l=>{if(!rest)return;const t=Math.min(rest,+l.q);l.q=+l.q-t;rest-=t;
+  const ex=ZL.find(x=>(x.l||'')===(l.l||'')&&(x.s||'')===(l.s||'')&&!x.bl);if(ex)ex.q=+ex.q+t;else ZL.push({l:l.l||'',s:l.s||'',q:t});used.push(l.l||'—');rg.push({l:l.l||'',s:l.s||'',q:t})});
+ const moved=need-rest;if(!moved){quiet||toast(z.nome+': nessuna scorta utilizzabile in magazzino');return 0}
+ const nm={...m,lotti:ML.filter(l=>+l.q>0)};save('farmaci',nm);save('farmaci',{...z,lotti:ZL.filter(l=>+l.q>0)});
+ logMov({tipo:'trasferimento',fid:z.id,mfid:m.id,nome:z.nome,qta:moved,lotto:used.join(', '),righe:rg,mot:'Magazzino → '+(z.ubic||'zaino'),...(cr||{})});
+ checkReorder(nm);
+ quiet||toast(`Ripristinati ${moved} ${z.unita||'pz'} di ${z.nome}`+(rest?` (mancano ancora ${rest})`:''));return moved}
+document.addEventListener('click',async e=>{const b=e.target.closest('[data-rip]');if(!b)return;const z=F.find(x=>x.id===b.dataset.rip);if(!z)return;
+ let cr=null;if(isStup(z)){cr=await askStup(`Ripristino nello zaino di ${z.nome} dal magazzino.`);if(!cr)return}ripristina(z,false,cr)});
+$('#ripAll').onclick=async()=>{const zs=F.filter(f=>area(f)==='zaino'&&isLow(f));let cr=null;
+ if(zs.some(isStup)){cr=await askStup('Il ripristino comprende stupefacenti: indica operatore e testimone.');if(!cr)return}
+ let n=0,k=0;zs.forEach(z=>{const m=ripristina(z,true,isStup(z)?cr:null);if(m){n+=m;k++}});toast(k?`Ripristinati ${n} pezzi su ${k} articoli`:'Niente da ripristinare dal magazzino')};
+
+/* ---------- anagrafica articolo ---------- */
+const dlg=$('#dlg');
+function openF(f){editId=f?f.id:null;$('#fTitle').textContent=f?'Modifica articolo':'Nuovo articolo';
+ $('#fN').value=f?.nome||'';$('#fD').value=f?.dett||'';$('#fU').value=f?.unita||'';$('#fP').value=f?.ubic||'';$('#fMin').value=f?.min??'';$('#fOtt').value=f?.ott??'';$('#fK').checked=!!(f&&f.stup);
+ $('#fInit').hidden=$('#fInitQ').hidden=!!f;$('#fDel').hidden=!f;$('#fDel').textContent='Elimina articolo';delete $('#fDel').dataset.sure;
+ $('#fL').value=$('#fS').value=$('#fQ').value='';
+ $('#fLots').innerHTML=f?`<div class="lots"><b class="small">Lotti presenti</b><div class="lotE lotH"><span>Lotto</span><span>Scadenza</span><span>Q.tà</span></div>${(f.lotti||[]).map((l,i)=>+l.q>0?`<div class="lotE" data-i="${i}"><input data-k="l" value="${esc(l.l)}" aria-label="Lotto"><input type="date" data-k="s" value="${esc(l.s)}" aria-label="Scadenza"><input type="number" min="0" data-k="q" value="${esc(l.q)}" aria-label="Quantità"></div>`:'').join('')||'<div class="muted small">Nessun lotto</div>'}</div><p class="small muted" style="margin:0">Le correzioni di quantità restano nello storico come rettifica. Per i nuovi arrivi usa Carico.${f&&area(f)==='zaino'&&mFor(f)?.stup?' Lo stato di stupefacente viene dal magazzino.':''}</p>`:'';
+ $('#fT').value=f?.tipo||'farmaco';$('#ubicList').innerHTML=[...new Set(F.map(x=>x.ubic).filter(Boolean))].map(u=>`<option value="${esc(u)}">`).join('');
+ dlg.showModal()}
+$('#addF').onclick=()=>openF();
+$('#magList').addEventListener('click',e=>{const r=e.target.closest('.row');if(r)openF(F.find(f=>f.id===r.dataset.id))});
+$('#magList').addEventListener('keydown',e=>{const r=e.target.closest('.row');if(r&&e.key==='Enter')openF(F.find(f=>f.id===r.dataset.id))});
+$('#fClose').onclick=()=>dlg.close();
+$('#fDel').onclick=()=>{const b=$('#fDel');if(!b.dataset.sure){b.dataset.sure=1;b.textContent='Conferma eliminazione';return}remove('farmaci',editId);dlg.close();toast('Articolo eliminato')};
+$('#fForm').onsubmit=async e=>{e.preventDefault();
+ const min=Math.floor(+$('#fMin').value),ott=Math.floor(+$('#fOtt').value);
+ if(ott<min){toast('La scorta ottimale deve essere almeno pari alla minima');return}
+ const old=F.find(f=>f.id===editId),o={...(old||{}),id:editId||uid(),nome:$('#fN').value.trim(),dett:$('#fD').value.trim(),unita:$('#fU').value.trim()||'pz',ubic:$('#fP').value.trim(),tipo:$('#fT').value,min,ott,stup:$('#fK').checked};
+ let rett=null;
+ if(old){const L=(old.lotti||[]).map(l=>({...l}));let diff=0;
+  $$('#fLots [data-i]').forEach(r=>{const l=L[+r.dataset.i];if(!l)return;const nq=Math.max(0,Math.floor(+r.querySelector('[data-k=q]').value||0));diff+=nq-(+l.q);l.q=nq;l.l=r.querySelector('[data-k=l]').value.trim();l.s=r.querySelector('[data-k=s]').value});
+  o.lotti=L.filter(l=>+l.q>0);if(diff){o.daInv=false;rett=diff}}
+ else{const same=F.filter(x=>x.ubic===o.ubic&&x.ordine!=null),all=F.map(x=>x.ordine??0);o.ordine=same.length?Math.max(...same.map(x=>x.ordine))+0.01:(all.length?Math.max(...all):0)+1;o.area=vista;o.lotti=[]}
+ let cr={};if(rett&&isStup(o)){const r=await askStup(`Rettifica di ${Math.abs(rett)} ${o.unita} su ${o.nome}.`);if(!r)return;cr=r}
+ if(!old){const q=Math.floor(+$('#fQ').value);if(q>0&&$('#fS').value){o.lotti.push({l:$('#fL').value.trim(),s:$('#fS').value,q});logMov({tipo:'carico',fid:o.id,nome:o.nome,qta:q,lotto:$('#fL').value.trim(),scad:$('#fS').value,note:'Carico iniziale'})}}
+ if(rett)logMov({tipo:'rettifica',fid:o.id,nome:o.nome,qta:Math.abs(rett),piu:rett>0,mot:rett>0?'Rettifica in aumento':'Rettifica in diminuzione',...cr});
+ delete o.esempio;save('farmaci',o);dlg.close();checkReorder(o);toast('Articolo salvato')};
+
+/* ---------- PDF ---------- */
+/* MiniPDF: generatore PDF minimo compatibile con il sottoinsieme di jsPDF usato dall'app (testo Helvetica, linee, rettangoli). */
+class MiniPDF{
+ constructor(o={}){const land=o.orientation==='landscape';this.W=land?297:210;this.H=land?210:297;this.k=72/25.4;this.pages=[[]];this.cur=0;this.fs=16;this.bold=false;this.tc=[0,0,0];this.fc=[0,0,0];this.dc=[0,0,0]}
+ _c(a){if(a.length===1||a[1]===undefined){const g=+a[0]/255;return [g,g,g]}return [a[0]/255,a[1]/255,a[2]/255]}
+ _f(n){return (Math.round(n*100)/100).toString()}
+ _o(s){this.pages[this.cur].push(s)}
+ setFillColor(...a){this.fc=this._c(a)}setTextColor(...a){this.tc=this._c(a)}setDrawColor(...a){this.dc=this._c(a)}
+ setFont(n,st){this.bold=/bold/i.test(st||'')}setFontSize(s){this.fs=s}
+ addPage(){this.pages.push([]);this.cur=this.pages.length-1}getNumberOfPages(){return this.pages.length}setPage(p){this.cur=p-1}
+ rect(x,y,w,h){const k=this.k;this._o(`${this.fc.map(this._f).join(' ')} rg ${this._f(x*k)} ${this._f((this.H-y-h)*k)} ${this._f(w*k)} ${this._f(h*k)} re f`)}
+ line(x1,y1,x2,y2){const k=this.k;this._o(`${this.dc.map(this._f).join(' ')} RG 0.6 w ${this._f(x1*k)} ${this._f((this.H-y1)*k)} m ${this._f(x2*k)} ${this._f((this.H-y2)*k)} l S`)}
+ static cw(ch){if(' '===ch)return .278;if('iljI.,:;\'|!`'.includes(ch))return .25;if('ft()[]r-/'.includes(ch))return .333;if('mwMW'.includes(ch))return .86;if('0123456789'.includes(ch))return .556;if(ch>='A'&&ch<='Z')return .68;return .54}
+ getTextWidth(s){let w=0;for(const ch of String(s))w+=MiniPDF.cw(ch);return w*this.fs*(this.bold?1.06:1)/this.k}
+ splitTextToSize(text,maxW){const out=[];String(text).split('\n').forEach(par=>{let line='';par.split(/\s+/).forEach(word=>{if(!word)return;const t=line?line+' '+word:word;if(this.getTextWidth(t)<=maxW||!line){if(!line&&this.getTextWidth(word)>maxW){let part='';for(const ch of word){if(this.getTextWidth(part+ch)>maxW&&part){out.push(part);part=ch}else part+=ch}line=part}else line=t}else{out.push(line);line=word}});out.push(line)});return out}
+ static enc(s){const map={'–':150,'—':151,'‘':145,'’':146,'“':147,'”':148,'…':133,'›':155,'‹':139,'€':128,'•':149,'→':62,'≥':62,'≤':60};let r='';for(const ch of String(s)){let c=ch.charCodeAt(0);if(map[ch]!==undefined)c=map[ch];else if(c>255||(c>=128&&c<160))c=63;if(c===40||c===41||c===92)r+='\\'+ch;else if(c<32||c>126)r+='\\'+c.toString(8).padStart(3,'0');else r+=String.fromCharCode(c)}return r}
+ text(t,x,y,opt={}){const k=this.k,lines=Array.isArray(t)?t:[t],lh=this.fs*1.15/k;lines.forEach((ln,i)=>{const s=String(ln);let xx=x;if(opt.align==='right')xx=x-this.getTextWidth(s);else if(opt.align==='center')xx=x-this.getTextWidth(s)/2;
+  this._o(`BT ${this.tc.map(this._f).join(' ')} rg /${this.bold?'F2':'F1'} ${this._f(this.fs)} Tf ${this._f(xx*k)} ${this._f((this.H-y-i*lh)*k)} Td (${MiniPDF.enc(s)}) Tj ET`)})}
+ output(){const k=this.k,W=this._f(this.W*k),H=this._f(this.H*k),objs=[];const add=s=>{objs.push(s);return objs.length};
+  add('<< /Type /Catalog /Pages 2 0 R >>');add('');add('<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>');add('<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>');
+  const kids=[];this.pages.forEach(p=>{const st=p.join('\n');const c=add(`<< /Length ${st.length} >>\nstream\n${st}\nendstream`);kids.push(add(`<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${W} ${H}] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents ${c} 0 R >>`))});
+  objs[1]=`<< /Type /Pages /Kids [${kids.map(n=>n+' 0 R').join(' ')}] /Count ${kids.length} >>`;
+  let out='%PDF-1.4\n%\xE2\xE3\xCF\xD3\n';const offs=[];objs.forEach((o,i)=>{offs.push(out.length);out+=`${i+1} 0 obj\n${o}\nendobj\n`});
+  const x=out.length;out+=`xref\n0 ${objs.length+1}\n0000000000 65535 f \n`+offs.map(o=>String(o).padStart(10,'0')+' 00000 n \n').join('')+`trailer\n<< /Size ${objs.length+1} /Root 1 0 R >>\nstartxref\n${x}\n%%EOF`;
+  const b=new Uint8Array(out.length);for(let i=0;i<out.length;i++)b[i]=out.charCodeAt(i)&255;return typeof Blob!=='undefined'?new Blob([b],{type:'application/pdf'}):b}
+}
+function loadPdfLib(){return Promise.resolve({jsPDF:MiniPDF})}
+async function pdfTable(o){const {jsPDF}=await loadPdfLib();const d=new jsPDF({unit:'mm',format:'a4',orientation:o.land?'landscape':'portrait'});const W=o.land?297:210,H=o.land?210:297,Mg=12,tw=W-2*Mg;
+ const sum=o.cols.reduce((a,c)=>a+c.w,0),ws=o.cols.map(c=>c.w/sum*tw),xs=[];let x=Mg;ws.forEach(w=>{xs.push(x);x+=w});
+ const head=()=>{d.setFillColor(200,16,46);d.rect(0,0,W,24,'F');d.setTextColor(255);d.setFont('helvetica','bold');d.setFontSize(16);d.text(o.title,Mg,11);d.setFont('helvetica','normal');d.setFontSize(9.5);d.text(o.sub||'',Mg,18.5);d.setTextColor(20)};
+ const tx=(i)=>o.cols[i].r?xs[i]+ws[i]-1.5:xs[i];
+ const th=y=>{d.setFont('helvetica','bold');d.setFontSize(8.5);d.setTextColor(90);o.cols.forEach((c,i)=>d.text(c.h,tx(i),y,{align:c.r?'right':'left'}));d.setDrawColor(190);d.line(Mg,y+2,W-Mg,y+2);d.setTextColor(20);d.setFont('helvetica','normal');d.setFontSize(9)};
+ head();let y=34;if(o.pre){o.pre.forEach(l=>{d.text(l,Mg,y);y+=5});y+=3}th(y);y+=7;
+ o.rows.forEach(r=>{const cells=r.map((v,i)=>d.splitTextToSize(String(v??''),ws[i]-2.5));const h=Math.max(1,...cells.map(c=>c.length))*4.2+2.6;if(y+h>H-14){d.addPage();head();y=34;th(y);y+=7}
+  cells.forEach((c,i)=>d.text(c,tx(i),y,{align:o.cols[i].r?'right':'left'}));d.setDrawColor(230);d.line(Mg,y+h-3.6,W-Mg,y+h-3.6);y+=h});
+ if(!o.rows.length){d.setTextColor(120);d.text('Nessuna riga.',Mg,y);d.setTextColor(20);y+=6}
+ if(o.foot){y+=5;o.foot.forEach(l=>{const ls=d.splitTextToSize(l,tw);if(y+ls.length*5>H-14){d.addPage();head();y=34}d.text(ls,Mg,y);y+=ls.length*5+2})}
+ const n=d.getNumberOfPages();for(let p=1;p<=n;p++){d.setPage(p);d.setFontSize(7.5);d.setTextColor(120);d.text(`HemsFarmacia · ${o.title} · creato il ${fdt(Date.now())} · pagina ${p} di ${n}`,Mg,H-6)}
+ return d.output('blob')}
+async function saveFile(name,blob){const ios=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+ if(ios&&navigator.canShare){try{const fl=new File([blob],name,{type:blob.type||'application/octet-stream'});if(navigator.canShare({files:[fl]})){await navigator.share({files:[fl],title:name});toast('File pronto: '+name);return}}catch(e){if(e&&e.name==='AbortError')return}}
+ try{const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),5000);toast('File salvato: '+name)}catch(e){toast('File non salvato')}}
+async function pdfOut(name,o){try{await saveFile(name,await pdfTable(o))}catch(e){toast('PDF non creato: '+(e.message||e))}}
+
+/* ---------- richiesta farmacia ---------- */
+const shortages=()=>F.filter(f=>area(f)==='magazzino'&&isLow(f)).sort(byOrd);
+const pendingS=()=>shortages().filter(f=>!R.some(r=>r.fid===f.id&&r.stato==='inviata'));
+function openRF(){const d=$('#rfDlg');if(d.open)return;if(dlg.open)dlg.close();
+ rfRows=pendingS().map(f=>({fid:f.id,on:true,qta:Math.max(+f.ott-usable(f),1)}));
+ $('#rfSub').textContent=(C.base?C.base+' · ':'')+fdt(Date.now());
+ $('#rfIntro').textContent=rfRows.length?`${rfRows.length} ${rfRows.length>1?'articoli del magazzino sono':'articolo del magazzino è'} sotto la scorta minima. Controlla le quantità, aggiungi le note e premi OK.`:'Nessun articolo da richiedere sotto scorta minima. Puoi aggiungere articoli a mano.';
+ $('#rfNote').value='';$('#rfOp').value=$('#mOp').value;$('#rfMsg').textContent='';
+ drawRF();d.showModal();loadPdfLib().catch(()=>{})}
+function drawRF(){
+ $('#rfRows').innerHTML=rfRows.map((r,i)=>{const f=F.find(x=>x.id===r.fid);if(!f)return'';return `<div class="rfRow"><input type="checkbox" data-rfon="${i}" ${r.on?'checked':''} aria-label="Includi ${esc(f.nome)}"><div><b>${esc(f.nome)}</b>${isStup(f)?'<span class="tag k">STUP</span>':''}<small>presenti ${usable(f)} · minimo ${esc(f.min)} · ottimale ${esc(f.ott)}</small></div><input type="number" min="1" value="${esc(r.qta)}" data-rfq="${i}" aria-label="Quantità ${esc(f.nome)}"></div>`}).join('')||'<p class="muted small" style="margin:0">Nessuna riga.</p>';
+ const inList=new Set(rfRows.map(r=>r.fid));
+ $('#rfAdd').innerHTML='<option value="">Scegli…</option>'+F.filter(f=>area(f)==='magazzino'&&!inList.has(f.id)).sort(byOrd).map(f=>`<option value="${esc(f.id)}">${esc(f.nome)} (${usable(f)})</option>`).join('')}
+$('#rfRows').addEventListener('input',e=>{const c=e.target;if(c.dataset.rfon!=null)rfRows[+c.dataset.rfon].on=c.checked;if(c.dataset.rfq!=null)rfRows[+c.dataset.rfq].qta=Math.max(1,Math.floor(+c.value)||1)});
+$('#rfRows').addEventListener('change',e=>{const c=e.target;if(c.dataset.rfon!=null)rfRows[+c.dataset.rfon].on=c.checked});
+$('#rfAdd').onchange=e=>{const f=F.find(x=>x.id===e.target.value);if(f){rfRows.push({fid:f.id,on:true,qta:Math.max(+f.ott-usable(f),1)});drawRF()}};
+$('#rfLater').onclick=()=>$('#rfDlg').close();
+$('#rfDlg').addEventListener('close',()=>pendingS().forEach(f=>rfSeen.add(f.id)));
+function autoRF(){if(!loaded||(db&&!(ready.farmaci&&ready.richieste)))return;if($('#rfDlg').open||dlg.open||$('#stDlg').open)return;
+ if(pendingS().some(f=>!rfSeen.has(f.id))){toast('Magazzino sotto scorta minima: richiesta farmacia');openRF()}}
+async function makePdf(o){const {jsPDF}=await loadPdfLib();const d=new jsPDF({unit:'mm',format:'a4'}),W=210,Mg=14;
+ const when=fdt(o.t);
+ const head=()=>{d.setFillColor(200,16,46);d.rect(0,0,W,30,'F');d.setTextColor(255);d.setFont('helvetica','bold');d.setFontSize(20);d.text('RICHIESTA FARMACIA',Mg,14);d.setFont('helvetica','normal');d.setFontSize(10);d.text(`${o.base?o.base+'  ·  ':''}Richiesta n. ${o.num} del ${when}`,Mg,23);d.setTextColor(20)};
+ const cols=[[Mg,'#'],[Mg+9,'Articolo'],[Mg+112,'Tipo'],[Mg+134,'Giacenza'],[Mg+153,'Minimo'],[Mg+168,'Richiesti']];
+ const th=y=>{d.setFont('helvetica','bold');d.setFontSize(9);d.setTextColor(90);cols.forEach(([x,t])=>d.text(t,x,y));d.setDrawColor(190);d.line(Mg,y+2,W-Mg,y+2);d.setTextColor(20);d.setFont('helvetica','normal');d.setFontSize(10)};
+ head();let y=42;th(y);y+=8;
+ o.righe.forEach((r,i)=>{const lines=d.splitTextToSize(String(r.nome),100),h=lines.length*5+3;if(y+h>272){d.addPage();head();y=42;th(y);y+=8}
+  d.text(String(i+1),Mg,y);d.text(lines,Mg+9,y);d.text(r.tipo==='materiale'?'Materiale':'Farmaco',Mg+112,y);d.text(String(r.giac),Mg+134,y);d.text(String(r.min),Mg+153,y);
+  d.setFont('helvetica','bold');d.text(`${r.qta} ${r.unita||'pz'}`,Mg+168,y);d.setFont('helvetica','normal');d.setDrawColor(228);d.line(Mg,y+h-4,W-Mg,y+h-4);y+=h});
+ y+=5;if(y>245){d.addPage();head();y=42}
+ d.setFont('helvetica','bold');d.text(`Totale righe: ${o.righe.length}`,Mg,y);y+=9;d.text('Note',Mg,y);d.setFont('helvetica','normal');y+=6;
+ d.splitTextToSize(o.note||'—',W-2*Mg).forEach(l=>{if(y>275){d.addPage();head();y=42}d.text(l,Mg,y);y+=5});
+ y+=12;if(y>270){d.addPage();head();y=48}
+ d.text(`Richiedente: ${o.op||'______________________'}`,Mg,y);d.text('Firma: ______________________',W/2+8,y);
+ const pages=d.getNumberOfPages();for(let p=1;p<=pages;p++){d.setPage(p);d.setFontSize(8);d.setTextColor(120);d.text(`HemsFarmacia · Richiesta ${o.num} · pagina ${p} di ${pages}`,Mg,290)}
+ return d.output('blob')}
+$('#rfForm').onsubmit=async e=>{e.preventDefault();
+ const rows=rfRows.filter(r=>r.on).map(r=>{const f=F.find(x=>x.id===r.fid);return f&&{fid:f.id,nome:f.nome,tipo:f.tipo||'farmaco',unita:f.unita||'pz',giac:usable(f),min:+f.min,qta:r.qta}}).filter(Boolean);
+ if(!rows.length){$('#rfMsg').textContent='Seleziona almeno un articolo.';return}
+ const y=new Date().getFullYear(),n=O.filter(o=>o.anno===y).reduce((a,o)=>Math.max(a,+o.seq||0),0)+1;
+ const o={id:uid(),t:Date.now(),anno:y,seq:n,num:`${y}/${String(n).padStart(3,'0')}`,base:C.base||'',op:$('#rfOp').value.trim(),note:$('#rfNote').value.trim(),righe:rows};
+ $('#rfMsg').textContent='Creo il PDF…';$('#rfOk').disabled=true;
+ let blob;try{blob=await makePdf(o)}catch(err){$('#rfMsg').textContent='PDF non creato: '+(err.message||err);$('#rfOk').disabled=false;return}
+ $('#rfOk').disabled=false;save('ordini',o);
+ rows.forEach(r=>{const ex=R.find(x=>x.fid===r.fid&&x.stato!=='evasa');save('richieste',{...(ex||{id:uid(),t:Date.now(),fid:r.fid,nome:r.nome,ubic:'Magazzino',unita:r.unita,auto:false}),giac:r.giac,min:r.min,qta:r.qta,stato:'inviata',inviata:Date.now(),ordine:o.num})});
+ $('#rfDlg').close();location.hash='richieste';await saveFile(`Richiesta farmacia ${o.num.replace('/','-')}.pdf`,blob)};
+const ordText=o=>`RICHIESTA FARMACIA n. ${o.num}\n${o.base?o.base+'\n':''}${fdt(o.t)}\n\n`+o.righe.map(r=>`• ${r.nome}: ${r.qta} ${r.unita||'pz'} [giacenza ${r.giac}, minimo ${r.min}]`).join('\n')+(o.note?`\n\nNote: ${o.note}`:'')+(o.op?`\nRichiedente: ${o.op}`:'');
+function renderOrd(){$('#ordList').innerHTML=[...O].sort((a,b)=>b.t-a.t).slice(0,40).map(o=>`<div class="req"><div><b>Richiesta n. ${esc(o.num)}</b> <span class="tag o">${(o.righe||[]).length} righe</span><div class="small muted">${fdt(o.t)}${o.op?' · '+esc(o.op):''}${o.note?' · '+esc(o.note.slice(0,80)):''}</div></div><div class="acts"><button class="btn s" data-opdf="${esc(o.id)}">PDF</button><button class="btn g s" data-otxt="${esc(o.id)}">Copia testo</button></div></div>`).join('')||`<div class="empty">${loaded?'Nessuna richiesta validata.':'Caricamento…'}</div>`}
+document.addEventListener('click',async e=>{const p=e.target.closest('[data-opdf]'),t=e.target.closest('[data-otxt]');
+ if(p){const o=O.find(x=>x.id===p.dataset.opdf);if(!o)return;try{await saveFile(`Richiesta farmacia ${o.num.replace('/','-')}.pdf`,await makePdf(o))}catch(err){toast('PDF non creato')}}
+ if(t){const o=O.find(x=>x.id===t.dataset.otxt);if(!o)return;try{await navigator.clipboard.writeText(ordText(o));toast('Testo copiato')}catch(err){toast('Copia non consentita')}}});
+$('#cumul').onclick=()=>openRF();
+
+/* ---------- strumenti ---------- */
+function renderTool(force){if(!$('#strumenti').classList.contains('on')&&!force)return;
+ const a=document.activeElement,inPanel=a&&a.closest&&a.closest('[data-panel]');
+ ({stupefacenti:renderStup,resoconto:renderRes,lotti:renderLot,inventario:renderInv,scorte:renderSco,rapporto:renderRap,backup:renderBak,impostazioni:fillCfg})[tool]?.(inPanel&&!force)}
+const stupProds=()=>[...new Map(F.filter(isStup).map(f=>{const p=prodOf(f);return [p.id,p]})).values()].sort(byOrd);
+function stupData(p){const its=itemsOf(p),ids=new Set(its.map(f=>f.id)),tot=its.reduce((a,f)=>a+physical(f),0);
+ const mv=M.filter(m=>ids.has(m.fid)||ids.has(m.mfid)).sort((a,b)=>a.t-b.t);let bal=tot-mv.reduce((a,m)=>a+delta(m),0);
+ return {its,tot,rows:mv.map(m=>{bal+=delta(m);return {...m,bal}})}}
+function stupPeriod(){const da=$('#stDa').value,a=$('#stA').value;return {from:da?pd(da).getTime():0,to:a?pd(a).getTime()+864e5:Infinity}}
+function renderStup(){const ps=stupProds(),sel=$('#stP'),v=sel.value;
+ sel.innerHTML=ps.map(p=>`<option value="${esc(p.id)}">${esc(p.nome)}</option>`).join('')||'<option value="">Nessuno stupefacente segnato</option>';if(ps.some(p=>p.id===v))sel.value=v;
+ if(!$('#stDa').value){const d=today();d.setDate(1);$('#stDa').value=iso(d);$('#stA').value=iso(today())}
+ const p=ps.find(x=>x.id===sel.value);if(!p){$('#stKpi').innerHTML='';$('#stLots').innerHTML='';$('#stTbl').innerHTML='<tr><td class="empty">Segna un articolo come stupefacente dalla sua scheda.</td></tr>';return}
+ const {its,tot,rows}=stupData(p),{from,to}=stupPeriod(),vis=rows.filter(r=>r.t>=from&&r.t<to);
+ const inZ=its.filter(f=>area(f)==='zaino').reduce((a,f)=>a+physical(f),0),car=vis.reduce((a,r)=>a+(delta(r)>0?delta(r):0),0),sca=vis.reduce((a,r)=>a+(delta(r)<0?-delta(r):0),0);
+ $('#stKpi').innerHTML=`<div class="card kpi"><b>${tot}</b><span>giacenza totale (${esc(p.unita||'pz')})</span></div><div class="card kpi b"><b>${tot-inZ}</b><span>in magazzino</span></div><div class="card kpi a"><b>${inZ}</b><span>nello zaino</span></div><div class="card kpi"><b>${car} / ${sca}</b><span>carichi / scarichi nel periodo</span></div>`;
+ $('#stLots').innerHTML=its.flatMap(f=>lots(f).map(l=>`<span class="lotchip"><b>${esc(l.l||'—')}</b> · scad. ${fd(l.s)} · ${esc(l.q)} pz · ${area(f)==='zaino'?'zaino':'magazzino'}${l.bl?' · bloccato':''}</span>`)).join('')||'<span class="muted small">Nessun lotto presente.</span>';
+ const lab={carico:'Carico',scarico:'Scarico',eliminazione:'Smaltimento',rettifica:'Rettifica',trasferimento:'Magazzino → zaino'};
+ $('#stTbl').innerHTML=`<thead><tr><th>Data</th><th>Operazione</th><th>Lotto</th><th class="n">Carico</th><th class="n">Scarico</th><th class="n">Giacenza</th><th>Missione / note</th><th>Operatore</th><th>Testimone</th></tr></thead><tbody>${vis.slice().reverse().map(r=>{const d=delta(r);return `<tr><td>${fdt(r.t)}</td><td>${lab[r.tipo]||esc(r.tipo)}</td><td>${esc(lotTxt(r))}</td><td class="n p">${d>0?d:''}</td><td class="n m">${d<0?-d:''}</td><td class="n"><b>${r.bal}</b></td><td>${esc([r.mot,r.note].filter(Boolean).join(' · '))}</td><td>${esc(r.op||'')}</td><td>${esc(r.te||'')}</td></tr>`}).join('')||'<tr><td colspan="9" class="empty">Nessun movimento nel periodo.</td></tr>'}</tbody>`}
+$('#stP').onchange=renderStup;$('#stDa').onchange=renderStup;$('#stA').onchange=renderStup;
+$('#stPdf').onclick=()=>{const p=stupProds().find(x=>x.id===$('#stP').value);if(!p)return;const {tot,rows}=stupData(p),{from,to}=stupPeriod();
+ const lab={carico:'Carico',scarico:'Scarico',eliminazione:'Smaltimento',rettifica:'Rettifica',trasferimento:'Magazzino > zaino'};
+ const vis=rows.filter(r=>r.t>=from&&r.t<to);
+ pdfOut(`Registro stupefacenti ${p.nome}.pdf`,{land:true,title:'Registro stupefacenti – '+p.nome,sub:`${C.base||''}  ·  periodo ${fd($('#stDa').value)} – ${fd($('#stA').value)}  ·  giacenza attuale ${tot} ${p.unita||'pz'}`,
+  cols:[{h:'Data',w:24},{h:'Operazione',w:26},{h:'Lotto',w:20},{h:'Carico',w:12,r:1},{h:'Scarico',w:12,r:1},{h:'Giacenza',w:14,r:1},{h:'Missione / note',w:50},{h:'Operatore',w:28},{h:'Testimone',w:28}],
+  rows:vis.map(r=>{const d=delta(r);return [fdt(r.t),lab[r.tipo]||r.tipo,lotTxt(r),d>0?d:'',d<0?-d:'',r.bal,[r.mot,r.note].filter(Boolean).join(' · '),r.op||'',r.te||'']}),
+  foot:['Riepilogo di supporto generato da HemsFarmacia. Il registro ufficiale di carico e scarico resta quello previsto dalla normativa.','Verificato da: ______________________     Data: ____________     Firma: ______________________']})};
+function renderLot(){const q=norm($('#lotQ').value),box=$('#lotRes');
+ if(q.length<2){box.innerHTML='<div class="card empty">Scrivi almeno 2 caratteri del numero di lotto.</div>';return}
+ const hits=F.flatMap(f=>(f.lotti||[]).map((l,i)=>({...l,i,f})).filter(l=>+l.q>0&&norm(l.l).includes(q)));
+ const mv=M.filter(m=>norm(m.lotto).includes(q)).sort((a,b)=>b.t-a.t).slice(0,60),tot=hits.reduce((a,l)=>a+ +l.q,0);
+ const lab={carico:'Carico',scarico:'Scarico',eliminazione:'Smaltito',rettifica:'Rettifica',trasferimento:'Ripristino zaino'};
+ box.innerHTML=`<div class="kpis"><div class="card kpi ${tot?'a':''}"><b>${tot}</b><span>pezzi presenti</span></div><div class="card kpi"><b>${hits.length}</b><span>posizioni</span></div><div class="card kpi"><b>${mv.length}</b><span>movimenti trovati</span></div></div>
+ <div class="card blk" style="margin-top:0"><header><h3>Dove si trova</h3>${hits.length?`<button class="btn s" data-blkall="1">${hits.every(h=>h.bl)?'Sblocca tutti':'Blocca tutti (richiamo)'}</button>`:''}</header>${hits.map(l=>`<div class="req"><div><b>${esc(l.f.nome)}</b> ${l.bl?'<span class="tag r">Bloccato</span>':''}<div class="small muted">Lotto ${esc(l.l)} · scad. ${fd(l.s)} · ${esc(l.q)} ${esc(l.f.unita||'pz')} · ${area(l.f)==='zaino'?'Zaino › ':''}${esc(l.f.ubic||'')}</div></div><div class="acts"><button class="btn g s" data-blk="${esc(l.f.id)}|${l.i}">${l.bl?'Sblocca':'Blocca'}</button></div></div>`).join('')||'<div class="empty">Nessun lotto presente con questo numero.</div>'}</div>
+ <div class="card blk"><header><h3>Storia del lotto</h3></header>${mv.map(m=>`<div class="req"><div><b>${esc(m.nome)}</b> <span class="tag o">${lab[m.tipo]||esc(m.tipo)}</span><div class="small muted">${fdt(m.t)} · ${esc(m.qta)} pz · lotti ${esc(lotTxt(m))}${m.mot?' · '+esc(m.mot):''}${m.op?' · '+esc(m.op):''}</div></div></div>`).join('')||'<div class="empty">Nessun movimento con questo lotto.</div>'}</div>`}
+$('#lotQ').addEventListener('input',renderLot);
+function resData(){const q=norm($('#rsQ').value),ar=$('#rsA').value,multi=$('#rsM').checked,map=new Map();
+ F.filter(f=>!ar||area(f)===ar).forEach(f=>{const p=prodOf(f);lots(f).forEach(l=>{if(!map.has(p.id))map.set(p.id,{p,rows:[]});map.get(p.id).rows.push({...l,f})})});
+ let g=[...map.values()].map(x=>({...x,rows:x.rows.sort(byExp),tot:x.rows.reduce((a,r)=>a+ +r.q,0),nl:new Set(x.rows.map(r=>norm(r.l)+'|'+(r.s||''))).size}));
+ if(q)g=g.filter(x=>norm(x.p.nome).includes(q)||x.rows.some(r=>norm(r.l).includes(q)));
+ if(multi)g=g.filter(x=>x.nl>1);return g.sort((a,b)=>byOrd(a.p,b.p))}
+const dove=f=>area(f)==='zaino'?'Zaino › '+(f.ubic||''):'Magazzino';
+function renderRes(){const g=resData(),tl=g.reduce((a,x)=>a+x.nl,0),pz=g.reduce((a,x)=>a+x.tot,0),ml=g.filter(x=>x.nl>1).length;
+ $('#rsKpi').innerHTML=`<div class="card kpi"><b>${g.length}</b><span>articoli</span></div><div class="card kpi b"><b>${tl}</b><span>lotti diversi</span></div><div class="card kpi"><b>${pz}</b><span>pezzi totali</span></div><div class="card kpi a"><b>${ml}</b><span>articoli con più lotti</span></div>`;
+ $('#rsList').innerHTML=g.map(x=>`<div class="card grp"><header><b>${esc(x.p.nome)}</b>${isStup(x.p)?'<span class="tag k">STUP</span>':''}${x.nl>1?'<span class="tag a">più lotti</span>':''}<span class="cnt">${x.tot} pz · ${x.nl} ${x.nl===1?'lotto':'lotti'}</span></header><div class="scroll"><table class="tbl"><thead><tr><th>Lotto</th><th>Scadenza</th><th>Dove</th><th class="n">Pezzi</th></tr></thead><tbody>${x.rows.map(r=>{const n=dd(r.s),c=!r.s?'':n<0?'r':n<=G()?'a':'';return `<tr><td><b>${esc(r.l||'—')}</b>${r.bl?' <span class="tag r">bloccato</span>':''}</td><td>${r.s?(c?`<span class="tag ${c}">${fd(r.s)}</span>`:fd(r.s)):'<span class="muted">da inserire</span>'}</td><td>${esc(dove(r.f))}</td><td class="n"><b>${esc(r.q)}</b></td></tr>`}).join('')}</tbody></table></div></div>`).join('')||'<div class="card empty">Nessun lotto corrisponde ai filtri.</div>'}
+$('#rsQ').addEventListener('input',renderRes);$('#rsA').onchange=renderRes;$('#rsM').onchange=renderRes;
+$('#rsPdf').onclick=()=>{const g=resData();pdfOut('Resoconto lotti.pdf',{title:'Resoconto lotti',sub:`${C.base||''}  ·  ${g.length} articoli  ·  ${g.reduce((a,x)=>a+x.nl,0)} lotti  ·  ${g.reduce((a,x)=>a+x.tot,0)} pezzi`,
+ cols:[{h:'Articolo',w:52},{h:'Lotto',w:22},{h:'Scadenza',w:18},{h:'Dove',w:52},{h:'Pezzi',w:12,r:1}],
+ rows:g.flatMap(x=>x.rows.map((r,i)=>[i?'':`${x.p.nome} (totale ${x.tot}, ${x.nl} ${x.nl===1?'lotto':'lotti'})`,r.l||'—',r.s?fd(r.s):'da inserire',dove(r.f),r.q])),
+ foot:['Elenco dei lotti presenti per articolo, zaino e magazzino insieme, ordinati per scadenza.']})};
+$('#rsCsv').onclick=async()=>{const g=resData(),rows=[['Articolo','Lotto','Scadenza','Dove','Pezzi'],...g.flatMap(x=>x.rows.map(r=>[x.p.nome,r.l||'',r.s?fd(r.s):'',dove(r.f),r.q]))];
+ try{await navigator.clipboard.writeText(rows.map(r=>r.map(c=>'"'+String(c??'').replace(/"/g,'""')+'"').join(';')).join('\n'));toast('CSV copiato')}catch(e){toast('Copia non consentita')}};
+function setBlock(list,val){const by={};list.forEach(([id,i])=>{(by[id]??=[]).push(+i)});Object.entries(by).forEach(([id,ix])=>{const f=F.find(x=>x.id===id);if(!f)return;const L=(f.lotti||[]).map((l,i)=>ix.includes(i)?{...l,bl:val}:l);save('farmaci',{...f,lotti:L})})}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-blk]'),all=e.target.closest('[data-blkall]');
+ if(b){const [id,i]=b.dataset.blk.split('|'),f=F.find(x=>x.id===id),l=f&&(f.lotti||[])[+i];if(l){setBlock([[id,i]],!l.bl);toast(l.bl?'Lotto sbloccato':'Lotto bloccato: non verrà più usato')}}
+ if(all){const q=norm($('#lotQ').value),hits=F.flatMap(f=>(f.lotti||[]).map((l,i)=>({l,i,f})).filter(x=>+x.l.q>0&&norm(x.l.l).includes(q)));const val=!hits.every(h=>h.l.bl);setBlock(hits.map(h=>[h.f.id,h.i]),val);toast(val?'Lotti bloccati':'Lotti sbloccati')}});
+function propInv(){const N=Math.max(3,+C.invN||12),pool=F.filter(f=>area(f)==='magazzino'&&!f.daInv&&lots(f).length);
+ const st=pool.filter(isStup),rest=pool.filter(f=>!isStup(f)).sort((a,b)=>(a.uc||0)-(b.uc||0)||byOrd(a,b)).slice(0,N);
+ invList=[...st,...rest].map(f=>({fid:f.id,motivo:'',rows:(f.lotti||[]).map((l,i)=>({i,l:l.l,s:l.s,q:+l.q,c:+l.q})).filter(r=>r.q>0)}))}
+function renderInv(skip){const pool=F.filter(f=>area(f)==='magazzino'&&!f.daInv),since=Date.now()-30*864e5,done=pool.filter(f=>(f.uc||0)>since).length,pct=pool.length?Math.round(done/pool.length*100):0;
+ $('#invKpi').innerHTML=`<div class="card kpi b"><b>${done}/${pool.length}</b><span>articoli contati negli ultimi 30 giorni</span><div class="prog" style="margin-top:8px"><i style="width:${pct}%"></i></div></div><div class="card kpi"><b>${pool.filter(f=>!f.uc).length}</b><span>mai contati</span></div><div class="card kpi a"><b>${F.filter(f=>area(f)==='magazzino'&&f.daInv).length}</b><span>da inventariare (primo carico)</span></div>`;
+ $('#invHist').innerHTML=[...I].sort((a,b)=>b.t-a.t).slice(0,12).map(v=>`<div class="req"><div><b>${fdt(v.t)}</b> <span class="tag ${v.diff?'a':'b'}">${v.diff?v.diff+' differenze':'nessuna differenza'}</span><div class="small muted">${(v.righe||[]).length} articoli${v.op?' · '+esc(v.op):''}</div></div></div>`).join('')||'<div class="empty">Nessun inventario registrato.</div>';
+ if(skip)return;if(!invList)propInv();
+ $('#invSub').textContent=`${invList.length} articoli: gli stupefacenti a ogni conteggio, poi quelli contati da più tempo. Scrivi le quantità trovate: le differenze diventano rettifiche.`;
+ $('#invBox').innerHTML=invList.map((a,k)=>{const f=F.find(x=>x.id===a.fid);if(!f)return'';const diff=a.rows.some(r=>r.c!==r.q);
+  return `<div class="inv-art"><div><b>${esc(f.nome)}</b>${isStup(f)?'<span class="tag k">STUP</span>':''} <span class="small muted">· ultimo conteggio ${f.uc?fdt(f.uc):'mai'}</span></div>
+  <div class="inv-lot h"><span>Lotto</span><span class="sx">Scadenza</span><span>Attesi</span><span>Contati</span></div>
+  ${a.rows.map((r,j)=>`<div class="inv-lot"><span>${esc(r.l||'—')}</span><span class="sx">${fd(r.s)}</span><span>${r.q}</span><input type="number" min="0" value="${r.c}" data-ic="${k}|${j}" aria-label="Contati lotto ${esc(r.l||'')}"></div>`).join('')}
+  ${diff?`<label class="fl" style="max-width:320px">Motivo della differenza<select data-im="${k}"><option value="">Scegli…</option>${['Errore di scarico','Rottura','Scaduto non registrato','Uso non registrato','Errore di carico','Altro'].map(m=>`<option ${a.motivo===m?'selected':''}>${m}</option>`).join('')}</select></label>`:''}</div>`}).join('')||'<div class="empty">Nessun articolo da contare: registra prima i carichi del magazzino.</div>'}
+$('#invBox').addEventListener('change',e=>{const c=e.target.dataset.ic,m=e.target.dataset.im;if(c){const [k,j]=c.split('|').map(Number);invList[k].rows[j].c=Math.max(0,Math.floor(+e.target.value)||0);renderInv()}if(m!=null)invList[+m].motivo=e.target.value});
+$('#invNew').onclick=()=>{invList=null;renderInv()};
+$('#invOk').onclick=async()=>{if(!invList||!invList.length)return;const msg=$('#invMsg');
+ const ch=invList.filter(a=>a.rows.some(r=>r.c!==r.q));if(ch.some(a=>!a.motivo)){msg.textContent='Indica il motivo per ogni articolo con differenze.';return}
+ let cr={};if(ch.some(a=>{const f=F.find(x=>x.id===a.fid);return f&&isStup(f)})){const r=await askStup('Il conteggio corregge giacenze di stupefacenti.');if(!r)return;cr=r}
+ const now=Date.now(),op=$('#invOp').value.trim(),righe=[];
+ invList.forEach(a=>{const f=F.find(x=>x.id===a.fid);if(!f)return;const L=(f.lotti||[]).map(l=>({...l}));let d=0;
+  a.rows.forEach(r=>{if(L[r.i]){d+=r.c-(+L[r.i].q);L[r.i].q=r.c}});
+  save('farmaci',{...f,lotti:L.filter(l=>+l.q>0),uc:now});righe.push({fid:f.id,nome:f.nome,diff:d,motivo:a.motivo});
+  if(d)logMov({tipo:'rettifica',fid:f.id,nome:f.nome,qta:Math.abs(d),piu:d>0,mot:'Inventario: '+a.motivo,op:op||$('#mOp').value.trim(),...(isStup(f)?cr:{})});
+  checkReorder({...f,lotti:L.filter(l=>+l.q>0)})});
+ save('inventari',{id:uid(),t:now,op,righe,diff:righe.filter(r=>r.diff).length});invList=null;msg.textContent='Conteggio registrato.';renderInv()};
+function consumi(){const days=Math.min(90,Math.max(1,M.length?Math.ceil((Date.now()-Math.min(...M.map(m=>m.t)))/864e5):0)),since=Date.now()-90*864e5,c={};
+ M.filter(m=>m.tipo==='scarico'&&m.t>=since).forEach(m=>{const f=F.find(x=>x.id===m.fid);if(!f)return;const p=prodOf(f);c[p.id]=(c[p.id]||0)+(+m.qta)});return {days,c}}
+function scoRows(){const {days,c}=consumi(),lead=Math.max(1,+C.lead||7);
+ return F.filter(f=>area(f)==='magazzino').sort(byOrd).map(p=>{const dot=F.filter(z=>area(z)==='zaino'&&mFor(z)?.id===p.id).reduce((a,z)=>a+ +z.ott,0),cons=c[p.id]||0,daily=cons/days;
+  const smin=Math.max(dot,Math.ceil(daily*lead*1.5)),sott=Math.max(smin*2,smin+Math.ceil(daily*30));return {p,cons,dot,smin,sott,chg:smin!==+p.min||sott!==+p.ott}})}
+function renderSco(){const {days}=consumi(),rows=scoRows(),ch=rows.filter(r=>r.chg);
+ $('#scoInfo').textContent=days<30?`Dati di consumo su ${days} giorni: le proposte diventano affidabili dopo almeno un mese di movimenti.`:`Consumi analizzati: ultimi ${days} giorni · tempi di consegna ${Math.max(1,+C.lead||7)} giorni (modificabili in Impostazioni).`;
+ $('#scoAll').hidden=!ch.length;
+ $('#scoTbl').innerHTML=`<thead><tr><th>Articolo</th><th class="n">Consumo ${days} gg</th><th class="n">Dotazione zaino</th><th class="n">Minimo</th><th class="n">Ottimale</th><th></th></tr></thead><tbody>${ch.map(r=>`<tr><td><b>${esc(r.p.nome)}</b></td><td class="n">${r.cons}</td><td class="n">${r.dot}</td><td class="n">${esc(r.p.min)} → <b>${r.smin}</b></td><td class="n">${esc(r.p.ott)} → <b>${r.sott}</b></td><td class="n"><button class="btn g s" data-sco="${esc(r.p.id)}">Applica</button></td></tr>`).join('')||'<tr><td colspan="6" class="empty">Le scorte attuali corrispondono ai consumi.</td></tr>'}</tbody>`}
+function applySco(ids){const rows=scoRows().filter(r=>r.chg&&(!ids||ids.includes(r.p.id)));rows.forEach(r=>save('farmaci',{...r.p,min:r.smin,ott:r.sott}));toast(`Scorte aggiornate su ${rows.length} articoli`)}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-sco]');if(b)applySco([b.dataset.sco])});$('#scoAll').onclick=()=>applySco();
+function rapData(){const mv=$('#rpM').value||iso(today()).slice(0,7),[y,m]=mv.split('-').map(Number),from=new Date(y,m-1,1).getTime(),to=new Date(y,m,1).getTime();
+ const waste=M.filter(x=>x.t>=from&&x.t<to&&(x.tipo==='eliminazione'||(x.tipo==='rettifica'&&!x.piu&&/scadut/i.test(x.mot||'')))).sort((a,b)=>a.t-b.t);
+ const {days,c}=consumi(),risk=[];
+ F.forEach(f=>lots(f).forEach(l=>{const n=dd(l.s);if(l.s&&n>=0&&n<=90){const p=prodOf(f),daily=(c[p.id]||0)/days,share=area(f)==='zaino'?0:daily*n;const r=Math.max(0,Math.round(+l.q-share));if(r>0)risk.push({f,l,n,r})}}));
+ risk.sort((a,b)=>a.n-b.n);return {mv,waste,risk}}
+function renderRap(){if(!$('#rpM').value)$('#rpM').value=iso(today()).slice(0,7);const {waste,risk}=rapData(),pz=waste.reduce((a,x)=>a+ +x.qta,0),rz=risk.reduce((a,x)=>a+x.r,0);
+ $('#rpKpi').innerHTML=`<div class="card kpi r"><b>${pz}</b><span>pezzi smaltiti nel mese</span></div><div class="card kpi"><b>${new Set(waste.map(w=>w.nome)).size}</b><span>articoli coinvolti</span></div><div class="card kpi a"><b>${rz}</b><span>pezzi a rischio nei prossimi 90 giorni</span></div><div class="card kpi"><b>${risk.length}</b><span>lotti a rischio</span></div>`;
+ $('#rpWaste').innerHTML=`<thead><tr><th>Data</th><th>Articolo</th><th>Lotto</th><th class="n">Pezzi</th><th>Motivo</th></tr></thead><tbody>${waste.map(w=>`<tr><td>${fdt(w.t)}</td><td>${esc(w.nome)}</td><td>${esc(w.lotto||'')}</td><td class="n m">${esc(w.qta)}</td><td>${esc(w.mot||'')}</td></tr>`).join('')||'<tr><td colspan="5" class="empty">Nessuno smaltimento nel mese.</td></tr>'}</tbody>`;
+ $('#rpRisk').innerHTML=`<thead><tr><th>Scadenza</th><th>Articolo</th><th>Lotto</th><th>Dove</th><th class="n">Presenti</th><th class="n">A rischio</th></tr></thead><tbody>${risk.map(x=>`<tr><td>${fd(x.l.s)} <span class="small muted">(${x.n} gg)</span></td><td>${esc(x.f.nome)}</td><td>${esc(x.l.l||'—')}</td><td>${area(x.f)==='zaino'?'Zaino':'Magazzino'}</td><td class="n">${esc(x.l.q)}</td><td class="n m">${x.r}</td></tr>`).join('')||'<tr><td colspan="6" class="empty">Nessun lotto a rischio nei prossimi 90 giorni.</td></tr>'}</tbody>`}
+$('#rpM').onchange=renderRap;
+$('#rpPdf').onclick=()=>{const {mv,waste,risk}=rapData(),[y,m]=mv.split('-').map(Number),mese=new Date(y,m-1,1).toLocaleDateString('it-IT',{month:'long',year:'numeric'});
+ pdfOut(`Rapporto scadenze ${mv}.pdf`,{title:'Rapporto scadenze e sprechi – '+mese,sub:`${C.base||''}  ·  smaltiti ${waste.reduce((a,x)=>a+ +x.qta,0)} pz  ·  a rischio nei prossimi 90 giorni ${risk.reduce((a,x)=>a+x.r,0)} pz`,
+  cols:[{h:'Data / scadenza',w:28},{h:'Articolo',w:60},{h:'Lotto',w:24},{h:'Dove / motivo',w:40},{h:'Pezzi',w:14,r:1}],
+  rows:[...waste.map(w=>[fdt(w.t),w.nome,w.lotto||'',w.mot||'Smaltito',w.qta]),...risk.map(x=>[`scade ${fd(x.l.s)}`,x.f.nome,x.l.l||'',(area(x.f)==='zaino'?'Zaino':'Magazzino')+' · a rischio',x.r])],
+  foot:['Le righe con data sono gli smaltimenti del mese; le righe "scade" sono i lotti che probabilmente non verranno usati prima della scadenza, stimati sui consumi degli ultimi 90 giorni.']})};
+$('#rpCsv').onclick=async()=>{const {waste,risk}=rapData();const rows=[['Tipo','Data','Articolo','Lotto','Dove/motivo','Pezzi'],...waste.map(w=>['Smaltito',fdt(w.t),w.nome,w.lotto||'',w.mot||'',w.qta]),...risk.map(x=>['A rischio',fd(x.l.s),x.f.nome,x.l.l||'',area(x.f),x.r])];
+ try{await navigator.clipboard.writeText(rows.map(r=>r.map(c=>'"'+String(c??'').replace(/"/g,'""')+'"').join(';')).join('\n'));toast('CSV copiato')}catch(e){toast('Copia non consentita')}};
+function renderBak(){const days=lastBak?Math.floor((Date.now()-lastBak)/864e5):null;
+ $('#bakKpi').innerHTML=`<div class="card kpi ${days===null||days>7?'r':'b'}"><b>${days===null?'mai':days===0?'oggi':days+' gg'}</b><span>${days===null?'nessun backup fatto':'dall\u2019ultimo backup'}</span></div><div class="card kpi"><b>${F.length}</b><span>articoli</span></div><div class="card kpi"><b>${M.length}</b><span>movimenti registrati</span></div>`}
+let pendingImp=null;
+$('#bakOut').onclick=()=>{lastBak=Date.now();const data=JSON.stringify({app:'HemsFarmacia',v:1,creato:new Date().toISOString(),F,M,R,O,I,C});persist();saveFile(`HemsFarmacia backup ${iso(new Date())}.json`,new Blob([data],{type:'application/json'}));syncInfo();renderBak()};
+$('#bakIn').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;try{const d=JSON.parse(await f.text());if(d.app!=='HemsFarmacia'||!Array.isArray(d.F))throw 0;pendingImp=d;$('#bakTxt').textContent=`Backup del ${d.creato?fdt(Date.parse(d.creato)):'—'}: ${d.F.length} articoli e ${(d.M||[]).length} movimenti. I dati attuali di questo telefono verranno sostituiti.`;$('#bakConfirm').hidden=false;$('#bakMsg').textContent=''}catch(err){$('#bakMsg').textContent='File non valido: scegli un backup di HemsFarmacia.'}};
+$('#bakYes').onclick=()=>{const d=pendingImp;if(!d)return;F=d.F;M=d.M||[];R=d.R||[];O=d.O||[];I=d.I||[];C={...C,...(d.C||{})};pendingImp=null;rfSeen=new Set();invList=null;$('#bakConfirm').hidden=true;persist();fillCfg();render();$('#bakMsg').textContent='Backup importato.'};
+$('#bakNo').onclick=()=>{pendingImp=null;$('#bakConfirm').hidden=true};
+$('#bakReset').onclick=()=>{const b=$('#bakReset');if(!b.dataset.sure){b.dataset.sure=1;b.textContent='Confermi? Tutti i dati di questo telefono verranno cancellati';return}delete b.dataset.sure;b.textContent='Riporta ai dati iniziali';F=SEED();M=[];R=[];O=[];I=[];rfSeen=new Set();invList=null;persist();render();$('#bakMsg').textContent='Dati iniziali ripristinati.'};
+
+/* ---------- impostazioni ---------- */
+function fillCfg(skip){if(skip)return;$('#cBase').value=C.base||'';$('#cMail').value=C.email||'';$('#cGg').value=G();$('#cLead').value=C.lead||7;$('#cInv').value=C.invN||12}
+$('#cfgForm').onsubmit=e=>{e.preventDefault();C={...C,base:$('#cBase').value.trim(),email:$('#cMail').value.trim(),giorni:Math.max(30,Math.floor(+$('#cGg').value)||30),lead:Math.max(1,Math.floor(+$('#cLead').value)||7),invN:Math.max(3,Math.floor(+$('#cInv').value)||12)};render();
+ persist();$('#cMsg').textContent='Salvate su questo telefono.'};
+$('#csv').onclick=async()=>{const rows=[['Area','Articolo','Dosaggio','Unità','Ubicazione','Minimo','Ottimale','Lotto','Scadenza','Quantità','Bloccato']];
+ F.forEach(f=>{const ls=lots(f);(ls.length?ls:[{l:'',s:'',q:0}]).forEach(l=>rows.push([area(f),f.nome,f.dett,f.unita,f.ubic,f.min,f.ott,l.l,l.s?fd(l.s):'',l.q,l.bl?'sì':'']))});
+ const t=rows.map(r=>r.map(c=>'"'+String(c??'').replace(/"/g,'""')+'"').join(';')).join('\n');
+ try{await navigator.clipboard.writeText(t);toast('Inventario copiato')}catch(e){toast('Copia non consentita')}};
+setTipo('scarico');show();fillCfg();render();
+
+/* ---------- dati locali ---------- */
+function SEED(){try{return JSON.parse($('#seed').textContent)}catch(e){return []}}
+function syncInfo(){syncTxt('Dati salvati su questo telefono'+(lastBak?' · ultimo backup '+fdt(lastBak):' · nessun backup ancora'),true)}
+(function(){let d=null;try{d=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){}
+ if(d&&Array.isArray(d.F)){F=d.F;M=d.M||[];R=d.R||[];O=d.O||[];I=d.I||[];C={...C,...(d.C||{})};lastBak=d.bak||0}
+ else{F=SEED();C={...C,base:'Elisoccorso – Zaino impervio'};persist()}
+ loaded=true;try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
+ syncInfo();fillCfg();render();
+ if(!canScan){$('#photoMsg').textContent='';$('.scan label.btn').hidden=true}
+ if(M.length&&(!lastBak||Date.now()-lastBak>7*864e5))setTimeout(()=>toast('Ricorda il backup dei dati: Strumenti → Backup'),3500);
+ if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol))navigator.serviceWorker.register('sw.js').catch(()=>{});
+})();
+}
+</script>
+</body>
+</html>
