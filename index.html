@@ -663,7 +663,7 @@ async function prepImg(src){const bmp=src instanceof HTMLCanvasElement?src:await
  const c=document.createElement('canvas');c.width=Math.round(w*k);c.height=Math.round(h*k);const x=c.getContext('2d');try{x.filter='grayscale(1) contrast(1.35)'}catch(e){}x.drawImage(bmp,0,0,c.width,c.height);return c}
 const MON={GEN:1,JAN:1,FEB:2,MAR:3,APR:4,MAG:5,MAY:5,GIU:6,JUN:6,LUG:7,JUL:7,AGO:8,AUG:8,SET:9,SEP:9,OTT:10,OCT:10,NOV:11,DIC:12,DEC:12};
 function mkDate(y,m,d){y=+y;if(y<100)y+=2000;m=+m;if(!(m>=1&&m<=12)||y<2000||y>2099)return'';d=d?+d:new Date(y,m,0).getDate();if(!(d>=1&&d<=31))return'';return `${y}-${String(m).padStart(2,'0')}-${String(d).padStart(2,'0')}`}
-function findDate(s){let m;
+function findDate(s){let m;s=String(s).replace(/\s*([-\/.])\s*/g,'$1').replace(/(\d)\s+(20\d\d)\b/g,'$1/$2');
  if((m=s.match(/(20\d\d)[-\/.](\d{1,2})[-\/.](\d{1,2})/)))return mkDate(m[1],m[2],m[3]);
  if((m=s.match(/\b(\d{1,2})[-\/.](\d{1,2})[-\/.](20\d\d|\d\d)\b/)))return mkDate(m[3],m[2],m[1]);
  if((m=s.match(/\b(20\d\d)[-\/.](\d{1,2})\b/)))return mkDate(m[1],m[2]);
@@ -1061,7 +1061,7 @@ setTipo('scarico');show();fillCfg();render();
 
 /* ---------- dati locali ---------- */
 function SEED(){try{return JSON.parse($('#seed').textContent)}catch(e){return []}}
-function syncInfo(){syncTxt('Dati salvati su questo telefono'+(lastBak?' · ultimo backup '+fdt(lastBak):' · nessun backup ancora'),true)}
+function syncInfo(){syncTxt('Versione 17.12 · dati salvati su questo telefono'+(lastBak?' · ultimo backup '+fdt(lastBak):' · nessun backup ancora'),true)}
 (function(){let d=null;try{d=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){}
  if(d&&Array.isArray(d.F)){F=d.F;M=d.M||[];R=d.R||[];O=d.O||[];I=d.I||[];C={...C,...(d.C||{})};lastBak=d.bak||0}
  else{F=SEED();C={...C,base:'Elisoccorso – Zaino impervio'};persist()}
