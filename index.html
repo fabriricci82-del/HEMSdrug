@@ -223,14 +223,19 @@ input[type=checkbox]{width:20px;height:20px;min-height:0;accent-color:var(--red)
 
 <style>
 .req{padding:14px 20px;border-top:1px solid var(--line);display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 14px;align-items:center}
+.sel .req{grid-template-columns:auto minmax(0,1fr) auto}.sel .req input[type=checkbox]{width:24px;height:24px;accent-color:var(--red,#c8102e)}.sel .req input[type=number]{width:76px;min-height:44px;font-size:16px;text-align:center;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink)}.selBar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding:12px 20px;border-bottom:1px solid var(--line)}.selBar .chips{flex:1}.selFoot{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap;padding:14px 20px;border-top:1px solid var(--line);position:sticky;bottom:0;background:var(--card)}.mot{display:block;font-size:13px;color:var(--mut)}.mot i{font-style:normal;font-weight:600}.mot .r{color:#c8102e}.mot .a{color:#b26b00}
 .req:first-child{border-top:0}.req b{font-size:16.5px}.req.done{opacity:.55}
 .blk{margin-top:18px;overflow:hidden}.blk>header{display:flex;gap:10px;flex-wrap:wrap;align-items:center;padding:16px 20px;border-bottom:1px solid var(--line)}.blk>header h3{font-size:22px;margin-right:auto}.blk>header p{flex-basis:100%;margin:0;font-size:14px;color:var(--mut)}
 </style>
 <section id="richieste">
  <div class="head"><h2>Richieste</h2><button class="btn" id="cumul"><svg class="i" viewBox="0 0 24 24"><path d="M9 4h6v3H9z"/><path d="M7 5.5H5.5V21h13V5.5H17M12 11v6M9 14h6"/></svg>Nuova richiesta farmacia</button></div>
+ <div class="card blk sel"><header><h3>Da richiedere alla farmacia</h3><p>Spunta gli articoli mancanti, scaduti o in scadenza, correggi le quantità e premi <b>Nuova richiesta farmacia</b>. Gli articoli dello zaino vengono richiesti come articolo del magazzino.</p></header>
+  <div class="selBar"><div class="chips" id="selChips"></div><button type="button" class="btn g s" id="selAll">Seleziona tutti</button></div>
+  <div id="selList"></div>
+  <div class="selFoot"><span id="selCnt" class="small muted"></span><button type="button" class="btn" id="selGo"><svg class="i" viewBox="0 0 24 24"><path d="M9 4h6v3H9z"/><path d="M7 5.5H5.5V21h13V5.5H17M12 11v6M9 14h6"/></svg>Nuova richiesta farmacia</button></div></div>
  <div class="card blk"><header><h3>Ripristino zaino</h3><button class="btn s" id="ripAll" hidden>Ripristina tutto dal magazzino</button><p>Articoli dello zaino sotto dotazione. Il ripristino li prende dal magazzino con il loro lotto e la loro scadenza, partendo da quelli che scadono prima.</p></header><div id="ripList"></div></div>
  <div class="card blk"><header><h3>Articoli in richiesta</h3><button class="btn g s" id="genMiss" hidden>Genera mancanti</button></header><div id="reqList"></div></div>
- <div class="card blk"><header><h3>Richieste farmacia validate</h3></header><div id="ordList"></div></div>
+ <div class="card blk"><header><h3>Richieste farmacia validate</h3><button type="button" class="btn g s" id="ordOld" hidden>Elimina le più vecchie di 30 giorni</button><button type="button" class="btn g s" id="ordAll" hidden>Elimina tutte</button></header><div id="ordList"></div></div>
 </section>
 
 <style>
@@ -322,6 +327,10 @@ input[type=checkbox]{width:20px;height:20px;min-height:0;accent-color:var(--red)
   <form class="card pad form" id="cfgForm" style="max-width:680px">
    <label>Nome base / mezzo<input id="cBase" placeholder="Es. Elisoccorso base di…"></label>
    <div class="fl">Email preferite per le richieste<div id="cMails" class="mails"></div><div class="mailAdd"><input id="cMail" type="email" inputmode="email" autocomplete="email" placeholder="farmacia@ospedale.it" aria-label="Nuova email"><button type="button" class="btn g s" id="cMailAdd">Aggiungi</button></div><div class="hint" id="cMailMsg" role="status"></div></div>
+   <div class="fl gasBox">Invio automatico delle email<span class="small muted" style="font-weight:400">Con questo collegamento il PDF parte da solo, già allegato, dal tuo account Google. Come prepararlo: vedi LEGGIMI, parte «Invio automatico».</span>
+    <input id="cGas" type="url" inputmode="url" placeholder="https://script.google.com/macros/s/…/exec" aria-label="Indirizzo del servizio di invio">
+    <input id="cKey" type="text" autocomplete="off" placeholder="Chiave segreta (la stessa scritta nello script)" aria-label="Chiave segreta">
+    <div><button type="button" class="btn g s" id="gasTest">Prova invio</button></div><div class="hint" id="gasMsg" role="status"></div></div>
    <div class="two"><label>Preavviso scadenze (giorni)<input id="cGg" type="number" min="30" step="1"></label><label>Tempi di consegna farmacia (giorni)<input id="cLead" type="number" min="1" step="1"></label></div>
    <label>Articoli per ogni conteggio di inventario<input id="cInv" type="number" min="3" step="1"></label>
    <div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn">Salva impostazioni</button><button type="button" class="btn g" id="csv">Copia inventario (CSV)</button></div>
@@ -335,7 +344,7 @@ input[type=checkbox]{width:20px;height:20px;min-height:0;accent-color:var(--red)
 dialog{border:0;border-radius:18px;padding:0;width:min(580px,94vw);background:var(--card);color:var(--ink);box-shadow:0 24px 70px #0006}
 dialog::backdrop{background:#0b0c10b3;backdrop-filter:blur(3px)}
 .mails{display:grid;gap:6px}.mailI{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;padding:8px 10px;border:1px solid var(--line);border-radius:10px;font-weight:500;word-break:break-all}.mailI span{display:flex;gap:6px;align-items:center}.mailI b{color:#e0a100}
-.mailAdd{display:flex;gap:8px;align-items:center}.mailAdd>input,.mailAdd>select{flex:1;min-width:0}.mailNew{display:grid;gap:8px;padding:10px;border:1px dashed var(--line);border-radius:10px}.form label.chk,.rfBody label.chk{display:flex;align-items:center;gap:8px;font-weight:500}.rfScan{display:grid;gap:4px;justify-items:start}.rfBody label.btn{display:inline-flex;align-items:center;gap:8px;font-size:14px}
+.mailAdd{display:flex;gap:8px;align-items:center}.mailAdd>input,.mailAdd>select{flex:1;min-width:0}.mailNew{display:grid;gap:8px;padding:10px;border:1px dashed var(--line);border-radius:10px}.form label.chk,.rfBody label.chk{display:flex;align-items:center;gap:8px;font-weight:500}.rfScan{display:grid;gap:6px;justify-items:start}.rfFoto{display:flex;gap:10px;align-items:center}.rfFoto img{width:84px;height:84px;object-fit:cover;border-radius:10px;border:1px solid var(--line)}.rfBody label.btn{display:inline-flex;align-items:center;gap:8px;font-size:14px}
 .dlg{padding:22px;display:grid;gap:14px}.dlg h2{font-size:26px}
 .lots{border-top:1px solid var(--line);padding-top:10px;display:grid;gap:6px}
 .lotE{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr) 76px;gap:6px}.lotH{font-size:12.5px;color:var(--mut)}
@@ -381,7 +390,7 @@ dialog.rf{width:min(660px,96vw);max-height:92vh;border:0;overflow:hidden}
   <div class="rfRow rfH"><span></span><span>Articolo</span><span>Q.tà richiesta</span></div>
   <div id="rfRows"></div>
   <label>Aggiungi un altro articolo<select id="rfAdd"></select></label>
-  <div class="rfScan"><label class="btn g s" for="rfPhoto"><svg class="i" viewBox="0 0 24 24"><path d="M4 8.5A2.5 2.5 0 0 1 6.5 6H8l1.5-2h5L16 6h1.5A2.5 2.5 0 0 1 20 8.5v9a2.5 2.5 0 0 1-2.5 2.5h-11A2.5 2.5 0 0 1 4 17.5z"/><circle cx="12" cy="12.5" r="3.5"/></svg>Leggi lista scritta a mano</label><input id="rfPhoto" type="file" accept="image/*" capture="environment" hidden><div class="hint" id="rfPMsg" role="status">Foto di un foglio in stampatello: articoli e quantità vanno in lista, il resto nelle note.</div></div>
+  <div class="rfScan"><label class="btn g s" for="rfPhoto"><svg class="i" viewBox="0 0 24 24"><path d="M4 8.5A2.5 2.5 0 0 1 6.5 6H8l1.5-2h5L16 6h1.5A2.5 2.5 0 0 1 20 8.5v9a2.5 2.5 0 0 1-2.5 2.5h-11A2.5 2.5 0 0 1 4 17.5z"/><circle cx="12" cy="12.5" r="3.5"/></svg>Allega foto lista scritta a mano</label><input id="rfPhoto" type="file" accept="image/*" capture="environment" hidden><div class="rfFoto" id="rfFotoBox" hidden><img id="rfFotoImg" alt="Foto allegata alla richiesta"><button type="button" class="btn g s" id="rfFotoDel">Togli foto</button></div><div class="hint" id="rfPMsg" role="status">La foto va nel PDF, in una pagina a parte.</div></div>
   <label>Note<textarea id="rfNote" rows="3" placeholder="Es. urgente, consegna entro venerdì…"></textarea></label>
   <label>Richiedente<input id="rfOp" placeholder="Nome e cognome"></label>
   <div class="fl">Invia per email a<div class="mailAdd"><select id="rfMail" aria-label="Email di destinazione"></select><button type="button" class="btn g s" id="rfMailNewB">+ Nuova</button></div>
@@ -543,7 +552,32 @@ function renderScad(L){
 document.addEventListener('change',e=>{const i=e.target.closest('[data-setexp]');if(!i||!i.value)return;
  const [id,ix]=i.dataset.setexp.split('|'),f=F.find(x=>x.id===id);if(!f)return;
  const L=(f.lotti||[]).map(l=>({...l}));if(!L[+ix])return;L[+ix].s=i.value;save('farmaci',{...f,lotti:L});toast('Scadenza salvata: '+f.nome)});
+let selF='tutti';const selOn=new Set(),selQ={};
+function candidati(){const g=G(),out=new Map();
+ const put=(f,cat,txt,q)=>{const t=area(f)==='zaino'?(mFor(f)||f):f;let e=out.get(t.id);if(!e){e={f:t,cats:new Set(),mot:[],q:0};out.set(t.id,e)}e.cats.add(cat);e.mot.push([cat,txt]);e.q+=q};
+ F.forEach(f=>{const ls=lots(f),w=area(f)==='zaino'?'zaino':'magazzino';
+  const sc=ls.filter(l=>l.s&&dd(l.s)<0).reduce((a,l)=>a+ +l.q,0),nr=ls.filter(l=>l.s&&dd(l.s)>=0&&dd(l.s)<=g).reduce((a,l)=>a+ +l.q,0);
+  if(sc)put(f,'scad',`${sc} scadut${sc===1?'o':'i'} (${w})`,sc);
+  if(nr){const n=Math.min(...ls.filter(l=>l.s&&dd(l.s)>=0&&dd(l.s)<=g).map(l=>dd(l.s)));put(f,'near',`${nr} in scadenza tra ${n} gg (${w})`,nr)}
+  if(area(f)==='magazzino'&&isLow(f)){const u=usable(f);put(f,'low',u?`sotto scorta: ${u} su minimo ${f.min}`:'mancante in magazzino',0)}});
+ out.forEach(e=>{const low=Math.max(+e.f.ott-usable(e.f),0);e.q=Math.max(e.q,low,1)});
+ return [...out.values()].sort((a,b)=>byOrd(a.f,b.f))}
+const motTxt=e=>e.mot.map(([c,t])=>`<i class="${c==='near'?'a':'r'}">${esc(t)}</i>`).join(' · ');
+function renderSel(){const all=candidati(),ids=new Set(all.map(e=>e.f.id));[...selOn].forEach(id=>{if(!ids.has(id))selOn.delete(id)});
+ const n={tutti:all.length,low:0,scad:0,near:0};all.forEach(e=>e.cats.forEach(c=>n[c]++));
+ $('#selChips').innerHTML=[['tutti','Tutti'],['low','Mancanti'],['scad','Scaduti'],['near','In scadenza']].map(([k,l])=>`<button type="button" data-sf="${k}" aria-pressed="${selF===k}">${l} ${n[k]}</button>`).join('');
+ const vis=all.filter(e=>selF==='tutti'||e.cats.has(selF));
+ $('#selList').innerHTML=vis.map(e=>{const f=e.f;return `<label class="req"><input type="checkbox" data-sid="${esc(f.id)}" ${selOn.has(f.id)?'checked':''}><div><b>${esc(f.nome)}</b>${isStup(f)?'<span class="tag k">STUP</span>':''}<span class="mot">${motTxt(e)}</span><small class="muted">in magazzino ${usable(f)} · minimo ${esc(f.min)} · ottimale ${esc(f.ott)}</small></div><input type="number" min="1" inputmode="numeric" data-sq="${esc(f.id)}" value="${esc(selQ[f.id]||e.q)}" aria-label="Quantità ${esc(f.nome)}"></label>`}).join('')||`<div class="empty">${loaded?'Niente da richiedere: nessun articolo mancante, scaduto o in scadenza.':'Caricamento…'}</div>`;
+ $('#selAll').textContent=vis.length&&vis.every(e=>selOn.has(e.f.id))?'Deseleziona':'Seleziona tutti';$('#selAll').hidden=!vis.length;
+ $('#selCnt').textContent=selOn.size?`${selOn.size} ${selOn.size===1?'articolo selezionato':'articoli selezionati'}`:'Nessun articolo selezionato'}
+$('#selChips').addEventListener('click',e=>{const b=e.target.closest('[data-sf]');if(b){selF=b.dataset.sf;renderSel()}});
+$('#selList').addEventListener('change',e=>{const c=e.target;if(c.dataset.sid){c.checked?selOn.add(c.dataset.sid):selOn.delete(c.dataset.sid);renderSel()}if(c.dataset.sq)selQ[c.dataset.sq]=Math.max(1,Math.floor(+c.value)||1)});
+$('#selList').addEventListener('input',e=>{const c=e.target;if(c.dataset.sq){selQ[c.dataset.sq]=Math.max(1,Math.floor(+c.value)||1);const id=c.dataset.sq;if(!selOn.has(id)){selOn.add(id);const b=$(`[data-sid="${id}"]`);if(b)b.checked=true;$('#selCnt').textContent=`${selOn.size} ${selOn.size===1?'articolo selezionato':'articoli selezionati'}`}}});
+$('#selAll').onclick=()=>{const vis=candidati().filter(e=>selF==='tutti'||e.cats.has(selF));const allOn=vis.every(e=>selOn.has(e.f.id));vis.forEach(e=>allOn?selOn.delete(e.f.id):selOn.add(e.f.id));renderSel()};
+function selRows(){return candidati().filter(e=>selOn.has(e.f.id)).map(e=>({fid:e.f.id,on:true,qta:selQ[e.f.id]||e.q,mot:e.mot.map(m=>m[1]).join(' · ')}))}
+$('#selGo').onclick=()=>{if(!selOn.size){toast('Spunta almeno un articolo, oppure crea la richiesta vuota dal pulsante in alto');return}openRF(selRows())};
 function renderReq(){
+ renderSel();
  const miss=F.filter(f=>area(f)==='magazzino'&&isLow(f)&&!openReq(f.id));$('#genMiss').hidden=!miss.length;
  const zr=F.filter(f=>area(f)==='zaino'&&isLow(f)).sort(byOrd);$('#ripAll').hidden=!zr.some(z=>{const m=mFor(z);return m&&usable(m)>0});
  $('#ripList').innerHTML=zr.map(z=>{const m=mFor(z),need=+z.ott-usable(z),av=m?usable(m):0;return `<div class="req"><div><b>${esc(z.nome)}</b>${isStup(z)?'<span class="tag k">STUP</span>':''} <span class="tag ${usable(z)?'a':'r'}">Mancano ${need}</span><div class="small muted">${esc(z.ubic||'')} · presenti ${usable(z)} su ${esc(z.ott)} · ${m?(m.daInv?'magazzino da inventariare':'in magazzino '+av):'non presente in magazzino'}</div></div><div class="acts"><button class="btn s" data-rip="${esc(z.id)}" ${av?'':'disabled'}>Ripristina</button></div></div>`}).join('')||`<div class="empty">${loaded?'Zaino completo: niente da ripristinare.':'Caricamento…'}</div>`;
@@ -848,6 +882,8 @@ class MiniPDF{
  _o(s){this.pages[this.cur].push(s)}
  setFillColor(...a){this.fc=this._c(a)}setTextColor(...a){this.tc=this._c(a)}setDrawColor(...a){this.dc=this._c(a)}
  setFont(n,st){this.bold=/bold/i.test(st||'')}setFontSize(s){this.fs=s}
+ addImage(src,fmt,x,y,w,h){const bin=atob(String(src).split(',').pop());const d=MiniPDF.jpg(bin);this.imgs=this.imgs||[];const n=this.imgs.push({bin,...d});this.pim=this.pim||{};(this.pim[this.cur]=this.pim[this.cur]||[]).push(n);const k=this.k;this._o(`q ${this._f(w*k)} 0 0 ${this._f(h*k)} ${this._f(x*k)} ${this._f((this.H-y-h)*k)} cm /Im${n} Do Q`)}
+ static jpg(b){let i=2;while(i+9<b.length){if(b.charCodeAt(i)!==255){i++;continue}const m=b.charCodeAt(i+1),L=b.charCodeAt(i+2)*256+b.charCodeAt(i+3);if(m>=192&&m<=207&&m!==196&&m!==200&&m!==204)return{h:b.charCodeAt(i+5)*256+b.charCodeAt(i+6),w:b.charCodeAt(i+7)*256+b.charCodeAt(i+8),c:b.charCodeAt(i+9)};if(m===216||m===1||(m>=208&&m<=215)){i+=2;continue}i+=2+L}return{w:1,h:1,c:3}}
  addPage(){this.pages.push([]);this.cur=this.pages.length-1}getNumberOfPages(){return this.pages.length}setPage(p){this.cur=p-1}
  rect(x,y,w,h){const k=this.k;this._o(`${this.fc.map(this._f).join(' ')} rg ${this._f(x*k)} ${this._f((this.H-y-h)*k)} ${this._f(w*k)} ${this._f(h*k)} re f`)}
  line(x1,y1,x2,y2){const k=this.k;this._o(`${this.dc.map(this._f).join(' ')} RG 0.6 w ${this._f(x1*k)} ${this._f((this.H-y1)*k)} m ${this._f(x2*k)} ${this._f((this.H-y2)*k)} l S`)}
@@ -859,7 +895,8 @@ class MiniPDF{
   this._o(`BT ${this.tc.map(this._f).join(' ')} rg /${this.bold?'F2':'F1'} ${this._f(this.fs)} Tf ${this._f(xx*k)} ${this._f((this.H-y-i*lh)*k)} Td (${MiniPDF.enc(s)}) Tj ET`)})}
  output(){const k=this.k,W=this._f(this.W*k),H=this._f(this.H*k),objs=[];const add=s=>{objs.push(s);return objs.length};
   add('<< /Type /Catalog /Pages 2 0 R >>');add('');add('<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>');add('<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>');
-  const kids=[];this.pages.forEach(p=>{const st=p.join('\n');const c=add(`<< /Length ${st.length} >>\nstream\n${st}\nendstream`);kids.push(add(`<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${W} ${H}] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents ${c} 0 R >>`))});
+  const im={};(this.imgs||[]).forEach((g,i)=>{im[i+1]=add(`<< /Type /XObject /Subtype /Image /Width ${g.w} /Height ${g.h} /ColorSpace /${g.c===1?'DeviceGray':g.c===4?'DeviceCMYK':'DeviceRGB'} /BitsPerComponent 8 /Filter /DCTDecode /Length ${g.bin.length} >>\nstream\n${g.bin}\nendstream`)});
+  const kids=[];this.pages.forEach((p,pi)=>{const xo=((this.pim||{})[pi]||[]).map(n=>`/Im${n} ${im[n]} 0 R`).join(' ');const st=p.join('\n');const c=add(`<< /Length ${st.length} >>\nstream\n${st}\nendstream`);kids.push(add(`<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${W} ${H}] /Resources << /Font << /F1 3 0 R /F2 4 0 R >>${xo?` /XObject << ${xo} >>`:''} >> /Contents ${c} 0 R >>`))});
   objs[1]=`<< /Type /Pages /Kids [${kids.map(n=>n+' 0 R').join(' ')}] /Count ${kids.length} >>`;
   let out='%PDF-1.4\n%\xE2\xE3\xCF\xD3\n';const offs=[];objs.forEach((o,i)=>{offs.push(out.length);out+=`${i+1} 0 obj\n${o}\nendobj\n`});
   const x=out.length;out+=`xref\n0 ${objs.length+1}\n0000000000 65535 f \n`+offs.map(o=>String(o).padStart(10,'0')+' 00000 n \n').join('')+`trailer\n<< /Size ${objs.length+1} /Root 1 0 R >>\nstartxref\n${x}\n%%EOF`;
@@ -886,14 +923,14 @@ async function pdfOut(name,o){try{await saveFile(name,await pdfTable(o))}catch(e
 /* ---------- richiesta farmacia ---------- */
 const shortages=()=>F.filter(f=>area(f)==='magazzino'&&isLow(f)).sort(byOrd);
 const pendingS=()=>shortages().filter(f=>!R.some(r=>r.fid===f.id&&r.stato==='inviata'));
-function openRF(){const d=$('#rfDlg');if(d.open)return;if(dlg.open)dlg.close();
- rfRows=pendingS().map(f=>({fid:f.id,on:true,qta:Math.max(+f.ott-usable(f),1)}));
+function openRF(pre){const d=$('#rfDlg');if(d.open)return;if(dlg.open)dlg.close();
+ rfFromSel=!!(pre&&pre.length);rfRows=rfFromSel?pre:pendingS().map(f=>({fid:f.id,on:true,qta:Math.max(+f.ott-usable(f),1),mot:usable(f)?`sotto scorta: ${usable(f)} su minimo ${f.min}`:'mancante in magazzino'}));
  $('#rfSub').textContent=(C.base?C.base+' · ':'')+fdt(Date.now());
- $('#rfIntro').textContent=rfRows.length?`${rfRows.length} ${rfRows.length>1?'articoli del magazzino sono':'articolo del magazzino è'} sotto la scorta minima. Controlla le quantità, aggiungi le note e premi OK.`:'Nessun articolo da richiedere sotto scorta minima. Puoi aggiungere articoli a mano.';
- $('#rfNote').value='';$('#rfOp').value=$('#mOp').value;$('#rfMsg').textContent='';$('#rfPMsg').textContent='Foto di un foglio in stampatello: articoli e quantità vanno in lista, il resto nelle note.';fillRfMail();$('#rfMailNew').hidden=true;
+ $('#rfIntro').textContent=rfFromSel?`${rfRows.length} ${rfRows.length>1?'articoli selezionati':'articolo selezionato'} dall’elenco. Controlla le quantità, aggiungi le note e premi OK.`:rfRows.length?`${rfRows.length} ${rfRows.length>1?'articoli del magazzino sono':'articolo del magazzino è'} sotto la scorta minima. Controlla le quantità, aggiungi le note e premi OK.`:'Nessun articolo da richiedere sotto scorta minima. Puoi aggiungere articoli a mano.';
+ $('#rfNote').value='';$('#rfOp').value=$('#mOp').value;$('#rfMsg').textContent='';rfFoto=null;showFoto();fillRfMail();$('#rfMailNew').hidden=true;
  drawRF();d.showModal();loadPdfLib().catch(()=>{})}
 function drawRF(){
- $('#rfRows').innerHTML=rfRows.map((r,i)=>{const f=F.find(x=>x.id===r.fid);if(!f)return'';return `<div class="rfRow"><input type="checkbox" data-rfon="${i}" ${r.on?'checked':''} aria-label="Includi ${esc(f.nome)}"><div><b>${esc(f.nome)}</b>${isStup(f)?'<span class="tag k">STUP</span>':''}<small>presenti ${usable(f)} · minimo ${esc(f.min)} · ottimale ${esc(f.ott)}</small></div><input type="number" min="1" value="${esc(r.qta)}" data-rfq="${i}" aria-label="Quantità ${esc(f.nome)}"></div>`}).join('')||'<p class="muted small" style="margin:0">Nessuna riga.</p>';
+ $('#rfRows').innerHTML=rfRows.map((r,i)=>{const f=F.find(x=>x.id===r.fid);if(!f)return'';return `<div class="rfRow"><input type="checkbox" data-rfon="${i}" ${r.on?'checked':''} aria-label="Includi ${esc(f.nome)}"><div><b>${esc(f.nome)}</b>${isStup(f)?'<span class="tag k">STUP</span>':''}${r.mot?`<span class="mot">${esc(r.mot)}</span>`:''}<small>presenti ${usable(f)} · minimo ${esc(f.min)} · ottimale ${esc(f.ott)}</small></div><input type="number" min="1" value="${esc(r.qta)}" data-rfq="${i}" aria-label="Quantità ${esc(f.nome)}"></div>`}).join('')||'<p class="muted small" style="margin:0">Nessuna riga.</p>';
  const inList=new Set(rfRows.map(r=>r.fid));
  $('#rfAdd').innerHTML='<option value="">Scegli…</option>'+F.filter(f=>area(f)==='magazzino'&&!inList.has(f.id)).sort(byOrd).map(f=>`<option value="${esc(f.id)}">${esc(f.nome)} (${usable(f)})</option>`).join('')}
 $('#rfRows').addEventListener('input',e=>{const c=e.target;if(c.dataset.rfon!=null)rfRows[+c.dataset.rfon].on=c.checked;if(c.dataset.rfq!=null)rfRows[+c.dataset.rfq].qta=Math.max(1,Math.floor(+c.value)||1)});
@@ -910,33 +947,49 @@ async function makePdf(o){const {jsPDF}=await loadPdfLib();const d=new jsPDF({un
  const cols=[[Mg,'#'],[Mg+9,'Articolo'],[Mg+112,'Tipo'],[Mg+134,'Giacenza'],[Mg+153,'Minimo'],[Mg+168,'Richiesti']];
  const th=y=>{d.setFont('helvetica','bold');d.setFontSize(9);d.setTextColor(90);cols.forEach(([x,t])=>d.text(t,x,y));d.setDrawColor(190);d.line(Mg,y+2,W-Mg,y+2);d.setTextColor(20);d.setFont('helvetica','normal');d.setFontSize(10)};
  head();let y=42;th(y);y+=8;
- o.righe.forEach((r,i)=>{const lines=d.splitTextToSize(String(r.nome),100),h=lines.length*5+3;if(y+h>272){d.addPage();head();y=42;th(y);y+=8}
-  d.text(String(i+1),Mg,y);d.text(lines,Mg+9,y);d.text(r.tipo==='materiale'?'Materiale':'Farmaco',Mg+112,y);d.text(String(r.giac),Mg+134,y);d.text(String(r.min),Mg+153,y);
+ o.righe.forEach((r,i)=>{const lines=d.splitTextToSize(String(r.nome),100),ml=r.mot?d.splitTextToSize(String(r.mot),100):[],h=lines.length*5+ml.length*4+3;if(y+h>272){d.addPage();head();y=42;th(y);y+=8}
+  d.text(String(i+1),Mg,y);d.text(lines,Mg+9,y);if(ml.length){d.setFontSize(8);d.setTextColor(110);ml.forEach((t,j)=>d.text(t,Mg+9,y+lines.length*5+j*4-1));d.setFontSize(10);d.setTextColor(20)}d.text(r.tipo==='materiale'?'Materiale':'Farmaco',Mg+112,y);d.text(String(r.giac),Mg+134,y);d.text(String(r.min),Mg+153,y);
   d.setFont('helvetica','bold');d.text(`${r.qta} ${r.unita||'pz'}`,Mg+168,y);d.setFont('helvetica','normal');d.setDrawColor(228);d.line(Mg,y+h-4,W-Mg,y+h-4);y+=h});
  y+=5;if(y>245){d.addPage();head();y=42}
  d.setFont('helvetica','bold');d.text(`Totale righe: ${o.righe.length}`,Mg,y);y+=9;d.text('Note',Mg,y);d.setFont('helvetica','normal');y+=6;
  d.splitTextToSize(o.note||'—',W-2*Mg).forEach(l=>{if(y>275){d.addPage();head();y=42}d.text(l,Mg,y);y+=5});
  y+=12;if(y>270){d.addPage();head();y=48}
  d.text(`Richiedente: ${o.op||'______________________'}`,Mg,y);d.text('Firma: ______________________',W/2+8,y);
+ if(o.foto&&o.foto.src){d.addPage();head();d.setFont('helvetica','bold');d.setFontSize(12);d.text('Lista allegata (foto)',Mg,42);d.setFont('helvetica','normal');d.setFontSize(10);
+  const bw=W-2*Mg,bh=275-50,k=Math.min(bw/o.foto.w,bh/o.foto.h),iw=o.foto.w*k,ih=o.foto.h*k;d.addImage(o.foto.src,'JPEG',Mg+(bw-iw)/2,48,iw,ih)}
  const pages=d.getNumberOfPages();for(let p=1;p<=pages;p++){d.setPage(p);d.setFontSize(8);d.setTextColor(120);d.text(`HemsFarmacia · ${PDF_T} · n. ${o.num} · pagina ${p} di ${pages}`,Mg,290)}
  return d.output('blob')}
 $('#rfForm').onsubmit=async e=>{e.preventDefault();
- const rows=rfRows.filter(r=>r.on).map(r=>{const f=F.find(x=>x.id===r.fid);return f&&{fid:f.id,nome:f.nome,tipo:f.tipo||'farmaco',unita:f.unita||'pz',giac:usable(f),min:+f.min,qta:r.qta}}).filter(Boolean);
+ const rows=rfRows.filter(r=>r.on).map(r=>{const f=F.find(x=>x.id===r.fid);return f&&{fid:f.id,nome:f.nome,mot:r.mot||'',tipo:f.tipo||'farmaco',unita:f.unita||'pz',giac:usable(f),min:+f.min,qta:r.qta}}).filter(Boolean);
  if(!rows.length){$('#rfMsg').textContent='Seleziona almeno un articolo.';return}
  const y=new Date().getFullYear(),n=O.filter(o=>o.anno===y).reduce((a,o)=>Math.max(a,+o.seq||0),0)+1;
- const o={id:uid(),t:Date.now(),anno:y,seq:n,num:`${y}/${String(n).padStart(3,'0')}`,base:C.base||'',op:$('#rfOp').value.trim(),note:$('#rfNote').value.trim(),mail:$('#rfMail').value,righe:rows};
+ const o={id:uid(),t:Date.now(),anno:y,seq:n,num:`${y}/${String(n).padStart(3,'0')}`,base:C.base||'',op:$('#rfOp').value.trim(),note:$('#rfNote').value.trim(),mail:$('#rfMail').value,foto:!!rfFoto,righe:rows};const ofoto=rfFoto;
  $('#rfMsg').textContent='Creo il PDF…';$('#rfOk').disabled=true;
- let blob;try{blob=await makePdf(o)}catch(err){$('#rfMsg').textContent='PDF non creato: '+(err.message||err);$('#rfOk').disabled=false;return}
+ let blob;try{blob=await makePdf({...o,foto:ofoto})}catch(err){$('#rfMsg').textContent='PDF non creato: '+(err.message||err);$('#rfOk').disabled=false;return}
  $('#rfOk').disabled=false;save('ordini',o);
  rows.forEach(r=>{const ex=R.find(x=>x.fid===r.fid&&x.stato!=='evasa');save('richieste',{...(ex||{id:uid(),t:Date.now(),fid:r.fid,nome:r.nome,ubic:'Magazzino',unita:r.unita,auto:false}),giac:r.giac,min:r.min,qta:r.qta,stato:'inviata',inviata:Date.now(),ordine:o.num})});
- $('#rfDlg').close();location.hash='richieste';await saveFile(pdfName(o),blob);if(o.mail)setTimeout(()=>sendMail(o),400)};
+ if(rfFromSel)rows.forEach(r=>{selOn.delete(r.fid);delete selQ[r.fid]});rfFoto=null;
+ $('#rfDlg').close();location.hash='richieste';render();await saveFile(pdfName(o),blob);if(o.mail)setTimeout(()=>sendMail(o,blob),400)};
 const ordText=o=>`${PDF_T} n. ${o.num}\n${o.base?o.base+'\n':''}${fdt(o.t)}\n\n`+o.righe.map(r=>`• ${r.nome}: ${r.qta} ${r.unita||'pz'} [giacenza ${r.giac}, minimo ${r.min}]`).join('\n')+(o.note?`\n\nNote: ${o.note}`:'')+(o.op?`\nRichiedente: ${o.op}`:'');
-function renderOrd(){$('#ordList').innerHTML=[...O].sort((a,b)=>b.t-a.t).slice(0,40).map(o=>`<div class="req"><div><b>Richiesta n. ${esc(o.num)}</b> <span class="tag o">${(o.righe||[]).length} righe</span><div class="small muted">${fdt(o.t)}${o.op?' · '+esc(o.op):''}${o.mail?' · a '+esc(o.mail):''}${o.note?' · '+esc(o.note.slice(0,80)):''}</div></div><div class="acts"><button class="btn s" data-opdf="${esc(o.id)}">PDF</button><button class="btn g s" data-omail="${esc(o.id)}">Email</button><button class="btn g s" data-otxt="${esc(o.id)}">Copia testo</button></div></div>`).join('')||`<div class="empty">${loaded?'Nessuna richiesta validata.':'Caricamento…'}</div>`}
+const ordStato=o=>coda().some(x=>x.id===o.id)?` <span class="tag a">email in attesa di invio</span>`:o.inviata?` <span class="tag o">email inviata ${fdt(o.inviata)}</span>`:'';
+function renderOrd(){const can=O.filter(ordDel);$('#ordAll').hidden=!can.length;$('#ordOld').hidden=!can.some(o=>Date.now()-o.t>30*864e5);$('#ordList').innerHTML=[...O].sort((a,b)=>b.t-a.t).slice(0,40).map(o=>`<div class="req"><div><b>Richiesta n. ${esc(o.num)}</b> <span class="tag o">${(o.righe||[]).length} righe</span><div class="small muted">${fdt(o.t)}${o.op?' · '+esc(o.op):''}${o.mail?' · a '+esc(o.mail):''}${ordStato(o)}${o.note?' · '+esc(o.note.slice(0,80)):''}</div></div><div class="acts"><button class="btn s" data-opdf="${esc(o.id)}">PDF</button><button class="btn g s" data-omail="${esc(o.id)}">Email</button><button class="btn g s" data-otxt="${esc(o.id)}">Copia testo</button><button class="btn g s" data-odel="${esc(o.id)}" aria-label="Elimina la richiesta n. ${esc(o.num)}">Elimina</button></div></div>`).join('')||`<div class="empty">${loaded?'Nessuna richiesta validata.':'Caricamento…'}</div>`}
 document.addEventListener('click',async e=>{const p=e.target.closest('[data-opdf]'),t=e.target.closest('[data-otxt]'),em=e.target.closest('[data-omail]');
  if(em){const o=O.find(x=>x.id===em.dataset.omail);if(o)sendMail(o)}
+ const od=e.target.closest('[data-odel]');if(od){const o=O.find(x=>x.id===od.dataset.odel);if(o)delOrd([o])}
  if(p){const o=O.find(x=>x.id===p.dataset.opdf);if(!o)return;try{await saveFile(pdfName(o),await makePdf(o))}catch(err){toast('PDF non creato')}}
  if(t){const o=O.find(x=>x.id===t.dataset.otxt);if(!o)return;try{await navigator.clipboard.writeText(ordText(o));toast('Testo copiato')}catch(err){toast('Copia non consentita')}}});
-$('#cumul').onclick=()=>openRF();
+$('#cumul').onclick=()=>openRF(selOn.size?selRows():null);
+let rfFromSel=false;
+/* ---------- eliminazione richieste validate ---------- */
+const ordDel=o=>!coda().some(x=>x.id===o.id);
+function delOrd(list){list=list.filter(ordDel);if(!list.length){toast('Nessuna richiesta da eliminare');return}
+ const nums=new Set(list.map(o=>o.num)),rs=R.filter(r=>r.ordine&&nums.has(r.ordine)&&r.stato==='evasa');
+ list.forEach(o=>remove('ordini',o.id));rs.forEach(r=>remove('richieste',r.id));
+ clearTimeout(undoK);$('#undoTxt').textContent=list.length===1?`Richiesta n. ${list[0].num} eliminata`:`${list.length} richieste eliminate`;$('#undo').hidden=false;
+ $('#undoBtn').onclick=()=>{list.forEach(o=>save('ordini',o));rs.forEach(r=>save('richieste',r));$('#undo').hidden=true;toast('Eliminazione annullata')};
+ undoK=setTimeout(()=>$('#undo').hidden=true,7000)}
+$('#ordAll').onclick=()=>{const b=$('#ordAll');if(!b.dataset.sure){b.dataset.sure=1;b.textContent='Confermi? Tocca di nuovo';setTimeout(()=>{delete b.dataset.sure;b.textContent='Elimina tutte'},4000);return}delete b.dataset.sure;b.textContent='Elimina tutte';delOrd([...O])};
+$('#ordOld').onclick=()=>delOrd(O.filter(o=>Date.now()-o.t>30*864e5));
 
 /* ---------- email preferite ---------- */
 const okMail=m=>/^[^\s@,;]+@[^\s@,;]+\.[^\s@,;]{2,}$/.test(m);
@@ -956,37 +1009,41 @@ $('#rfMailSave').onclick=()=>{const v=$('#rfMailIn').value.trim().toLowerCase();
  if($('#rfMailFav').checked)addFav(v);fillRfMail(v);$('#rfMailNew').hidden=true;$('#rfMsg').textContent=$('#rfMailFav').checked?'Email salvata nei preferiti.':''};
 $('#rfMailIn').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();$('#rfMailSave').click()}});
 function openMail(href){location.href=href}
-function sendMail(o){const to=o.mail||C.email||'';const sub=`${PDF_T} n. ${o.num}`;
+const QK='hemsfarmacia-coda';
+function coda(){try{return JSON.parse(localStorage.getItem(QK)||'[]')}catch(e){return[]}}
+function setCoda(q){try{localStorage.setItem(QK,JSON.stringify(q))}catch(e){toast('Memoria piena: email non messa in coda')}}
+const toB64=blob=>new Promise((ok,ko)=>{const r=new FileReader();r.onload=()=>ok(String(r.result).split(',')[1]);r.onerror=ko;r.readAsDataURL(blob)});
+const gasOk=u=>/^https:\/\/script\.google(usercontent)?\.com\//.test(u||'');
+async function gasPost(d,url,key){const r=await fetch(url||C.gas,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({...d,chiave:key??C.gkey??''})});
+ let j;try{j=await r.json()}catch(e){throw new Error('risposta non valida: controlla l’indirizzo e che lo script sia distribuito per «Chiunque»')}if(!j.ok)throw new Error(j.errore||'invio rifiutato');return j}
+async function sendMail(o,blob){const to=o.mail||C.email||'';if(!to){toast('Scegli prima un’email di destinazione');return}
+ if(!gasOk(C.gas)){mailtoFallback(o);return}
+ try{if(!blob)blob=await makePdf(o);
+  const it={id:o.id,num:o.num,a:to,oggetto:`${PDF_T} n. ${o.num}`,testo:ordText(o)+'\n\nIn allegato il PDF della richiesta.',nome:pdfName(o),pdf:await toB64(blob),t:Date.now()};
+  setCoda([...coda().filter(x=>x.id!==o.id),it]);renderOrd();await flushCoda(true)}catch(e){toast('Email non preparata: '+(e.message||e))}}
+let flushing=false;
+async function flushCoda(loud){if(flushing||!gasOk(C.gas))return;const q=coda();if(!q.length)return;
+ if(navigator.onLine===false){if(loud)toast('Sei senza rete: la email partirà da sola appena torna la connessione');return}
+ flushing=true;const left=[];
+ for(const it of q){try{await gasPost(it);const o=O.find(x=>x.id===it.id);if(o)save('ordini',{...o,mail:it.a,inviata:Date.now()});if(loud)toast('Email inviata a '+it.a+' con il PDF')}
+  catch(e){left.push(it);if(loud)toast('Email non partita ('+(e.message||e)+'): riprovo da sola più tardi')}}
+ setCoda(left);flushing=false;renderOrd()}
+addEventListener('online',()=>flushCoda(true));setTimeout(()=>flushCoda(false),4000);setInterval(()=>flushCoda(false),120000);
+$('#gasTest').onclick=async()=>{const u=$('#cGas').value.trim(),k=$('#cKey').value.trim(),m=$('#gasMsg'),to=C.email||mails()[0];
+ if(!gasOk(u)){m.textContent='Incolla l’indirizzo dello script: inizia con https://script.google.com/';return}
+ if(!to){m.textContent='Aggiungi prima un’email preferita: la prova arriva lì.';return}
+ m.textContent='Invio una email di prova a '+to+'…';try{await gasPost({prova:true,a:to},u,k);m.textContent='Prova inviata a '+to+'. Controlla la posta, poi premi «Salva impostazioni».'}catch(e){m.textContent='Prova non riuscita: '+(e.message||e)}};
+function mailtoFallback(o){const to=o.mail||C.email||'';const sub=`${PDF_T} n. ${o.num}`;
  const body=ordText(o)+'\n\nIn allegato il PDF della richiesta ('+pdfName(o)+').';
  openMail(`mailto:${to.split('@').map(encodeURIComponent).join('@')}?subject=${encodeURIComponent(sub)}&body=${encodeURIComponent(body)}`);
  toast('Si apre la mail: allega il PDF appena salvato e invia')}
 
-/* ---------- lista scritta a mano ---------- */
-function rfPut(f,q){const qta=q>0?Math.floor(q):Math.max(+f.ott-usable(f),1);const r=rfRows.find(x=>x.fid===f.id);if(r){r.on=true;if(q>0)r.qta=qta}else rfRows.push({fid:f.id,on:true,qta})}
-const nrmT=s=>String(s).toUpperCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^A-Z0-9 ]/g,' ').replace(/\s+/g,' ').trim();
-function bigr(s){const a=new Map();s=s.replace(/ /g,'');for(let i=0;i<s.length-1;i++){const b=s.slice(i,i+2);a.set(b,(a.get(b)||0)+1)}return a}
-function dice(a,b){const A=bigr(a),B=bigr(b);let n=0,t=0;A.forEach(v=>t+=v);B.forEach(v=>t+=v);A.forEach((v,k)=>n+=Math.min(v,B.get(k)||0));return t?2*n/t:0}
-function matchItem(txt){const t=nrmT(txt);if(t.replace(/[^A-Z]/g,'').length<3)return null;const tw=t.split(' ');let best=null,bs=0;
- for(const f of F){if(area(f)!=='magazzino')continue;const n=nrmT(f.nome),nw=n.split(' ');
-  let sc=Math.max(dice(t,n),dice(t,nw.slice(0,tw.length).join(' '))*.97);
-  if(tw[0].length>=5&&dice(tw[0],nw[0])>=.8)sc=Math.max(sc,.7+(tw.length>1?dice(t,n)*.2:0));
-  if(sc>bs){bs=sc;best=f}}
- return bs>=.62?best:null}
-function parseHand(raw){const righe=[],note=[];
- String(raw||'').split(/\n/).map(l=>l.trim()).filter(l=>l.replace(/[^A-Za-z]/g,'').length>=3).forEach(l=>{let t=l.toUpperCase().replace(/[|]/g,'I'),q=0,m;
-  if((m=t.match(/^(\d{1,3})\s*(?:X|PZ\.?|N\.?)?\s+(.{3,})$/))){q=+m[1];t=m[2]}
-  else if((m=t.match(/^(.{3,}?)\s*(?:[:=\-]|X|N\.?|PZ\.?|QTA\.?|Q\.)\s*(\d{1,3})\s*(?:PZ|CF|FL)?\.?$/))||(m=t.match(/^(.{3,}?)\s+(\d{1,3})\s*(?:PZ|CF|FL)?\.?$/))){t=m[1];q=+m[2]}
-  const f=matchItem(t);if(f)righe.push({fid:f.id,qta:q,testo:l});else note.push(l)});
- return {righe,note:note.join('\n')}}
-async function readHand(file,el){const w=await ocrWorker(m=>{if(m.status==='recognizing text')el.textContent=`Leggo la scrittura… ${Math.round((m.progress||0)*100)}%`;else if(/load|initializ/.test(m.status||''))el.textContent='Preparo il lettore di testo…'});
- try{await w.setParameters({tessedit_pageseg_mode:'6'})}catch(e){}
- try{const {data}=await w.recognize(await prepImg(file));return parseHand(data&&data.text)}finally{try{await w.setParameters({tessedit_pageseg_mode:'11'})}catch(e){}}}
-$('#rfPhoto').onchange=async e=>{const file=e.target.files[0];e.target.value='';if(!file)return;const el=$('#rfPMsg');
- try{const r=await readHand(file,el);r.righe.forEach(x=>{const f=F.find(y=>y.id===x.fid);if(f)rfPut(f,x.qta)});
-  if(r.note){const n=$('#rfNote');n.value=(n.value?n.value.trim()+'\n':'')+r.note}
-  drawRF();const k=r.righe.length,nn=r.note?r.note.split('\n').length:0;
-  el.textContent=k||nn?`Letti ${k} ${k===1?'articolo':'articoli'} in lista${nn?` e ${nn} ${nn===1?'riga':'righe'} nelle note`:''}. Controlla prima di premere OK.`:'Non ho letto nessuna riga: foto più vicina, foglio dritto e con più luce.'}
- catch(err){console.warn('readHand',err);el.textContent=err.message&&/connessione|accesso/.test(err.message)?err.message:'Lettura non riuscita: riprova con più luce, oppure scrivi a mano.'}};
+/* ---------- foto allegata ---------- */
+let rfFoto=null;
+function showFoto(){$('#rfFotoBox').hidden=!rfFoto;if(rfFoto)$('#rfFotoImg').src=rfFoto.src;$('#rfPMsg').textContent=rfFoto?'Foto allegata: sarà nel PDF, in una pagina a parte.':'La foto va nel PDF, in una pagina a parte.'}
+async function fotoJpg(file){const bmp=await createImageBitmap(file);const k=Math.min(1,1600/Math.max(bmp.width,bmp.height));const c=document.createElement('canvas');c.width=Math.round(bmp.width*k);c.height=Math.round(bmp.height*k);const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(bmp,0,0,c.width,c.height);return {src:c.toDataURL('image/jpeg',.82),w:c.width,h:c.height}}
+$('#rfFotoDel').onclick=()=>{rfFoto=null;showFoto()};
+$('#rfPhoto').onchange=async e=>{const file=e.target.files[0];e.target.value='';if(!file)return;$('#rfPMsg').textContent='Preparo la foto…';try{rfFoto=await fotoJpg(file)}catch(err){rfFoto=null;$('#rfPMsg').textContent='Foto non leggibile: riprova.';return}showFoto()};
 
 /* ---------- strumenti ---------- */
 function renderTool(force){if(!$('#strumenti').classList.contains('on')&&!force)return;
@@ -1107,8 +1164,8 @@ $('#bakNo').onclick=()=>{pendingImp=null;$('#bakConfirm').hidden=true};
 $('#bakReset').onclick=()=>{const b=$('#bakReset');if(!b.dataset.sure){b.dataset.sure=1;b.textContent='Confermi? Tutti i dati di questo telefono verranno cancellati';return}delete b.dataset.sure;b.textContent='Riporta ai dati iniziali';F=SEED();M=[];R=[];O=[];I=[];rfSeen=new Set();invList=null;persist();render();$('#bakMsg').textContent='Dati iniziali ripristinati.'};
 
 /* ---------- impostazioni ---------- */
-function fillCfg(skip){if(skip)return;$('#cBase').value=C.base||'';$('#cMail').value='';renderMails();$('#cGg').value=G();$('#cLead').value=C.lead||7;$('#cInv').value=C.invN||12}
-$('#cfgForm').onsubmit=e=>{e.preventDefault();C={...C,base:$('#cBase').value.trim(),giorni:Math.max(30,Math.floor(+$('#cGg').value)||30),lead:Math.max(1,Math.floor(+$('#cLead').value)||7),invN:Math.max(3,Math.floor(+$('#cInv').value)||12)};render();
+function fillCfg(skip){if(skip)return;$('#cBase').value=C.base||'';$('#cMail').value='';renderMails();$('#cGg').value=G();$('#cLead').value=C.lead||7;$('#cInv').value=C.invN||12;$('#cGas').value=C.gas||'';$('#cKey').value=C.gkey||''}
+$('#cfgForm').onsubmit=e=>{e.preventDefault();C={...C,base:$('#cBase').value.trim(),giorni:Math.max(30,Math.floor(+$('#cGg').value)||30),lead:Math.max(1,Math.floor(+$('#cLead').value)||7),invN:Math.max(3,Math.floor(+$('#cInv').value)||12),gas:$('#cGas').value.trim(),gkey:$('#cKey').value.trim()};render();
  persist();$('#cMsg').textContent='Salvate su questo telefono.'};
 $('#csv').onclick=async()=>{const rows=[['Area','Articolo','Dosaggio','Unità','Ubicazione','Minimo','Ottimale','Lotto','Scadenza','Quantità','Bloccato']];
  F.forEach(f=>{const ls=lots(f);(ls.length?ls:[{l:'',s:'',q:0}]).forEach(l=>rows.push([area(f),f.nome,f.dett,f.unita,f.ubic,f.min,f.ott,l.l,l.s?fd(l.s):'',l.q,l.bl?'sì':'']))});
@@ -1118,7 +1175,7 @@ setTipo('scarico');show();fillCfg();render();
 
 /* ---------- dati locali ---------- */
 function SEED(){try{return JSON.parse($('#seed').textContent)}catch(e){return []}}
-function syncInfo(){syncTxt('Versione 17.12b · dati salvati su questo telefono'+(lastBak?' · ultimo backup '+fdt(lastBak):' · nessun backup ancora'),true)}
+function syncInfo(){syncTxt('Versione 17.14 · dati salvati su questo telefono'+(lastBak?' · ultimo backup '+fdt(lastBak):' · nessun backup ancora'),true)}
 (function(){let d=null;try{d=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){}
  if(d&&Array.isArray(d.F)){F=d.F;M=d.M||[];R=d.R||[];O=d.O||[];I=d.I||[];C={...C,...(d.C||{})};lastBak=d.bak||0}
  else{F=SEED();C={...C,base:'Elisoccorso – Zaino impervio'};persist()}

@@ -9,6 +9,8 @@ Contenuto della cartella
 - zxing.min.js          lettura dei codici Data Matrix
 - tesseract.min.js, worker.min.js, tesseract-core-*.wasm.js, eng.traineddata.gz
                         lettura della scritta (lotto e scadenza) senza internet
+- invio-email-script.gs script da incollare in Google Apps Script per l'invio
+                        automatico delle email (vedi parte 5). NON serve caricarlo su GitHub.
 
 I dati restano SOLO sul telefono che usa l'app.
 Fate un backup regolare: Strumenti → Backup → Esporta backup.
@@ -17,7 +19,7 @@ Lo stesso file si reimporta (Importa backup) su un altro telefono.
 
 1. METTERLA ONLINE UNA VOLTA (serve per installarla e usarla offline)
 ---------------------------------------------------------------------
-Tutti i file (sono 11, nessuna sottocartella) vanno messi su un indirizzo web https. Modo più semplice:
+Tutti i file (sono 12, nessuna sottocartella; lo script .gs non serve) vanno messi su un indirizzo web https. Modo più semplice:
 
   Netlify Drop (gratuito, senza programmare)
   a) Dal computer apri https://app.netlify.com/drop
@@ -60,3 +62,33 @@ lettura dell'etichetta scritta, avvisi ad app chiusa.
 ----------------
 Per aggiornare l'app basta sostituire i file sul server: i dati sul telefono restano.
 Fate comunque un backup prima di ogni aggiornamento.
+
+
+5. INVIO AUTOMATICO DELLE EMAIL (con PDF allegato)
+---------------------------------------------------
+Il telefono da solo non può spedire email. Lo fa per l'app un piccolo servizio
+gratuito sul vostro account Google (meglio un account del servizio, es. grifo1@gmail.com):
+le email partiranno da quell'indirizzo. Si prepara una volta sola, dal computer.
+
+  a) Apri https://script.google.com con l'account Google che deve spedire
+     → "Nuovo progetto".
+  b) Cancella il testo che c'è e incolla tutto il file invio-email-script.gs.
+     Nella riga  const CHIAVE = 'cambia-questa-chiave';  scrivi una parola
+     segreta vostra tra gli apici (es. 'Grifo1-farmacia-2027'). Salva (icona dischetto).
+  c) In alto scegli la funzione "autorizza" → Esegui → concedi i permessi
+     (Google avvisa che l'app non è verificata: "Avanzate" → "Vai a … (non sicuro)" → Consenti.
+     È normale: lo script è vostro).
+  d) "Esegui il deployment" → "Nuovo deployment" → tipo "App web":
+        Esegui come:      Me
+        Chi ha accesso:   Chiunque
+     → Esegui il deployment → copia l'"URL dell'app web" (finisce con /exec).
+  e) Nell'app: Strumenti → Impostazioni → Invio automatico delle email:
+     incolla l'URL e la stessa parola segreta → "Prova invio"
+     (arriva una email di prova all'indirizzo preferito ★) → "Salva impostazioni".
+
+Da quel momento, quando premi OK nella Richiesta farmacia con un'email scelta
+in "Invia per email a", il PDF parte da solo già allegato.
+Senza rete la email resta "in attesa di invio" e parte da sola quando torna la connessione.
+Limite di Google: circa 100 email al giorno con un account gratuito.
+Se cambiate lo script, fate "Gestisci deployment" → modifica → "Nuova versione" (l'URL resta lo stesso).
+Su ogni telefono vanno inseriti URL e parola segreta (oppure passate un backup).
