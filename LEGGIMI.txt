@@ -122,3 +122,24 @@ Se due telefoni modificano lo stesso articolo mentre sono senza rete, vale la
 modifica fatta per ultima. I movimenti non si perdono mai: ognuno è un dato a sé.
 Il collegamento all'indirizzo e la parola segreta restano su ogni telefono e non
 vengono condivisi. Il backup resta utile: fatelo ogni tanto da un telefono.
+
+7. TRE MEZZI: GRIFO 1, GRIFO 2, DRAGO
+-------------------------------------
+Strumenti → Impostazioni → Mezzo: scegli Grifo 1, Grifo 2 o Drago.
+Ogni mezzo ha il suo zaino, il suo magazzino, i suoi movimenti, le sue richieste
+(PDF "RICHIESTA FARMACI - GRIFO 2" ecc.) e il suo QR. Stesso materiale di partenza.
+In alto, accanto a HemsFarmacia, c'è sempre il mezzo attivo (tocca per cambiarlo).
+
+Grifo 1 resta esattamente com'era (stessi dati, stesso foglio Google, stessi QR).
+
+Per usare i dati condivisi di Grifo 2 e Drago serve lo script Google versione 2
+(il file invio-email-script.gs di questo pacchetto): incollalo al posto del vecchio
+nello STESSO progetto, rimetti la vostra CHIAVE, salva, esegui "autorizza",
+poi Esegui il deployment → Gestisci deployment → matita → Nuova versione →
+Esegui il deployment. L'indirizzo /exec non cambia. Lo script crea da solo un
+foglio per ogni mezzo. Indirizzo e parola segreta vanno inseriti una sola volta:
+valgono per tutti e tre i mezzi.
+
+QR per mezzo: scegli il mezzo, Collega questo telefono, poi QR per i colleghi.
+Chi inquadra il QR di Drago apre direttamente il magazzino di Drago.
+I QR di Grifo 1 già stampati continuano ad aprire Grifo 1.

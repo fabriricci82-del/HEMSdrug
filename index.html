@@ -72,7 +72,7 @@ nav.tabs .ls{display:none}
 <header class="deck">
  <div class="wrap top">
   <svg class="mark" viewBox="0 0 48 48" aria-hidden="true"><rect width="48" height="48" rx="12" fill="#c8102e"/><path d="M20 12h8v8h8v8h-8v8h-8v-8h-8v-8h8z" fill="#fff"/><path d="M6 7.5h36" stroke="#fff" stroke-width="2.2" stroke-linecap="round" opacity=".75"/><circle cx="24" cy="7.5" r="2.2" fill="#fff"/></svg>
-  <div><h1>HemsFarmacia</h1><div class="base" id="baseName">Farmacia di bordo</div></div>
+  <div><h1>HemsFarmacia <button type="button" class="mzChip" id="mzChip" aria-label="Cambia mezzo"></button></h1><div class="base" id="baseName">Farmacia di bordo</div></div>
   <div class="sync" id="sync"><i></i><span>Caricamento…</span></div>
  </div>
  <div class="wrap lamps" id="lamps"></div>
@@ -327,6 +327,7 @@ input[type=checkbox]{width:20px;height:20px;min-height:0;accent-color:var(--red)
 
  <div data-panel="impostazioni">
   <form class="card pad form" id="cfgForm" style="max-width:680px">
+   <div class="fl">Mezzo<span class="small muted" style="font-weight:400">Ogni mezzo ha il suo zaino, il suo magazzino, le sue richieste e il suo QR.</span><div class="mzSel" id="mzSel" role="group" aria-label="Mezzo"></div></div>
    <label>Nome base / mezzo<input id="cBase" placeholder="Es. Elisoccorso base di…"></label>
    <div class="fl">Email preferite per le richieste<div id="cMails" class="mails"></div><div class="mailAdd"><input id="cMail" type="email" inputmode="email" autocomplete="email" placeholder="farmacia@ospedale.it" aria-label="Nuova email"><button type="button" class="btn g s" id="cMailAdd">Aggiungi</button></div><div class="hint" id="cMailMsg" role="status"></div></div>
    <div class="fl gasBox">Collegamento Google: invio email e dati condivisi<span class="small muted" style="font-weight:400">Con questo collegamento il PDF parte da solo dal vostro account Google e, se lo attivi qui sotto, i telefoni condividono gli stessi dati. Come prepararlo: LEGGIMI, parti 5 e 6.</span>
@@ -350,6 +351,7 @@ input[type=checkbox]{width:20px;height:20px;min-height:0;accent-color:var(--red)
 <style>
 dialog{border:0;border-radius:18px;padding:0;width:min(580px,94vw);background:var(--card);color:var(--ink);box-shadow:0 24px 70px #0006}
 dialog::backdrop{background:#0b0c10b3;backdrop-filter:blur(3px)}
+.mzChip{font:600 14px/1 inherit;vertical-align:middle;margin-left:8px;padding:6px 10px;border-radius:999px;border:1px solid #ffffff55;background:#ffffff1f;color:inherit;cursor:pointer}.mzSel{display:flex;gap:8px;flex-wrap:wrap}.mzSel button{min-height:44px;padding:0 16px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:600 16px/1 inherit}.mzSel button[aria-pressed=true]{background:#c8102e;border-color:#c8102e;color:#fff}
 .qrBox{display:grid;gap:8px;justify-items:start;padding:12px;border:1px solid var(--line);border-radius:10px}.qrBox svg{background:#fff;padding:6px;border-radius:8px}
 .syBtns,.syAsk{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.syAsk{padding:12px;border:1px dashed var(--line);border-radius:10px}.syAsk p{margin:0 0 4px;flex-basis:100%;font-weight:500}
 .mails{display:grid;gap:6px}.mailI{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;padding:8px 10px;border:1px solid var(--line);border-radius:10px;font-weight:500;word-break:break-all}.mailI span{display:flex;gap:6px;align-items:center}.mailI b{color:#e0a100}
@@ -451,8 +453,14 @@ const ft=t=>{const d=new Date(t);return d.toLocaleDateString('it-IT',{day:'2-dig
 const MESI=['gen','feb','mar','apr','mag','giu','lug','ago','set','ott','nov','dic'];
 let sampleFn=null, canPhoto=false, lastScan=null, zx=null, jsP=null;
 let O=[], I=[], rfRows=[], rfSeen=new Set(), ready={}, invList=null, tool='stupefacenti';
-let lastBak=0;const KEY='hemsfarmacia-dati-v1';
-const SYK='hemsfarmacia-sync';let SY={on:false,rev:0,pend:{},last:0,cfg:'',err:''};try{SY={...SY,...(JSON.parse(localStorage.getItem(SYK)||'null')||{})}}catch(e){}
+let lastBak=0;
+const MEZZI=[['grifo1','Grifo 1'],['grifo2','Grifo 2'],['drago','Drago']];
+const MZ=(()=>{let m='';try{const p=new URLSearchParams(location.search).get('c');if(p){const d=JSON.parse(decodeURIComponent(escape(atob(p.replace(/-/g,'+').replace(/_/g,'/')))));m=(d&&d.m)||'grifo1'}}catch(e){}
+ if(!m)try{m=localStorage.getItem('hemsfarmacia-mezzo')||''}catch(e){}return MEZZI.some(x=>x[0]===m)?m:'grifo1'})();
+try{localStorage.setItem('hemsfarmacia-mezzo',MZ)}catch(e){}
+const MZL=MEZZI.find(x=>x[0]===MZ)[1],MSFX=MZ==='grifo1'?'':'-'+MZ;
+const KEY='hemsfarmacia-dati-v1'+MSFX;
+const SYK='hemsfarmacia-sync'+MSFX;let SY={on:false,rev:0,pend:{},last:0,cfg:'',err:''};try{SY={...SY,...(JSON.parse(localStorage.getItem(SYK)||'null')||{})}}catch(e){}
 const saveSY=()=>{try{localStorage.setItem(SYK,JSON.stringify(SY))}catch(e){}};
 const SYCOL={farmaci:()=>F,movimenti:()=>M,richieste:()=>R,ordini:()=>O,inventari:()=>I};
 const cfgPub=()=>{const {gas,gkey,...c}=C;return c};
@@ -488,7 +496,7 @@ try{$('#mOp').value=localStorage.getItem('hf-op')||''}catch(e){}
 
 /* ---------- archivio ---------- */
 const store={farmaci:()=>F,movimenti:()=>M,richieste:()=>R,ordini:()=>O,inventari:()=>I};
-function persist(){syCfg();try{localStorage.setItem(KEY,JSON.stringify({v:1,F,M,R,O,I,C,bak:lastBak,saved:Date.now()}))}catch(e){toast('Memoria non disponibile o piena: esporta subito un backup')}}
+function persist(){syCfg();try{if(C.gas)localStorage.setItem('hemsfarmacia-conn',JSON.stringify({u:C.gas,k:C.gkey||''}))}catch(e){}try{localStorage.setItem(KEY,JSON.stringify({v:1,F,M,R,O,I,C,bak:lastBak,saved:Date.now()}))}catch(e){toast('Memoria non disponibile o piena: esporta subito un backup')}}
 function save(col,obj){
  syMark(col,obj.id,obj);const arr=store[col](), i=arr.findIndex(x=>x.id===obj.id);
  if(i>=0)arr[i]=obj;else arr.push(obj);
@@ -991,7 +999,7 @@ $('#rfLater').onclick=()=>$('#rfDlg').close();
 $('#rfDlg').addEventListener('close',()=>pendingS().forEach(f=>rfSeen.add(f.id)));
 function autoRF(){if(!loaded||(db&&!(ready.farmaci&&ready.richieste)))return;if($('#rfDlg').open||dlg.open||$('#stDlg').open)return;
  if(pendingS().some(f=>!rfSeen.has(f.id))){toast('Magazzino sotto scorta minima: richiesta farmacia');openRF()}}
-const PDF_T='RICHIESTA FARMACI - GRIFO 1',pdfName=o=>`Richiesta farmaci Grifo 1 ${o.num.replace('/','-')}.pdf`;
+const PDF_T='RICHIESTA FARMACI - '+MZL.toUpperCase(),pdfName=o=>`Richiesta farmaci ${MZL} ${o.num.replace('/','-')}.pdf`;
 async function makePdf(o){const {jsPDF}=await loadPdfLib();const d=new jsPDF({unit:'mm',format:'a4'}),W=210,Mg=14;
  const when=fdt(o.t);
  const head=()=>{d.setFillColor(200,16,46);d.rect(0,0,W,30,'F');d.setTextColor(255);d.setFont('helvetica','bold');d.setFontSize(20);d.text(PDF_T,Mg,14);d.setFont('helvetica','normal');d.setFontSize(10);d.text(`${o.base?o.base+'  ·  ':''}Richiesta n. ${o.num} del ${when}`,Mg,23);d.setTextColor(20)};
@@ -1084,9 +1092,14 @@ $('#syGo').onclick=async()=>{if(!syConn())return;const m=$('#syMsg');m.textConte
 $('#syPull').onclick=async()=>{$('#syAsk').hidden=true;F=[];M=[];R=[];O=[];I=[];rfSeen=new Set();invList=null;SY={...SY,on:true,rev:0,pend:{},err:'',cfg:''};saveSY();$('#syMsg').textContent='Scarico i dati condivisi…';await syNow(true)};
 $('#syPush').onclick=async()=>{$('#syAsk').hidden=true;SY={...SY,on:true,rev:0,pend:{},err:''};syMarkAll();$('#syMsg').textContent='Invio i dati di questo telefono…';await syNow(true)};
 $('#syNo').onclick=()=>{$('#syAsk').hidden=true};
+$('#mzChip').textContent=MZL+' ▾';
+$('#mzSel').innerHTML=MEZZI.map(([k,l])=>`<button type="button" data-mz="${k}" aria-pressed="${k===MZ}">${l}</button>`).join('');
+$('#mzChip').onclick=()=>{location.hash='strumenti';setTimeout(()=>{const b=document.querySelector('[data-tool="impostazioni"]');if(b)b.click();$('#mzSel').scrollIntoView({block:'center'})},60)};
+$('#mzSel').addEventListener('click',e=>{const b=e.target.closest('[data-mz]');if(!b||b.dataset.mz===MZ)return;persist();
+ try{localStorage.setItem('hemsfarmacia-mezzo',b.dataset.mz)}catch(e){}history.replaceState(null,'',location.pathname+'#strumenti');location.reload()});
 const b64u=s=>btoa(unescape(encodeURIComponent(s))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
 const unb64u=s=>decodeURIComponent(escape(atob(s.replace(/-/g,'+').replace(/_/g,'/'))));
-const qrLink=()=>location.origin+location.pathname+'?c='+b64u(JSON.stringify({u:C.gas,k:C.gkey||''}));
+const qrLink=()=>location.origin+location.pathname+'?c='+b64u(JSON.stringify({u:C.gas,k:C.gkey||'',m:MZ}));
 async function qrMatrix(t){const Z=await loadZX(),w=new Z.QRCodeWriter(),h=new Map();h.set(Z.EncodeHintType.ERROR_CORRECTION,Z.QRCodeDecoderErrorCorrectionLevel.M);h.set(Z.EncodeHintType.MARGIN,2);return w.encode(t,Z.BarcodeFormat.QR_CODE,0,0,h)}
 function qrSvg(m){const n=m.getWidth();let p='';for(let y=0;y<n;y++)for(let x=0;x<n;x++)if(m.get(x,y))p+=`M${x} ${y}h1v1h-1z`;return `<svg viewBox="0 0 ${n} ${n}" width="230" height="230" shape-rendering="crispEdges" role="img" aria-label="QR code dell’app"><rect width="${n}" height="${n}" fill="#fff"/><path d="${p}" fill="#000"/></svg>`}
 function qrJpg(m,px){const n=m.getWidth(),s=Math.max(4,Math.floor(px/n)),c=document.createElement('canvas');c.width=c.height=n*s;const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.fillStyle='#000';for(let j=0;j<n;j++)for(let i=0;i<n;i++)if(m.get(i,j))x.fillRect(i*s,j*s,s,s);return c.toDataURL('image/jpeg',.95)}
@@ -1094,11 +1107,11 @@ let qrM=null;
 $('#qrMake').onclick=async()=>{if(!gasOk(C.gas)){$('#syMsg').textContent='Prima collega il telefono ai dati condivisi.';return}
  try{qrM=await qrMatrix(qrLink());$('#qrSvg').innerHTML=qrSvg(qrM);$('#qrBox').hidden=false}catch(e){$('#syMsg').textContent='QR non creato: '+(e.message||e)}};
 $('#qrPdf').onclick=async()=>{if(!qrM)return;try{const {jsPDF}=await loadPdfLib();const d=new jsPDF({unit:'mm',format:'a4'}),app=document.title||'App';
- d.setFont('helvetica','bold');d.setFontSize(30);d.text(app,20,36);d.setFont('helvetica','normal');d.setFontSize(14);d.text((C.base||'')+'',20,46);
+ d.setFont('helvetica','bold');d.setFontSize(30);d.text(app+' · '+MZL,20,36);d.setFont('helvetica','normal');d.setFontSize(14);d.text((C.base||'')+'',20,46);
  d.addImage(qrJpg(qrM,1400),'JPEG',45,62,120,120);
  d.setFontSize(13);d.text(d.splitTextToSize('Inquadra il codice con la fotocamera del telefono: si apre '+app+' con i dati condivisi della postazione. Non serve installare niente (se vuoi: Aggiungi a schermata Home).',170),20,200);
  d.setFontSize(10);d.setTextColor(110);d.text(d.splitTextToSize('Questo codice dà accesso ai dati: tenerlo in postazione, non pubblicarlo e non fotografarlo per altri usi.',170),20,232);
- await saveFile(app+' QR colleghi.pdf',d.output('blob'))}catch(e){toast('PDF non creato: '+(e.message||e))}};
+ await saveFile(app+' '+MZL+' QR colleghi.pdf',d.output('blob'))}catch(e){toast('PDF non creato: '+(e.message||e))}};
 async function qrJoin(){let d;try{const p=new URLSearchParams(location.search).get('c');if(!p)return;d=JSON.parse(unb64u(p))}catch(e){return}
  if(!d||!gasOk(d.u))return;const same=C.gas===d.u&&(C.gkey||'')===(d.k||'');if(same&&SY.on)return;
  C.gas=d.u;C.gkey=d.k||'';persist();syncTxt('Collegamento ai dati condivisi…',true);
@@ -1109,13 +1122,13 @@ setTimeout(qrJoin,300);
 $('#syNow').onclick=()=>{if(syConn())syNow(true)};
 $('#syOff').onclick=()=>{const b=$('#syOff');if(!b.dataset.sure){b.dataset.sure=1;b.textContent='Confermi? Tocca di nuovo';setTimeout(()=>{delete b.dataset.sure;b.textContent='Scollega'},4000);return}delete b.dataset.sure;b.textContent='Scollega';SY={on:false,rev:0,pend:{},last:0,cfg:'',err:''};saveSY();syncInfo();syUI();$('#syMsg').textContent='Telefono scollegato: i dati restano su questo telefono.'};
 addEventListener('online',()=>syNow(false));setInterval(()=>syNow(false),60000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)syNow(false)});setTimeout(()=>{syUI();syNow(false)},1500);
-const QK='hemsfarmacia-coda';
+const QK='hemsfarmacia-coda'+MSFX;
 function coda(){try{return JSON.parse(localStorage.getItem(QK)||'[]')}catch(e){return[]}}
 function setCoda(q){try{localStorage.setItem(QK,JSON.stringify(q))}catch(e){toast('Memoria piena: email non messa in coda')}}
 const toB64=blob=>new Promise((ok,ko)=>{const r=new FileReader();r.onload=()=>ok(String(r.result).split(',')[1]);r.onerror=ko;r.readAsDataURL(blob)});
 const gasOk=u=>/^https:\/\/script\.google(usercontent)?\.com\//.test(u||'');
-async function gasPost(d,url,key){const r=await fetch(url||C.gas,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({...d,chiave:key??C.gkey??''})});
- let j;try{j=await r.json()}catch(e){throw new Error('risposta non valida: controlla l’indirizzo e che lo script sia distribuito per «Chiunque»')}if(!j.ok)throw new Error(j.errore||'invio rifiutato');return j}
+async function gasPost(d,url,key){const r=await fetch(url||C.gas,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({...d,chiave:key??C.gkey??'',mezzo:MZ,mezzoNome:MZL})});
+ let j;try{j=await r.json();if(j&&j.ok&&(d.azione==='sync'||d.azione==='stato')&&MZ!=='grifo1'&&!(j.versione>=2))j={ok:false,errore:'aggiorna lo script Google alla versione con i tre mezzi (vedi LEGGIMI)'}}catch(e){throw new Error('risposta non valida: controlla l’indirizzo e che lo script sia distribuito per «Chiunque»')}if(!j.ok)throw new Error(j.errore||'invio rifiutato');return j}
 async function sendMail(o,blob){const to=o.mail||C.email||'';if(!to){toast('Scegli prima un’email di destinazione');return}
  if(!gasOk(C.gas)){try{if(await shareMail(o,blob||await makePdf(o)))return}catch(e){}mailtoFallback(o);return}
  try{if(!blob)blob=await makePdf(o);
@@ -1266,14 +1279,14 @@ $('#rpCsv').onclick=async()=>{const {waste,risk}=rapData();const rows=[['Tipo','
 function renderBak(){const days=lastBak?Math.floor((Date.now()-lastBak)/864e5):null;
  $('#bakKpi').innerHTML=`<div class="card kpi ${days===null||days>7?'r':'b'}"><b>${days===null?'mai':days===0?'oggi':days+' gg'}</b><span>${days===null?'nessun backup fatto':'dall\u2019ultimo backup'}</span></div><div class="card kpi"><b>${F.length}</b><span>articoli</span></div><div class="card kpi"><b>${M.length}</b><span>movimenti registrati</span></div>`}
 let pendingImp=null;
-$('#bakOut').onclick=()=>{lastBak=Date.now();const data=JSON.stringify({app:'HemsFarmacia',v:1,creato:new Date().toISOString(),F,M,R,O,I,C});persist();saveFile(`HemsFarmacia backup ${iso(new Date())}.json`,new Blob([data],{type:'application/json'}));syncInfo();renderBak()};
+$('#bakOut').onclick=()=>{lastBak=Date.now();const data=JSON.stringify({app:'HemsFarmacia',v:1,creato:new Date().toISOString(),F,M,R,O,I,C});persist();saveFile(`HemsFarmacia ${MZL} backup ${iso(new Date())}.json`,new Blob([data],{type:'application/json'}));syncInfo();renderBak()};
 $('#bakIn').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;try{const d=JSON.parse(await f.text());if(d.app!=='HemsFarmacia'||!Array.isArray(d.F))throw 0;pendingImp=d;$('#bakTxt').textContent=`Backup del ${d.creato?fdt(Date.parse(d.creato)):'—'}: ${d.F.length} articoli e ${(d.M||[]).length} movimenti. I dati attuali di questo telefono verranno sostituiti.`;$('#bakConfirm').hidden=false;$('#bakMsg').textContent=''}catch(err){$('#bakMsg').textContent='File non valido: scegli un backup di HemsFarmacia.'}};
 $('#bakYes').onclick=()=>{const d=pendingImp;if(!d)return;F=d.F;M=d.M||[];R=d.R||[];O=d.O||[];I=d.I||[];C={...C,...(d.C||{})};pendingImp=null;rfSeen=new Set();invList=null;$('#bakConfirm').hidden=true;if(SY.on)syMarkAll();persist();fillCfg();render();$('#bakMsg').textContent='Backup importato.'+(SY.on?' Lo invio anche agli altri telefoni collegati.':'');if(SY.on)syNow(true)};
 $('#bakNo').onclick=()=>{pendingImp=null;$('#bakConfirm').hidden=true};
 $('#bakReset').onclick=()=>{const b=$('#bakReset');if(!b.dataset.sure){b.dataset.sure=1;b.textContent='Confermi? Tutti i dati di questo telefono verranno cancellati';return}delete b.dataset.sure;b.textContent='Riporta ai dati iniziali';F=SEED();M=[];R=[];O=[];I=[];rfSeen=new Set();invList=null;persist();render();$('#bakMsg').textContent='Dati iniziali ripristinati.'};
 
 /* ---------- impostazioni ---------- */
-function fillCfg(skip){if(skip)return;$('#cBase').value=C.base||'';$('#cMail').value='';renderMails();$('#cGg').value=G();$('#cLead').value=C.lead||7;$('#cInv').value=C.invN||12;$('#cGas').value=C.gas||'';$('#cKey').value=C.gkey||''}
+function fillCfg(skip){if(skip)return;$('#cBase').value=C.base||'';$$('#mzSel [data-mz]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.mz===MZ));$('#cMail').value='';renderMails();$('#cGg').value=G();$('#cLead').value=C.lead||7;$('#cInv').value=C.invN||12;$('#cGas').value=C.gas||'';$('#cKey').value=C.gkey||''}
 $('#cfgForm').onsubmit=e=>{e.preventDefault();C={...C,base:$('#cBase').value.trim(),giorni:Math.max(30,Math.floor(+$('#cGg').value)||30),lead:Math.max(1,Math.floor(+$('#cLead').value)||7),invN:Math.max(3,Math.floor(+$('#cInv').value)||12),gas:$('#cGas').value.trim(),gkey:$('#cKey').value.trim()};render();
  persist();$('#cMsg').textContent='Salvate su questo telefono.'};
 $('#csv').onclick=async()=>{const rows=[['Area','Articolo','Dosaggio','Unità','Ubicazione','Minimo','Ottimale','Lotto','Scadenza','Quantità','Bloccato']];
@@ -1284,10 +1297,11 @@ setTipo('scarico');show();fillCfg();render();
 
 /* ---------- dati locali ---------- */
 function SEED(){try{return JSON.parse($('#seed').textContent)}catch(e){return []}}
-function syncInfo(){if(SY.on){const n=Object.keys(SY.pend).length;syncTxt('Versione 17.18 · '+(SY.err&&n?'dati condivisi · '+n+' modifiche da inviare':SY.last?'dati condivisi · allineati '+fdt(SY.last)+(n?' · '+n+' da inviare':''):'dati condivisi · in attesa del primo allineamento'),!SY.err);return}syncTxt('Versione 17.18 · dati salvati su questo telefono'+(lastBak?' · ultimo backup '+fdt(lastBak):' · nessun backup ancora'),true)}
+function syncInfo(){if(SY.on){const n=Object.keys(SY.pend).length;syncTxt('Versione 17.19 · '+(SY.err&&n?'dati condivisi · '+n+' modifiche da inviare':SY.last?'dati condivisi · allineati '+fdt(SY.last)+(n?' · '+n+' da inviare':''):'dati condivisi · in attesa del primo allineamento'),!SY.err);return}syncTxt('Versione 17.19 · dati salvati su questo telefono'+(lastBak?' · ultimo backup '+fdt(lastBak):' · nessun backup ancora'),true)}
 (function(){let d=null;try{d=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){}
  if(d&&Array.isArray(d.F)){F=d.F;M=d.M||[];R=d.R||[];O=d.O||[];I=d.I||[];C={...C,...(d.C||{})};lastBak=d.bak||0}
- else{F=SEED();C={...C,base:'Elisoccorso – Zaino impervio'};persist()}
+ else{F=SEED();C={...C,base:'Elisoccorso '+MZL+' – Zaino impervio'};persist()}
+  try{const cn=JSON.parse(localStorage.getItem('hemsfarmacia-conn')||'null');if(cn&&cn.u&&!C.gas){C.gas=cn.u;C.gkey=cn.k||''}}catch(e){}
  loaded=true;try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
  syncInfo();fillCfg();render();
  if(!canScan){$('#photoMsg').textContent='';$('.scan label.btn').hidden=true}

@@ -1,5 +1,6 @@
 /**
  * HemsFarmacia – invio automatico delle richieste farmaci e dati condivisi tra telefoni
+ * Versione 2: tre mezzi (Grifo 1, Grifo 2, Drago), ognuno con il suo foglio di dati.
  * Incolla tutto questo testo in un progetto su https://script.google.com
  * Cambia la CHIAVE qui sotto con una parola segreta tua e scrivi la stessa
  * nell'app: Strumenti → Impostazioni → Collegamento Google.
@@ -7,20 +8,24 @@
  * creato da solo nel tuo Drive al primo collegamento. Non modificarlo a mano.
  */
 const CHIAVE = 'cambia-questa-chiave';
+const MEZZI = { grifo1: 'Grifo 1', grifo2: 'Grifo 2', drago: 'Drago' };
+const VERSIONE = 2;
 
 function doPost(e) {
   try {
     const d = JSON.parse(e.postData.contents);
     if (d.chiave !== CHIAVE) return risposta({ ok: false, errore: 'chiave errata' });
-    if (d.azione === 'sync') return risposta(sincronizza(d));
-    if (d.azione === 'stato') return risposta(stato());
+    const mezzo = MEZZI[d.mezzo] ? d.mezzo : 'grifo1';
+    const nome = 'HemsFarmacia – ' + MEZZI[mezzo];
+    if (d.azione === 'sync') return risposta(sincronizza(d, mezzo));
+    if (d.azione === 'stato') return risposta(stato(mezzo));
     if (!d.a || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(d.a)) return risposta({ ok: false, errore: 'indirizzo email non valido' });
     if (d.prova) {
-      MailApp.sendEmail({ to: d.a, subject: 'HemsFarmacia – prova di invio', body: 'Prova riuscita: le richieste farmaci di HemsFarmacia partiranno da questo account.', name: 'HemsFarmacia – Grifo 1' });
+      MailApp.sendEmail({ to: d.a, subject: 'HemsFarmacia – prova di invio', body: 'Prova riuscita: le richieste farmaci di HemsFarmacia partiranno da questo account.', name: nome });
       return risposta({ ok: true, rimaste: MailApp.getRemainingDailyQuota() });
     }
     const pdf = Utilities.newBlob(Utilities.base64Decode(d.pdf), 'application/pdf', d.nome || 'Richiesta farmaci.pdf');
-    MailApp.sendEmail({ to: d.a, subject: d.oggetto || 'RICHIESTA FARMACI - GRIFO 1', body: d.testo || '', attachments: [pdf], name: 'HemsFarmacia – Grifo 1' });
+    MailApp.sendEmail({ to: d.a, subject: d.oggetto || ('RICHIESTA FARMACI - ' + MEZZI[mezzo].toUpperCase()), body: d.testo || '', attachments: [pdf], name: nome });
     return risposta({ ok: true, rimaste: MailApp.getRemainingDailyQuota() });
   } catch (err) {
     return risposta({ ok: false, errore: String(err && err.message || err) });
@@ -28,14 +33,20 @@ function doPost(e) {
 }
 
 /* ---------- dati condivisi ---------- */
-function foglio() {
+function chiavi(mezzo) {
+  const s = mezzo === 'grifo1' ? '' : '_' + mezzo;
+  return { foglio: 'FOGLIO' + s, rev: 'REV' + s };
+}
+
+function foglio(mezzo) {
+  mezzo = mezzo || 'grifo1';
   const p = PropertiesService.getScriptProperties();
-  const id = p.getProperty('FOGLIO');
+  const id = p.getProperty(chiavi(mezzo).foglio);
   let ss = null;
   if (id) { try { ss = SpreadsheetApp.openById(id); } catch (e) { ss = null; } }
   if (!ss) {
-    ss = SpreadsheetApp.create('HemsFarmacia – dati condivisi');
-    p.setProperty('FOGLIO', ss.getId());
+    ss = SpreadsheetApp.create('HemsFarmacia – dati condivisi – ' + MEZZI[mezzo]);
+    p.setProperty(chiavi(mezzo).foglio, ss.getId());
     const sh = ss.getSheets()[0];
     sh.setName('dati');
     sh.getRange('A:F').setNumberFormat('@');
@@ -50,20 +61,20 @@ function leggi(sh) {
   return n > 1 ? sh.getRange(2, 1, n - 1, 6).getValues() : [];
 }
 
-function stato() {
-  const sh = foglio(), vals = leggi(sh);
-  const rev = +(PropertiesService.getScriptProperties().getProperty('REV') || 0);
-  return { ok: true, righe: vals.filter(function (r) { return String(r[4]) !== '1'; }).length, rev: rev, foglio: sh.getParent().getUrl() };
+function stato(mezzo) {
+  const sh = foglio(mezzo), vals = leggi(sh);
+  const rev = +(PropertiesService.getScriptProperties().getProperty(chiavi(mezzo).rev) || 0);
+  return { ok: true, versione: VERSIONE, mezzo: mezzo, righe: vals.filter(function (r) { return String(r[4]) !== '1'; }).length, rev: rev, foglio: sh.getParent().getUrl() };
 }
 
-function sincronizza(d) {
+function sincronizza(d, mezzo) {
   const lock = LockService.getScriptLock();
   lock.waitLock(30000);
   try {
-    const sh = foglio(), vals = leggi(sh), idx = {};
+    const sh = foglio(mezzo), vals = leggi(sh), idx = {}, K = chiavi(mezzo);
     vals.forEach(function (r, i) { idx[r[0] + '|' + r[1]] = i; });
     const p = PropertiesService.getScriptProperties();
-    let rev = +(p.getProperty('REV') || 0), cambiate = false;
+    let rev = +(p.getProperty(K.rev) || 0), cambiate = false;
     const vecchie = {};
     (d.modifiche || []).forEach(function (m) {
       if (!m || !m.col || !m.id) return;
@@ -76,13 +87,13 @@ function sincronizza(d) {
       if (i != null) vals[i] = row; else { idx[k] = vals.length; vals.push(row); }
       cambiate = true;
     });
-    if (cambiate) { sh.getRange(2, 1, vals.length, 6).setValues(vals); p.setProperty('REV', String(rev)); }
+    if (cambiate) { sh.getRange(2, 1, vals.length, 6).setValues(vals); p.setProperty(K.rev, String(rev)); }
     const da = +d.rev || 0;
     const righe = [];
     vals.forEach(function (r, i) {
       if (+r[3] > da || vecchie[i]) righe.push({ col: String(r[0]), id: String(r[1]), u: +r[2], doc: String(r[4]) === '1' ? null : JSON.parse(r[5]) });
     });
-    return { ok: true, rev: rev, righe: righe };
+    return { ok: true, versione: VERSIONE, mezzo: mezzo, rev: rev, righe: righe };
   } finally {
     lock.releaseLock();
   }
@@ -91,7 +102,7 @@ function sincronizza(d) {
 /** Esegui questa funzione una volta dall'editor per dare i permessi (email e fogli Google). */
 function autorizza() {
   Logger.log('Email ancora inviabili oggi: ' + MailApp.getRemainingDailyQuota());
-  Logger.log('Foglio dati: ' + foglio().getParent().getUrl());
+  Object.keys(MEZZI).forEach(function (m) { Logger.log('Foglio dati ' + MEZZI[m] + ': ' + foglio(m).getParent().getUrl()); });
 }
 
 function risposta(o) {
