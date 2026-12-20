@@ -9,8 +9,9 @@ Contenuto della cartella
 - zxing.min.js          lettura dei codici Data Matrix
 - tesseract.min.js, worker.min.js, tesseract-core-*.wasm.js, eng.traineddata.gz
                         lettura della scritta (lotto e scadenza) senza internet
-- invio-email-script.gs script da incollare in Google Apps Script per l'invio
-                        automatico delle email (vedi parte 5). NON serve caricarlo su GitHub.
+- invio-email-script.gs script da incollare in Google Apps Script: invio automatico
+                        delle email e dati condivisi tra telefoni (parti 5 e 6).
+                        NON serve caricarlo su GitHub.
 
 I dati restano SOLO sul telefono che usa l'app.
 Fate un backup regolare: Strumenti → Backup → Esporta backup.
@@ -82,7 +83,7 @@ le email partiranno da quell'indirizzo. Si prepara una volta sola, dal computer.
         Esegui come:      Me
         Chi ha accesso:   Chiunque
      → Esegui il deployment → copia l'"URL dell'app web" (finisce con /exec).
-  e) Nell'app: Strumenti → Impostazioni → Invio automatico delle email:
+  e) Nell'app: Strumenti → Impostazioni → Collegamento Google:
      incolla l'URL e la stessa parola segreta → "Prova invio"
      (arriva una email di prova all'indirizzo preferito ★) → "Salva impostazioni".
 
@@ -92,3 +93,32 @@ Senza rete la email resta "in attesa di invio" e parte da sola quando torna la c
 Limite di Google: circa 100 email al giorno con un account gratuito.
 Se cambiate lo script, fate "Gestisci deployment" → modifica → "Nuova versione" (l'URL resta lo stesso).
 Su ogni telefono vanno inseriti URL e parola segreta (oppure passate un backup).
+
+
+6. DATI CONDIVISI TRA PIÙ TELEFONI
+----------------------------------
+Usa lo stesso script della parte 5: se lo avete già, aggiornatelo con il file
+nuovo (incolla tutto al posto del vecchio, rimetti la vostra CHIAVE, salva,
+esegui di nuovo "autorizza" per dare il permesso ai Fogli Google, poi
+"Gestisci deployment" → matita → Versione: "Nuova versione" → Esegui il deployment).
+L'indirizzo /exec resta lo stesso.
+
+  a) Sul telefono con i dati "buoni" (il principale):
+     Strumenti → Impostazioni → Collegamento Google: indirizzo e parola segreta
+     → "Collega questo telefono". Il foglio è vuoto: l'app invia tutti i suoi dati.
+     Nel vostro Google Drive compare il foglio "HemsFarmacia – dati condivisi":
+     non modificatelo e non cancellatelo.
+  b) Su ogni altro telefono: installa l'app, stesso indirizzo e stessa parola segreta
+     → "Collega questo telefono" → "Usa i dati condivisi".
+     (Così i dati di quel telefono vengono sostituiti da quelli condivisi.)
+
+Da quel momento ogni carico, scarico, richiesta o modifica passa agli altri
+telefoni entro circa un minuto, quando c'è rete. Senza rete si lavora lo stesso:
+le modifiche restano in attesa e partono da sole appena torna la connessione.
+In alto l'app mostra "dati condivisi · allineati ..." e quante modifiche sono in attesa.
+"Sincronizza ora" forza l'allineamento.
+
+Se due telefoni modificano lo stesso articolo mentre sono senza rete, vale la
+modifica fatta per ultima. I movimenti non si perdono mai: ognuno è un dato a sé.
+Il collegamento all'indirizzo e la parola segreta restano su ogni telefono e non
+vengono condivisi. Il backup resta utile: fatelo ogni tanto da un telefono.

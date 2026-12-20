@@ -145,6 +145,7 @@ input[type=checkbox]{width:20px;height:20px;min-height:0;accent-color:var(--red)
 .log{padding:0;margin:0;list-style:none}
 .log li{display:grid;grid-template-columns:54px minmax(0,1fr) auto;gap:12px;padding:12px 20px;border-top:1px solid var(--line);align-items:center}
 .log li:first-child{border-top:0}.log li.muted{display:block}
+.dest{display:flex;align-items:center;gap:12px;flex-wrap:wrap;font-weight:600}.mvHead{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;padding-bottom:6px}#annHint{margin:0 20px 8px}.log li.ann b{text-decoration:line-through;color:var(--mut)}.log li.pk{cursor:pointer}.log li.pk.on{background:color-mix(in srgb,#c8102e 9%,transparent)}.log li input[type=checkbox]{width:24px;height:24px;margin:0 15px;accent-color:#c8102e}.annBar{position:sticky;bottom:0;display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:12px 20px;border-top:1px solid var(--line);background:var(--card);border-radius:0 0 var(--r,16px) var(--r,16px)}.annBar>span{flex-basis:100%;font-weight:600}.annBar #annGo{flex:1}.annBar .hint{flex-basis:100%;margin:0}@media(max-width:760px){.annBar{bottom:72px}}
 .log time{font-size:12.5px;color:var(--mut);line-height:1.3}
 .log .q{font:700 20px/1 "Barlow Semi Condensed",sans-serif;white-space:nowrap}.log .q.p{color:var(--ok)}.log .q.m{color:var(--red)}.log .q.n{color:var(--mut)}
 .hint{font-size:14px;color:var(--mut);min-height:1.3em}
@@ -177,10 +178,11 @@ input[type=checkbox]{width:20px;height:20px;min-height:0;accent-color:var(--red)
 @media(max-width:860px){.cols{grid-template-columns:minmax(0,1fr)}}
 </style>
 <section id="movimenti">
- <div class="head"><h2>Movimenti</h2><p class="sub">Carico: gli arrivi dalla farmacia entrano in magazzino. Scarico: i pezzi usati escono dallo zaino, che poi ripristini dal magazzino.</p></div>
+ <div class="head"><h2>Movimenti</h2><p class="sub">Carico: in magazzino (scelta normale) oppure direttamente nello zaino. Scarico: i pezzi usati escono dallo zaino. Un movimento sbagliato si annulla da «Ultimi movimenti».</p></div>
  <div class="cols">
   <form class="card pad form" id="movForm">
    <div class="seg"><button type="button" class="c" data-t="carico" aria-pressed="false">Carico</button><button type="button" class="sc" data-t="scarico" aria-pressed="true">Scarico</button></div>
+   <div class="dest cOnly"><span>Carica in</span><div class="chips" id="destSeg" role="group" aria-label="Dove caricare"><button type="button" data-d="magazzino" aria-pressed="true">Magazzino</button><button type="button" data-d="zaino" aria-pressed="false">Zaino</button></div></div>
    <p class="hint" id="tipoHint" style="margin:-4px 0 0"></p>
    <div class="quick cOnly"><div><b>Carico rapido con fotocamera</b><p>Inquadra una confezione dopo l’altra: ogni codice aggiunge un pezzo al lotto giusto. Alla fine registri tutto insieme, anche articoli diversi.</p></div><button type="button" class="btn" id="qStart"><svg class="i" viewBox="0 0 24 24"><path d="M4 8.5A2.5 2.5 0 0 1 6.5 6H8l1.5-2h5L16 6h1.5A2.5 2.5 0 0 1 20 8.5v9a2.5 2.5 0 0 1-2.5 2.5h-11A2.5 2.5 0 0 1 4 17.5z"/><circle cx="12" cy="12.5" r="3.5"/></svg>Apri fotocamera</button></div>
    <div class="batch" id="batch" hidden><header><span id="bTot">0 pezzi da caricare</span><button type="button" class="btn g s" id="bClear">Svuota</button></header><div id="bList"></div><div class="bfoot"><button type="button" class="btn" id="qSave">Registra carico</button><button type="button" class="btn o" id="qMore">Continua a scansionare</button><div class="hint" id="bMsg" role="status"></div></div></div>
@@ -196,7 +198,7 @@ input[type=checkbox]{width:20px;height:20px;min-height:0;accent-color:var(--red)
    <button class="btn" id="mGo">Registra scarico</button>
    <div class="hint" id="mMsg" role="status"></div>
   </form>
-  <div class="card"><div class="pad" style="padding-bottom:6px"><h3 style="font-size:22px">Ultimi movimenti</h3></div><ul class="log" id="movLog"></ul></div>
+  <div class="card"><div class="pad mvHead"><h3 style="font-size:22px">Ultimi movimenti</h3><button type="button" class="btn g s" id="annMode">Annulla movimenti</button></div><p class="hint annOnly" id="annHint" hidden>Tocca i movimenti da annullare: i pezzi tornano dove erano. Le rettifiche d’inventario non si annullano da qui.</p><ul class="log" id="movLog"></ul><div class="annBar annOnly" hidden><span id="annCnt">Nessun movimento selezionato</span><button type="button" class="btn g s" id="annExit">Fine</button><button type="button" class="btn" id="annGo" disabled>Annulla i selezionati</button><div class="hint" id="annMsg" role="status"></div></div></div>
  </div>
 </section>
 
@@ -327,10 +329,15 @@ input[type=checkbox]{width:20px;height:20px;min-height:0;accent-color:var(--red)
   <form class="card pad form" id="cfgForm" style="max-width:680px">
    <label>Nome base / mezzo<input id="cBase" placeholder="Es. Elisoccorso base di…"></label>
    <div class="fl">Email preferite per le richieste<div id="cMails" class="mails"></div><div class="mailAdd"><input id="cMail" type="email" inputmode="email" autocomplete="email" placeholder="farmacia@ospedale.it" aria-label="Nuova email"><button type="button" class="btn g s" id="cMailAdd">Aggiungi</button></div><div class="hint" id="cMailMsg" role="status"></div></div>
-   <div class="fl gasBox">Invio automatico delle email<span class="small muted" style="font-weight:400">Con questo collegamento il PDF parte da solo, già allegato, dal tuo account Google. Come prepararlo: vedi LEGGIMI, parte «Invio automatico».</span>
+   <div class="fl gasBox">Collegamento Google: invio email e dati condivisi<span class="small muted" style="font-weight:400">Con questo collegamento il PDF parte da solo dal vostro account Google e, se lo attivi qui sotto, i telefoni condividono gli stessi dati. Come prepararlo: LEGGIMI, parti 5 e 6.</span>
     <input id="cGas" type="url" inputmode="url" placeholder="https://script.google.com/macros/s/…/exec" aria-label="Indirizzo del servizio di invio">
     <input id="cKey" type="text" autocomplete="off" placeholder="Chiave segreta (la stessa scritta nello script)" aria-label="Chiave segreta">
     <div><button type="button" class="btn g s" id="gasTest">Prova invio</button></div><div class="hint" id="gasMsg" role="status"></div></div>
+   <div class="fl syBox">Dati condivisi tra telefoni<span class="small muted" style="font-weight:400" id="syInfo">Tutti i telefoni collegati vedono lo stesso zaino, magazzino, movimenti e richieste. Senza rete l'app funziona lo stesso e si allinea appena torna la connessione.</span>
+    <div class="syBtns"><button type="button" class="btn s" id="syGo">Collega questo telefono</button><button type="button" class="btn g s" id="syNow" hidden>Sincronizza ora</button><button type="button" class="btn g s" id="syOff" hidden>Scollega</button><button type="button" class="btn g s" id="qrMake" hidden>QR per i colleghi</button></div>
+    <div class="qrBox" id="qrBox" hidden><div id="qrSvg"></div><p class="small muted">Chi inquadra questo codice apre l’app già collegata ai dati condivisi, senza installare niente. Trattalo come una chiave: tienilo in postazione e non pubblicarlo.</p><button type="button" class="btn s" id="qrPdf">Scarica PDF da stampare</button></div>
+    <div class="syAsk" id="syAsk" hidden><p id="syAskTxt"></p><button type="button" class="btn s" id="syPull">Usa i dati condivisi (consigliato)</button><button type="button" class="btn g s" id="syPush">Invia i dati di questo telefono</button><button type="button" class="btn g s" id="syNo">Annulla</button></div>
+    <div class="hint" id="syMsg" role="status"></div></div>
    <div class="two"><label>Preavviso scadenze (giorni)<input id="cGg" type="number" min="30" step="1"></label><label>Tempi di consegna farmacia (giorni)<input id="cLead" type="number" min="1" step="1"></label></div>
    <label>Articoli per ogni conteggio di inventario<input id="cInv" type="number" min="3" step="1"></label>
    <div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn">Salva impostazioni</button><button type="button" class="btn g" id="csv">Copia inventario (CSV)</button></div>
@@ -343,6 +350,8 @@ input[type=checkbox]{width:20px;height:20px;min-height:0;accent-color:var(--red)
 <style>
 dialog{border:0;border-radius:18px;padding:0;width:min(580px,94vw);background:var(--card);color:var(--ink);box-shadow:0 24px 70px #0006}
 dialog::backdrop{background:#0b0c10b3;backdrop-filter:blur(3px)}
+.qrBox{display:grid;gap:8px;justify-items:start;padding:12px;border:1px solid var(--line);border-radius:10px}.qrBox svg{background:#fff;padding:6px;border-radius:8px}
+.syBtns,.syAsk{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.syAsk{padding:12px;border:1px dashed var(--line);border-radius:10px}.syAsk p{margin:0 0 4px;flex-basis:100%;font-weight:500}
 .mails{display:grid;gap:6px}.mailI{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;padding:8px 10px;border:1px solid var(--line);border-radius:10px;font-weight:500;word-break:break-all}.mailI span{display:flex;gap:6px;align-items:center}.mailI b{color:#e0a100}
 .mailAdd{display:flex;gap:8px;align-items:center}.mailAdd>input,.mailAdd>select{flex:1;min-width:0}.mailNew{display:grid;gap:8px;padding:10px;border:1px dashed var(--line);border-radius:10px}.form label.chk,.rfBody label.chk{display:flex;align-items:center;gap:8px;font-weight:500}.rfScan{display:grid;gap:6px;justify-items:start}.rfFoto{display:flex;gap:10px;align-items:center}.rfFoto img{width:84px;height:84px;object-fit:cover;border-radius:10px;border:1px solid var(--line)}.rfBody label.btn{display:inline-flex;align-items:center;gap:8px;font-size:14px}
 .dlg{padding:22px;display:grid;gap:14px}.dlg h2{font-size:26px}
@@ -443,8 +452,16 @@ const MESI=['gen','feb','mar','apr','mag','giu','lug','ago','set','ott','nov','d
 let sampleFn=null, canPhoto=false, lastScan=null, zx=null, jsP=null;
 let O=[], I=[], rfRows=[], rfSeen=new Set(), ready={}, invList=null, tool='stupefacenti';
 let lastBak=0;const KEY='hemsfarmacia-dati-v1';
+const SYK='hemsfarmacia-sync';let SY={on:false,rev:0,pend:{},last:0,cfg:'',err:''};try{SY={...SY,...(JSON.parse(localStorage.getItem(SYK)||'null')||{})}}catch(e){}
+const saveSY=()=>{try{localStorage.setItem(SYK,JSON.stringify(SY))}catch(e){}};
+const SYCOL={farmaci:()=>F,movimenti:()=>M,richieste:()=>R,ordini:()=>O,inventari:()=>I};
+const cfgPub=()=>{const {gas,gkey,...c}=C;return c};
+function syMark(col,id,doc){if(!SY.on||!id)return;SY.pend[col+'|'+id]={col,id:String(id),u:Date.now(),doc:doc==null?null:JSON.parse(JSON.stringify(doc))};saveSY();sySoon()}
+function syCfg(){if(!SY.on)return;const s=JSON.stringify(cfgPub());if(s!==SY.cfg){SY.cfg=s;syMark('config','base',cfgPub())}}
+function syMarkAll(){const u=Date.now();Object.entries(SYCOL).forEach(([col,g])=>g().forEach(o=>{SY.pend[col+'|'+o.id]={col,id:String(o.id),u,doc:JSON.parse(JSON.stringify(o))}}));SY.cfg=JSON.stringify(cfgPub());SY.pend['config|base']={col:'config',id:'base',u,doc:cfgPub()};saveSY()}
+let syT=null,syBusy=false;const sySoon=()=>{clearTimeout(syT);syT=setTimeout(()=>syNow(false),4000)};
 const syncTxt=(t,on)=>{$('#sync span').textContent=t;$('#sync').classList.toggle('on',!!on)};
-let db=null, F=[], M=[], R=[], C={email:'',base:'',giorni:30,lead:7,invN:12}, loaded=false, tipo='scarico', editId=null;
+let db=null, F=[], M=[], R=[], C={email:'',base:'',giorni:30,lead:7,invN:12}, loaded=false, tipo='scarico', dest='magazzino', annOn=false, editId=null;const annSel=new Set();
 const G=()=>Math.max(30,+C.giorni||30);
 const lots=f=>(f.lotti||[]).filter(l=>+l.q>0);
 const okLot=l=>+l.q>0&&!l.bl&&dd(l.s)>=0;
@@ -465,20 +482,20 @@ const isStup=f=>!!(f.stup||prodOf(f).stup);
 const status=f=>{if(f.daInv)return 'inv';const u=usable(f);return u<=0?'out':u<=+f.min?'low':'ok'};
 const isLow=f=>['low','out'].includes(status(f));
 const openReq=fid=>R.find(r=>r.fid===fid&&r.stato!=='evasa');
-const delta=m=>m.tipo==='carico'?+m.qta:m.tipo==='rettifica'?(m.piu?+m.qta:-m.qta):m.tipo==='trasferimento'?0:-m.qta;
+const delta=m=>m.tipo==='annullamento'?(m.zero?0:m.piu?+m.qta:-m.qta):m.tipo==='carico'?+m.qta:m.tipo==='rettifica'?(m.piu?+m.qta:-m.qta):m.tipo==='trasferimento'?0:-m.qta;
 function toast(t){const e=$('#toast');e.textContent=t;e.classList.add('on');clearTimeout(toast.k);toast.k=setTimeout(()=>e.classList.remove('on'),2800)}
 try{$('#mOp').value=localStorage.getItem('hf-op')||''}catch(e){}
 
 /* ---------- archivio ---------- */
 const store={farmaci:()=>F,movimenti:()=>M,richieste:()=>R,ordini:()=>O,inventari:()=>I};
-function persist(){try{localStorage.setItem(KEY,JSON.stringify({v:1,F,M,R,O,I,C,bak:lastBak,saved:Date.now()}))}catch(e){toast('Memoria non disponibile o piena: esporta subito un backup')}}
+function persist(){syCfg();try{localStorage.setItem(KEY,JSON.stringify({v:1,F,M,R,O,I,C,bak:lastBak,saved:Date.now()}))}catch(e){toast('Memoria non disponibile o piena: esporta subito un backup')}}
 function save(col,obj){
- const arr=store[col](), i=arr.findIndex(x=>x.id===obj.id);
+ syMark(col,obj.id,obj);const arr=store[col](), i=arr.findIndex(x=>x.id===obj.id);
  if(i>=0)arr[i]=obj;else arr.push(obj);
  render();persist();
 }
 function remove(col,id){
- const arr=store[col](),i=arr.findIndex(x=>x.id===id);if(i>=0)arr.splice(i,1);render();persist();
+ syMark(col,id,null);const arr=store[col](),i=arr.findIndex(x=>x.id===id);if(i>=0)arr.splice(i,1);render();persist();
 }
 function logMov(o){save('movimenti',{id:uid(),t:Date.now(),op:$('#mOp').value.trim(),...o})}
 function checkReorder(f,afterLoad){
@@ -528,11 +545,11 @@ function renderMag(){
 }
 function renderMov(){
  const sel=$('#mF'),v=sel.value,q=$('#mFind').value.trim().toLowerCase(),groups={};
- [...F].filter(f=>area(f)===(tipo==='scarico'?'zaino':'magazzino')).sort(byOrd).filter(f=>!q||(f.nome+' '+(f.ubic||'')).toLowerCase().includes(q)||f.id===v).forEach(f=>(groups[(area(f)==='zaino'?'Zaino › ':'')+(f.ubic||'')]??=[]).push(f));
+ [...F].filter(f=>area(f)===(tipo==='scarico'?'zaino':dest)).sort(byOrd).filter(f=>!q||(f.nome+' '+(f.ubic||'')).toLowerCase().includes(q)||f.id===v).forEach(f=>(groups[(area(f)==='zaino'?'Zaino › ':'')+(f.ubic||'')]??=[]).push(f));
  sel.innerHTML='<option value="">Scegli…</option>'+Object.entries(groups).map(([g,a])=>`<optgroup label="${esc(g)}">`+a.map(f=>`<option value="${esc(f.id)}">${esc(f.nome)} (${usable(f)})</option>`).join('')+'</optgroup>').join('');
  sel.value=v;hint();
- const lab={carico:'Carico',scarico:'Scarico',eliminazione:'Smaltito',rettifica:'Rettifica',trasferimento:'Ripristino zaino'};
- $('#movLog').innerHTML=[...M].sort((a,b)=>b.t-a.t).slice(0,50).map(m=>{const d=delta(m),cl=m.tipo==='trasferimento'?'p':d>0?'p':'m';return `<li><time>${ft(m.t)}</time><div><b>${esc(m.nome)}</b><div class="small muted">${lab[m.tipo]||esc(m.tipo)}${lotTxt(m)?' · lotti '+esc(lotTxt(m)):''}${m.mot?' · '+esc(m.mot):''}${m.op?' · '+esc(m.op):''}${m.te?' · test. '+esc(m.te):''}</div></div><span class="q ${cl}">${m.tipo==='trasferimento'||d>0?'+':'−'}${esc(m.qta)}</span></li>`}).join('')||'<li class="muted">Nessun movimento registrato.</li>';
+ $('#movLog').innerHTML=[...M].sort((a,b)=>b.t-a.t).slice(0,50).map(m=>{const d=delta(m),cl=m.tipo==='trasferimento'||d>=0?'p':'m',pk=annOn&&canUndo(m),on=annSel.has(m.id);return `<li class="${m.ann?'ann':''}${pk?' pk':''}${on?' on':''}"${pk?` data-ann="${esc(m.id)}"`:''}>${annOn?(pk?`<input type="checkbox" tabindex="-1" ${on?'checked':''} aria-label="Annulla ${esc(m.nome)} del ${ft(m.t)}">`:'<span></span>'):`<time>${ft(m.t)}</time>`}<div><b>${esc(m.nome)}</b><div class="small muted">${annOn?fdt(m.t)+' · ':''}${m.ann?'<span class="tag r">annullato</span> ':''}${MLAB(m)}${lotTxt(m)?' · lotti '+esc(lotTxt(m)):''}${m.mot?' · '+esc(m.mot):''}${m.op?' · '+esc(m.op):''}${m.te?' · test. '+esc(m.te):''}</div></div><span class="q ${cl}">${d>0||m.tipo==='trasferimento'?'+':d<0?'−':'↺'}${esc(m.qta)}</span></li>`}).join('')||'<li class="muted">Nessun movimento registrato.</li>';
+ annUpd();
 }
 function renderScad(L){
  const g=G(),s=[...L].sort(byExp);
@@ -606,10 +623,13 @@ $('#chips').addEventListener('click',e=>{const b=e.target.closest('[data-f]');if
 $('#mFind').addEventListener('input',renderMov);
 
 /* ---------- carico / scarico ---------- */
-function setTipo(t){tipo=t;$$('.seg button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.t===t));
- $$('.cOnly').forEach(e=>e.hidden=t!=='carico');$$('.sOnly').forEach(e=>e.hidden=t!=='scarico');$('#mGo').textContent=t==='carico'?'Registra carico in magazzino':'Registra scarico dallo zaino';
- $('#tipoHint').textContent=t==='carico'?'Arrivi dalla farmacia: entrano nel magazzino.':'Pezzi usati: escono dallo zaino. Poi ripristini lo zaino dal magazzino in Richieste.';
- if($('#mF').value){const f=F.find(x=>x.id===$('#mF').value);if(f&&area(f)!==(t==='scarico'?'zaino':'magazzino'))$('#mF').value=''}renderMov();if(typeof renderBatch==='function')renderBatch()}
+function setTipo(t){tipo=t;if(t==='carico')dest='magazzino';$$('.seg button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.t===t));
+ $$('.cOnly').forEach(e=>e.hidden=t!=='carico');$$('.sOnly').forEach(e=>e.hidden=t!=='scarico');updDest()}
+function updDest(){$$('#destSeg [data-d]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.d===dest));$('.quick').hidden=tipo!=='carico'||dest!=='magazzino';
+ $('#mGo').textContent=tipo==='carico'?(dest==='zaino'?'Registra carico nello zaino':'Registra carico in magazzino'):'Registra scarico dallo zaino';
+ $('#tipoHint').textContent=tipo==='carico'?(dest==='zaino'?'Pezzi messi direttamente nello zaino, senza passare dal magazzino.':'Arrivi dalla farmacia: entrano nel magazzino.'):'Pezzi usati: escono dallo zaino. Poi ripristini lo zaino dal magazzino in Richieste.';
+ if($('#mF').value){const f=F.find(x=>x.id===$('#mF').value);if(f&&area(f)!==(tipo==='scarico'?'zaino':dest))$('#mF').value=''}renderMov();if(typeof renderBatch==='function')renderBatch()}
+$('#destSeg').addEventListener('click',e=>{const b=e.target.closest('[data-d]');if(b&&b.dataset.d!==dest){dest=b.dataset.d;updDest()}});
 $$('.seg button').forEach(b=>b.onclick=()=>setTipo(b.dataset.t));
 function hint(){const f=F.find(x=>x.id===$('#mF').value);
  $('#stupBox').hidden=!(f&&isStup(f));
@@ -663,7 +683,7 @@ function applyRead(lt,sc,f,src){const msg=$('#photoMsg');
 $('#mPhoto').onchange=async e=>{const file=e.target.files[0];e.target.value='';if(!file)return;
  const msg=$('#photoMsg');msg.textContent='Cerco il codice sulla confezione…';
  const raw=await decodeCode(file);
- if(raw){const g=gs1(raw);if(g.lotto||g.scad||g.gtin){lastScan=g.gtin?{gtin:g.gtin}:null;applyRead(g.lotto||'',g.scad||'',g.gtin?byCode(g.gtin,tipo==='carico'?'magazzino':'zaino'):null,'Codice letto');if(g.gtin&&!byCode(g.gtin,'magazzino'))msg.textContent+=' Codice nuovo: scegli l’articolo e verrà riconosciuto le prossime volte.';return}}
+ if(raw){const g=gs1(raw);if(g.lotto||g.scad||g.gtin){lastScan=g.gtin?{gtin:g.gtin}:null;applyRead(g.lotto||'',g.scad||'',g.gtin?byCode(g.gtin,tipo==='carico'?dest:'zaino'):null,'Codice letto');if(g.gtin&&!byCode(g.gtin,'magazzino'))msg.textContent+=' Codice nuovo: scegli l’articolo e verrà riconosciuto le prossime volte.';return}}
  try{const r=await ocrRead(file,msg);if(r.lotto||r.scad){applyRead(r.lotto,r.scad,null,'Scritta letta');return}msg.textContent='Non ho trovato lotto e scadenza nella scritta: avvicinati, più luce, oppure inserisci i dati a mano.'}catch(e){msg.textContent='Lettore di testo non disponibile: inserisci i dati a mano.'}};
 $('#movForm').onsubmit=e=>{e.preventDefault();
  const f=F.find(x=>x.id===$('#mF').value),msg=$('#mMsg'),op=$('#mOp').value.trim(),te=$('#mTe').value.trim();
@@ -679,8 +699,8 @@ $('#movForm').onsubmit=e=>{e.preventDefault();
   const noS=rows.find(r=>!r.s);if(noS){msg.textContent=`Indica la scadenza del lotto ${noS.l||'senza numero'}.`;return}
   if(f.tipo!=='materiale'&&rows.some(r=>!r.l)){msg.textContent='Indica il numero di lotto in ogni riga.';return}
   rows.forEach(r=>{const ex=L.find(l=>(l.l||'')===r.l&&(l.s||'')===r.s&&!l.bl);if(ex)ex.q=+ex.q+r.q;else L.push({l:r.l,s:r.s,q:r.q})});
-  const nf=learn({...f,lotti:L,daInv:false});save('farmaci',nf);logMov({tipo:'carico',fid:f.id,nome:f.nome,qta:q,lotto:rows.map(r=>r.l||'—').join(', '),righe:rows,note:$('#mN').value.trim(),...extra});
-  checkReorder(nf,true);msg.textContent=`Caricati ${q} ${f.unita||'pz'} di ${f.nome}: ${desc(rows)}.`;cRows=[{l:'',s:'',q:''}];
+  const nf=learn({...f,lotti:L,daInv:false});save('farmaci',nf);logMov({tipo:'carico',dest:area(f),fid:f.id,nome:f.nome,qta:q,lotto:rows.map(r=>r.l||'—').join(', '),righe:rows,note:$('#mN').value.trim(),...extra});
+  checkReorder(nf,true);msg.textContent=`Caricati ${q} ${f.unita||'pz'} di ${f.nome} ${area(f)==='zaino'?'nello zaino':'in magazzino'}: ${desc(rows)}.`;cRows=[{l:'',s:'',q:''}];
  }else{
   const rows=[];
   for(const [i,v] of Object.entries(sQty)){const n=Math.floor(+v)||0;if(!n)continue;const l=L[+i];if(!l||!okLot(l)){msg.textContent='Uno dei lotti scelti non è utilizzabile.';return}if(n>+l.q){msg.textContent=`Lotto ${l.l||'—'}: disponibili solo ${l.q} ${f.unita||'pz'}.`;return}l.q=+l.q-n;rows.push({l:l.l||'',s:l.s||'',q:n})}
@@ -690,6 +710,36 @@ $('#movForm').onsubmit=e=>{e.preventDefault();
  }
  $('#mN').value='';$('#mMot').value='';$('#mAuto').value='';hint();
 };
+
+/* ---------- annullamento movimenti ---------- */
+const MLAB=m=>m.tipo==='carico'?(m.dest==='zaino'||(!m.dest&&area(F.find(f=>f.id===m.fid)||{})==='zaino')?'Carico in zaino':'Carico in magazzino'):({scarico:'Scarico',eliminazione:'Smaltito',rettifica:'Rettifica',trasferimento:'Ripristino zaino',annullamento:'Annullamento'})[m.tipo]||esc(m.tipo);
+const canUndo=m=>!m.ann&&['carico','scarico','eliminazione','trasferimento'].includes(m.tipo)&&F.some(f=>f.id===m.fid);
+const mvRows=m=>Array.isArray(m.righe)&&m.righe.length?m.righe.map(r=>({l:r.l||'',s:r.s||'',q:+r.q||0})):[{l:m.lotto&&m.lotto!=='—'?m.lotto:'',s:m.scad||'',q:+m.qta||0}];
+function lotsAdd(L,rows){rows.forEach(r=>{const ex=L.find(l=>(l.l||'')===r.l&&(l.s||'')===r.s&&!l.bl)||L.find(l=>(l.l||'')===r.l&&(l.s||'')===r.s);if(ex)ex.q=+ex.q+r.q;else L.push({l:r.l,s:r.s,q:r.q})})}
+function lotsTake(L,rows){for(const r of rows){let n=r.q;L.filter(l=>(l.l||'')===r.l&&(!r.s||(l.s||'')===r.s)).forEach(l=>{const t=Math.min(n,+l.q);l.q=+l.q-t;n-=t});if(n>0)return `del lotto ${r.l||'—'} mancano ${n} pezzi, già usati o spostati`}return ''}
+function undoMov(m,cr){const f=F.find(x=>x.id===m.fid);if(!f)return 'articolo non più presente';const rows=mvRows(m),L=(f.lotti||[]).map(l=>({...l}));
+ if(m.tipo==='carico'){const e=lotsTake(L,rows);if(e)return e;save('farmaci',{...f,lotti:L.filter(l=>+l.q>0)})}
+ else if(m.tipo==='scarico'||m.tipo==='eliminazione'){lotsAdd(L,rows);save('farmaci',{...f,lotti:L})}
+ else if(m.tipo==='trasferimento'){const g=F.find(x=>x.id===m.mfid);if(!g)return 'articolo del magazzino non più presente';const e=lotsTake(L,rows);if(e)return e;const GL=(g.lotti||[]).map(l=>({...l}));lotsAdd(GL,rows);save('farmaci',{...f,lotti:L.filter(l=>+l.q>0)});save('farmaci',{...g,lotti:GL})}
+ else return 'questo movimento non si può annullare';
+ save('movimenti',{...m,ann:Date.now()});
+ logMov({tipo:'annullamento',ref:m.id,fid:m.fid,...(m.mfid?{mfid:m.mfid}:{}),nome:m.nome,qta:m.qta,lotto:m.lotto||'',righe:rows,piu:delta(m)<0,zero:m.tipo==='trasferimento',mot:`Annullato: ${MLAB(m).toLowerCase()} del ${fdt(m.t)}`,...(cr||{})});
+ const nf=F.find(x=>x.id===m.fid);if(nf)checkReorder(nf);return ''}
+function annUpd(){$$('.annOnly').forEach(e=>e.hidden=!annOn);$('#annMode').hidden=annOn;
+ [...annSel].forEach(id=>{const m=M.find(x=>x.id===id);if(!m||!canUndo(m))annSel.delete(id)});
+ const n=annSel.size;$('#annCnt').textContent=n?`${n} ${n===1?'movimento selezionato':'movimenti selezionati'}`:'Nessun movimento selezionato';$('#annGo').disabled=!n;
+ if(!$('#annGo').dataset.sure)$('#annGo').textContent='Annulla i selezionati'}
+$('#annMode').onclick=()=>{annOn=true;annSel.clear();$('#annMsg').textContent='';renderMov()};
+$('#annExit').onclick=()=>{annOn=false;annSel.clear();delete $('#annGo').dataset.sure;renderMov()};
+$('#movLog').addEventListener('click',e=>{const li=e.target.closest('[data-ann]');if(!li)return;const id=li.dataset.ann;annSel.has(id)?annSel.delete(id):annSel.add(id);delete $('#annGo').dataset.sure;renderMov()});
+$('#annGo').onclick=async()=>{const b=$('#annGo'),list=[...annSel].map(id=>M.find(x=>x.id===id)).filter(Boolean).sort((a,b)=>b.t-a.t);if(!list.length)return;
+ if(!b.dataset.sure){b.dataset.sure=1;b.textContent=`Confermi? Tocca di nuovo (${list.length})`;setTimeout(()=>{if(b.dataset.sure){delete b.dataset.sure;annUpd()}},5000);return}
+ delete b.dataset.sure;let cr=null;
+ if(list.some(m=>{const f=F.find(x=>x.id===m.fid);return f&&isStup(f)})){cr=await askStup('Annullamento di movimenti di stupefacenti.');if(!cr){annUpd();return}}
+ const ok=[],ko=[];list.forEach(m=>{const e=undoMov(m,cr);(e?ko:ok).push(e?`${m.nome}: ${e}`:m)});
+ annSel.clear();if(!ko.length){annOn=false}renderMov();
+ $('#annMsg').textContent=(ok.length?`Annullati ${ok.length} ${ok.length===1?'movimento':'movimenti'}.`:'')+(ko.length?` Non annullati: ${ko.join('; ')}.`:'');
+ toast(ok.length?`Annullati ${ok.length} ${ok.length===1?'movimento':'movimenti'}`:'Nessun movimento annullato')};
 
 
 /* ---------- lettura della scritta (OCR offline) ---------- */
@@ -1010,6 +1060,55 @@ $('#rfMailSave').onclick=()=>{const v=$('#rfMailIn').value.trim().toLowerCase();
  if($('#rfMailFav').checked)addFav(v);fillRfMail(v);$('#rfMailNew').hidden=true;$('#rfMsg').textContent=$('#rfMailFav').checked?'Email salvata nei preferiti.':''};
 $('#rfMailIn').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();$('#rfMailSave').click()}});
 function openMail(href){location.href=href}
+function syApply(r){const k=r.col+'|'+r.id,p=SY.pend[k];if(p&&p.u>r.u)return;
+ if(r.col==='config'){if(r.doc){C={...r.doc,gas:C.gas,gkey:C.gkey};SY.cfg=JSON.stringify(cfgPub())}return}
+ const g=SYCOL[r.col];if(!g)return;const arr=g(),i=arr.findIndex(x=>x.id===r.id);
+ if(r.doc==null){if(i>=0)arr.splice(i,1)}else{const o={...r.doc,id:r.id};if(i>=0)arr[i]=o;else arr.push(o)}}
+async function syNow(loud){if(!SY.on||syBusy||!gasOk(C.gas))return;if(navigator.onLine===false){syncInfo();if(loud)toast('Senza rete: mi allineo appena torna la connessione');return}
+ syBusy=true;const sent=Object.values(SY.pend).slice(0,300);let again=false;
+ try{const j=await gasPost({azione:'sync',rev:SY.rev,modifiche:sent});
+  if(typeof j.rev==='number'&&j.rev<SY.rev&&!sent.length){SY.rev=0;again=true}
+  else{sent.forEach(p=>{const k=p.col+'|'+p.id;if(SY.pend[k]&&SY.pend[k].u===p.u)delete SY.pend[k]});
+   (j.righe||[]).forEach(syApply);SY.rev=j.rev||SY.rev;SY.last=Date.now();SY.err='';again=Object.keys(SY.pend).length>0&&sent.length===300;
+   saveSY();persist();if(!(document.activeElement&&document.activeElement.closest&&document.activeElement.closest('#cfgForm')))fillCfg();render();if(loud)toast('Dati allineati con gli altri telefoni')}}
+ catch(e){SY.err=String(e.message||e);saveSY();if(loud)toast('Allineamento non riuscito: '+SY.err)}
+ finally{syBusy=false;syncInfo();syUI();if(again)setTimeout(()=>syNow(loud),300)}}
+function syUI(){const on=SY.on,n=Object.keys(SY.pend).length;$('#syGo').hidden=on;$('#qrMake').hidden=!on;if(!on)$('#qrBox').hidden=true;$('#syNow').hidden=!on;$('#syOff').hidden=!on;
+ if(on)$('#syMsg').textContent=(SY.last?'Ultimo allineamento '+fdt(SY.last):'Mai allineato')+(n?` · ${n} modifiche da inviare`:'')+(SY.err?' · ultimo errore: '+SY.err:'')}
+function syConn(){const u=$('#cGas').value.trim(),k=$('#cKey').value.trim();if(!gasOk(u)){$('#syMsg').textContent='Prima incolla qui sopra l’indirizzo dello script (inizia con https://script.google.com/) e la parola segreta.';return false}C.gas=u;C.gkey=k;persist();return true}
+$('#syGo').onclick=async()=>{if(!syConn())return;const m=$('#syMsg');m.textContent='Controllo il foglio condiviso…';
+ try{const j=await gasPost({azione:'stato'});
+  if(!j.righe){SY={...SY,on:true,rev:0,pend:{},err:''};syMarkAll();m.textContent='Foglio condiviso vuoto: invio i dati di questo telefono…';await syNow(true);return}
+  $('#syAskTxt').textContent=`Nel foglio condiviso ci sono già ${j.righe} dati di altri telefoni. Cosa vuoi fare con questo telefono?`;$('#syAsk').hidden=false;m.textContent=''}
+ catch(e){m.textContent='Collegamento non riuscito: '+(e.message||e)}};
+$('#syPull').onclick=async()=>{$('#syAsk').hidden=true;F=[];M=[];R=[];O=[];I=[];rfSeen=new Set();invList=null;SY={...SY,on:true,rev:0,pend:{},err:'',cfg:''};saveSY();$('#syMsg').textContent='Scarico i dati condivisi…';await syNow(true)};
+$('#syPush').onclick=async()=>{$('#syAsk').hidden=true;SY={...SY,on:true,rev:0,pend:{},err:''};syMarkAll();$('#syMsg').textContent='Invio i dati di questo telefono…';await syNow(true)};
+$('#syNo').onclick=()=>{$('#syAsk').hidden=true};
+const b64u=s=>btoa(unescape(encodeURIComponent(s))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+const unb64u=s=>decodeURIComponent(escape(atob(s.replace(/-/g,'+').replace(/_/g,'/'))));
+const qrLink=()=>location.origin+location.pathname+'?c='+b64u(JSON.stringify({u:C.gas,k:C.gkey||''}));
+async function qrMatrix(t){const Z=await loadZX(),w=new Z.QRCodeWriter(),h=new Map();h.set(Z.EncodeHintType.ERROR_CORRECTION,Z.QRCodeDecoderErrorCorrectionLevel.M);h.set(Z.EncodeHintType.MARGIN,2);return w.encode(t,Z.BarcodeFormat.QR_CODE,0,0,h)}
+function qrSvg(m){const n=m.getWidth();let p='';for(let y=0;y<n;y++)for(let x=0;x<n;x++)if(m.get(x,y))p+=`M${x} ${y}h1v1h-1z`;return `<svg viewBox="0 0 ${n} ${n}" width="230" height="230" shape-rendering="crispEdges" role="img" aria-label="QR code dell’app"><rect width="${n}" height="${n}" fill="#fff"/><path d="${p}" fill="#000"/></svg>`}
+function qrJpg(m,px){const n=m.getWidth(),s=Math.max(4,Math.floor(px/n)),c=document.createElement('canvas');c.width=c.height=n*s;const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.fillStyle='#000';for(let j=0;j<n;j++)for(let i=0;i<n;i++)if(m.get(i,j))x.fillRect(i*s,j*s,s,s);return c.toDataURL('image/jpeg',.95)}
+let qrM=null;
+$('#qrMake').onclick=async()=>{if(!gasOk(C.gas)){$('#syMsg').textContent='Prima collega il telefono ai dati condivisi.';return}
+ try{qrM=await qrMatrix(qrLink());$('#qrSvg').innerHTML=qrSvg(qrM);$('#qrBox').hidden=false}catch(e){$('#syMsg').textContent='QR non creato: '+(e.message||e)}};
+$('#qrPdf').onclick=async()=>{if(!qrM)return;try{const {jsPDF}=await loadPdfLib();const d=new jsPDF({unit:'mm',format:'a4'}),app=document.title||'App';
+ d.setFont('helvetica','bold');d.setFontSize(30);d.text(app,20,36);d.setFont('helvetica','normal');d.setFontSize(14);d.text((C.base||'')+'',20,46);
+ d.addImage(qrJpg(qrM,1400),'JPEG',45,62,120,120);
+ d.setFontSize(13);d.text(d.splitTextToSize('Inquadra il codice con la fotocamera del telefono: si apre '+app+' con i dati condivisi della postazione. Non serve installare niente (se vuoi: Aggiungi a schermata Home).',170),20,200);
+ d.setFontSize(10);d.setTextColor(110);d.text(d.splitTextToSize('Questo codice dà accesso ai dati: tenerlo in postazione, non pubblicarlo e non fotografarlo per altri usi.',170),20,232);
+ await saveFile(app+' QR colleghi.pdf',d.output('blob'))}catch(e){toast('PDF non creato: '+(e.message||e))}};
+async function qrJoin(){let d;try{const p=new URLSearchParams(location.search).get('c');if(!p)return;d=JSON.parse(unb64u(p))}catch(e){return}
+ if(!d||!gasOk(d.u))return;const same=C.gas===d.u&&(C.gkey||'')===(d.k||'');if(same&&SY.on)return;
+ C.gas=d.u;C.gkey=d.k||'';persist();syncTxt('Collegamento ai dati condivisi…',true);
+ try{const j=await gasPost({azione:'stato'});SY={on:true,rev:0,pend:{},last:0,cfg:'',err:''};
+  if(j.righe){F=[];M=[];R=[];O=[];I=[];rfSeen=new Set();invList=null}else syMarkAll();
+  saveSY();await syNow(true)}catch(e){toast('Collegamento ai dati condivisi non riuscito: '+(e.message||e))}}
+setTimeout(qrJoin,300);
+$('#syNow').onclick=()=>{if(syConn())syNow(true)};
+$('#syOff').onclick=()=>{const b=$('#syOff');if(!b.dataset.sure){b.dataset.sure=1;b.textContent='Confermi? Tocca di nuovo';setTimeout(()=>{delete b.dataset.sure;b.textContent='Scollega'},4000);return}delete b.dataset.sure;b.textContent='Scollega';SY={on:false,rev:0,pend:{},last:0,cfg:'',err:''};saveSY();syncInfo();syUI();$('#syMsg').textContent='Telefono scollegato: i dati restano su questo telefono.'};
+addEventListener('online',()=>syNow(false));setInterval(()=>syNow(false),60000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)syNow(false)});setTimeout(()=>{syUI();syNow(false)},1500);
 const QK='hemsfarmacia-coda';
 function coda(){try{return JSON.parse(localStorage.getItem(QK)||'[]')}catch(e){return[]}}
 function setCoda(q){try{localStorage.setItem(QK,JSON.stringify(q))}catch(e){toast('Memoria piena: email non messa in coda')}}
@@ -1072,11 +1171,11 @@ function renderStup(){const ps=stupProds(),sel=$('#stP'),v=sel.value;
  const inZ=its.filter(f=>area(f)==='zaino').reduce((a,f)=>a+physical(f),0),car=vis.reduce((a,r)=>a+(delta(r)>0?delta(r):0),0),sca=vis.reduce((a,r)=>a+(delta(r)<0?-delta(r):0),0);
  $('#stKpi').innerHTML=`<div class="card kpi"><b>${tot}</b><span>giacenza totale (${esc(p.unita||'pz')})</span></div><div class="card kpi b"><b>${tot-inZ}</b><span>in magazzino</span></div><div class="card kpi a"><b>${inZ}</b><span>nello zaino</span></div><div class="card kpi"><b>${car} / ${sca}</b><span>carichi / scarichi nel periodo</span></div>`;
  $('#stLots').innerHTML=its.flatMap(f=>lots(f).map(l=>`<span class="lotchip"><b>${esc(l.l||'—')}</b> · scad. ${fd(l.s)} · ${esc(l.q)} pz · ${area(f)==='zaino'?'zaino':'magazzino'}${l.bl?' · bloccato':''}</span>`)).join('')||'<span class="muted small">Nessun lotto presente.</span>';
- const lab={carico:'Carico',scarico:'Scarico',eliminazione:'Smaltimento',rettifica:'Rettifica',trasferimento:'Magazzino → zaino'};
+ const lab={carico:'Carico',scarico:'Scarico',eliminazione:'Smaltimento',rettifica:'Rettifica',trasferimento:'Magazzino → zaino',annullamento:'Annullamento'};
  $('#stTbl').innerHTML=`<thead><tr><th>Data</th><th>Operazione</th><th>Lotto</th><th class="n">Carico</th><th class="n">Scarico</th><th class="n">Giacenza</th><th>Missione / note</th><th>Operatore</th><th>Testimone</th></tr></thead><tbody>${vis.slice().reverse().map(r=>{const d=delta(r);return `<tr><td>${fdt(r.t)}</td><td>${lab[r.tipo]||esc(r.tipo)}</td><td>${esc(lotTxt(r))}</td><td class="n p">${d>0?d:''}</td><td class="n m">${d<0?-d:''}</td><td class="n"><b>${r.bal}</b></td><td>${esc([r.mot,r.note].filter(Boolean).join(' · '))}</td><td>${esc(r.op||'')}</td><td>${esc(r.te||'')}</td></tr>`}).join('')||'<tr><td colspan="9" class="empty">Nessun movimento nel periodo.</td></tr>'}</tbody>`}
 $('#stP').onchange=renderStup;$('#stDa').onchange=renderStup;$('#stA').onchange=renderStup;
 $('#stPdf').onclick=()=>{const p=stupProds().find(x=>x.id===$('#stP').value);if(!p)return;const {tot,rows}=stupData(p),{from,to}=stupPeriod();
- const lab={carico:'Carico',scarico:'Scarico',eliminazione:'Smaltimento',rettifica:'Rettifica',trasferimento:'Magazzino > zaino'};
+ const lab={carico:'Carico',scarico:'Scarico',eliminazione:'Smaltimento',rettifica:'Rettifica',trasferimento:'Magazzino > zaino',annullamento:'Annullamento'};
  const vis=rows.filter(r=>r.t>=from&&r.t<to);
  pdfOut(`Registro stupefacenti ${p.nome}.pdf`,{land:true,title:'Registro stupefacenti – '+p.nome,sub:`${C.base||''}  ·  periodo ${fd($('#stDa').value)} – ${fd($('#stA').value)}  ·  giacenza attuale ${tot} ${p.unita||'pz'}`,
   cols:[{h:'Data',w:24},{h:'Operazione',w:26},{h:'Lotto',w:20},{h:'Carico',w:12,r:1},{h:'Scarico',w:12,r:1},{h:'Giacenza',w:14,r:1},{h:'Missione / note',w:50},{h:'Operatore',w:28},{h:'Testimone',w:28}],
@@ -1137,7 +1236,7 @@ $('#invOk').onclick=async()=>{if(!invList||!invList.length)return;const msg=$('#
   checkReorder({...f,lotti:L.filter(l=>+l.q>0)})});
  save('inventari',{id:uid(),t:now,op,righe,diff:righe.filter(r=>r.diff).length});invList=null;msg.textContent='Conteggio registrato.';renderInv()};
 function consumi(){const days=Math.min(90,Math.max(1,M.length?Math.ceil((Date.now()-Math.min(...M.map(m=>m.t)))/864e5):0)),since=Date.now()-90*864e5,c={};
- M.filter(m=>m.tipo==='scarico'&&m.t>=since).forEach(m=>{const f=F.find(x=>x.id===m.fid);if(!f)return;const p=prodOf(f);c[p.id]=(c[p.id]||0)+(+m.qta)});return {days,c}}
+ M.filter(m=>m.tipo==='scarico'&&!m.ann&&m.t>=since).forEach(m=>{const f=F.find(x=>x.id===m.fid);if(!f)return;const p=prodOf(f);c[p.id]=(c[p.id]||0)+(+m.qta)});return {days,c}}
 function scoRows(){const {days,c}=consumi(),lead=Math.max(1,+C.lead||7);
  return F.filter(f=>area(f)==='magazzino').sort(byOrd).map(p=>{const dot=F.filter(z=>area(z)==='zaino'&&mFor(z)?.id===p.id).reduce((a,z)=>a+ +z.ott,0),cons=c[p.id]||0,daily=cons/days;
   const smin=Math.max(dot,Math.ceil(daily*lead*1.5)),sott=Math.max(smin*2,smin+Math.ceil(daily*30));return {p,cons,dot,smin,sott,chg:smin!==+p.min||sott!==+p.ott}})}
@@ -1148,7 +1247,7 @@ function renderSco(){const {days}=consumi(),rows=scoRows(),ch=rows.filter(r=>r.c
 function applySco(ids){const rows=scoRows().filter(r=>r.chg&&(!ids||ids.includes(r.p.id)));rows.forEach(r=>save('farmaci',{...r.p,min:r.smin,ott:r.sott}));toast(`Scorte aggiornate su ${rows.length} articoli`)}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-sco]');if(b)applySco([b.dataset.sco])});$('#scoAll').onclick=()=>applySco();
 function rapData(){const mv=$('#rpM').value||iso(today()).slice(0,7),[y,m]=mv.split('-').map(Number),from=new Date(y,m-1,1).getTime(),to=new Date(y,m,1).getTime();
- const waste=M.filter(x=>x.t>=from&&x.t<to&&(x.tipo==='eliminazione'||(x.tipo==='rettifica'&&!x.piu&&/scadut/i.test(x.mot||'')))).sort((a,b)=>a.t-b.t);
+ const waste=M.filter(x=>!x.ann&&x.t>=from&&x.t<to&&(x.tipo==='eliminazione'||(x.tipo==='rettifica'&&!x.piu&&/scadut/i.test(x.mot||'')))).sort((a,b)=>a.t-b.t);
  const {days,c}=consumi(),risk=[];
  F.forEach(f=>lots(f).forEach(l=>{const n=dd(l.s);if(l.s&&n>=0&&n<=90){const p=prodOf(f),daily=(c[p.id]||0)/days,share=area(f)==='zaino'?0:daily*n;const r=Math.max(0,Math.round(+l.q-share));if(r>0)risk.push({f,l,n,r})}}));
  risk.sort((a,b)=>a.n-b.n);return {mv,waste,risk}}
@@ -1169,7 +1268,7 @@ function renderBak(){const days=lastBak?Math.floor((Date.now()-lastBak)/864e5):n
 let pendingImp=null;
 $('#bakOut').onclick=()=>{lastBak=Date.now();const data=JSON.stringify({app:'HemsFarmacia',v:1,creato:new Date().toISOString(),F,M,R,O,I,C});persist();saveFile(`HemsFarmacia backup ${iso(new Date())}.json`,new Blob([data],{type:'application/json'}));syncInfo();renderBak()};
 $('#bakIn').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;try{const d=JSON.parse(await f.text());if(d.app!=='HemsFarmacia'||!Array.isArray(d.F))throw 0;pendingImp=d;$('#bakTxt').textContent=`Backup del ${d.creato?fdt(Date.parse(d.creato)):'—'}: ${d.F.length} articoli e ${(d.M||[]).length} movimenti. I dati attuali di questo telefono verranno sostituiti.`;$('#bakConfirm').hidden=false;$('#bakMsg').textContent=''}catch(err){$('#bakMsg').textContent='File non valido: scegli un backup di HemsFarmacia.'}};
-$('#bakYes').onclick=()=>{const d=pendingImp;if(!d)return;F=d.F;M=d.M||[];R=d.R||[];O=d.O||[];I=d.I||[];C={...C,...(d.C||{})};pendingImp=null;rfSeen=new Set();invList=null;$('#bakConfirm').hidden=true;persist();fillCfg();render();$('#bakMsg').textContent='Backup importato.'};
+$('#bakYes').onclick=()=>{const d=pendingImp;if(!d)return;F=d.F;M=d.M||[];R=d.R||[];O=d.O||[];I=d.I||[];C={...C,...(d.C||{})};pendingImp=null;rfSeen=new Set();invList=null;$('#bakConfirm').hidden=true;if(SY.on)syMarkAll();persist();fillCfg();render();$('#bakMsg').textContent='Backup importato.'+(SY.on?' Lo invio anche agli altri telefoni collegati.':'');if(SY.on)syNow(true)};
 $('#bakNo').onclick=()=>{pendingImp=null;$('#bakConfirm').hidden=true};
 $('#bakReset').onclick=()=>{const b=$('#bakReset');if(!b.dataset.sure){b.dataset.sure=1;b.textContent='Confermi? Tutti i dati di questo telefono verranno cancellati';return}delete b.dataset.sure;b.textContent='Riporta ai dati iniziali';F=SEED();M=[];R=[];O=[];I=[];rfSeen=new Set();invList=null;persist();render();$('#bakMsg').textContent='Dati iniziali ripristinati.'};
 
@@ -1185,7 +1284,7 @@ setTipo('scarico');show();fillCfg();render();
 
 /* ---------- dati locali ---------- */
 function SEED(){try{return JSON.parse($('#seed').textContent)}catch(e){return []}}
-function syncInfo(){syncTxt('Versione 17.15 · dati salvati su questo telefono'+(lastBak?' · ultimo backup '+fdt(lastBak):' · nessun backup ancora'),true)}
+function syncInfo(){if(SY.on){const n=Object.keys(SY.pend).length;syncTxt('Versione 17.18 · '+(SY.err&&n?'dati condivisi · '+n+' modifiche da inviare':SY.last?'dati condivisi · allineati '+fdt(SY.last)+(n?' · '+n+' da inviare':''):'dati condivisi · in attesa del primo allineamento'),!SY.err);return}syncTxt('Versione 17.18 · dati salvati su questo telefono'+(lastBak?' · ultimo backup '+fdt(lastBak):' · nessun backup ancora'),true)}
 (function(){let d=null;try{d=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){}
  if(d&&Array.isArray(d.F)){F=d.F;M=d.M||[];R=d.R||[];O=d.O||[];I=d.I||[];C={...C,...(d.C||{})};lastBak=d.bak||0}
  else{F=SEED();C={...C,base:'Elisoccorso – Zaino impervio'};persist()}
