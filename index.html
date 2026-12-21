@@ -12,8 +12,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@500;600;700&family=Barlow:wght@400;500;600;700&display=swap" rel="stylesheet">
+
 <style>
 /* VOICE: clinico e operativo, leggibile al volo durante un turno di volo.
    IDEA: il pannello avvisi (annunciator) di un elicottero: spie che si accendono sopra schede di check bianche.
@@ -1297,7 +1296,7 @@ setTipo('scarico');show();fillCfg();render();
 
 /* ---------- dati locali ---------- */
 function SEED(){try{return JSON.parse($('#seed').textContent)}catch(e){return []}}
-function syncInfo(){if(SY.on){const n=Object.keys(SY.pend).length;syncTxt('Versione 17.19 · '+(SY.err&&n?'dati condivisi · '+n+' modifiche da inviare':SY.last?'dati condivisi · allineati '+fdt(SY.last)+(n?' · '+n+' da inviare':''):'dati condivisi · in attesa del primo allineamento'),!SY.err);return}syncTxt('Versione 17.19 · dati salvati su questo telefono'+(lastBak?' · ultimo backup '+fdt(lastBak):' · nessun backup ancora'),true)}
+function syncInfo(){if(SY.on){const n=Object.keys(SY.pend).length;syncTxt('Versione 17.20 · '+(SY.err&&n?'dati condivisi · '+n+' modifiche da inviare':SY.last?'dati condivisi · allineati '+fdt(SY.last)+(n?' · '+n+' da inviare':''):'dati condivisi · in attesa del primo allineamento'),!SY.err);return}syncTxt('Versione 17.20 · dati salvati su questo telefono'+(lastBak?' · ultimo backup '+fdt(lastBak):' · nessun backup ancora'),true)}
 (function(){let d=null;try{d=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){}
  if(d&&Array.isArray(d.F)){F=d.F;M=d.M||[];R=d.R||[];O=d.O||[];I=d.I||[];C={...C,...(d.C||{})};lastBak=d.bak||0}
  else{F=SEED();C={...C,base:'Elisoccorso '+MZL+' – Zaino impervio'};persist()}
@@ -1310,5 +1309,57 @@ function syncInfo(){if(SY.on){const n=Object.keys(SY.pend).length;syncTxt('Versi
 })();
 }
 </script>
+<style id="look">
+@font-face{font-family:Barlow;src:url(Barlow-Regular.woff) format("woff");font-weight:400;font-display:swap}
+@font-face{font-family:Barlow;src:url(Barlow-Medium.woff) format("woff");font-weight:500;font-display:swap}
+@font-face{font-family:Barlow;src:url(Barlow-SemiBold.woff) format("woff");font-weight:600;font-display:swap}
+@font-face{font-family:Barlow;src:url(Barlow-Bold.woff) format("woff");font-weight:700 900;font-display:swap}
+@font-face{font-family:"Barlow Semi Condensed";src:url(BarlowSemiCondensed-SemiBold.woff) format("woff");font-weight:500 600;font-display:swap}
+@font-face{font-family:"Barlow Semi Condensed";src:url(BarlowSemiCondensed-Bold.woff) format("woff");font-weight:700 900;font-display:swap}
+:root{--sh:0 1px 2px #0000000d,0 10px 28px -12px #0000001f;--line:light-dark(#e6e8ed,#262a32)}
+/* testata */
+header.deck{background:radial-gradient(90% 120% at 0% 0%,#3b111a 0%,#3b111a00 60%),radial-gradient(70% 90% at 100% 0%,#1d2a36 0%,#1d2a3600 65%),linear-gradient(180deg,#15171d,#0e1014)}
+.top h1{letter-spacing:-.01em}
+.mark{filter:drop-shadow(0 6px 16px #c8102e66)}
+.sync{background:#ffffff0d;border:1px solid #ffffff17;border-radius:999px;padding:6px 12px;font-size:12.5px;color:#b9bfca;width:max-content;max-width:100%}
+.sync span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mzChip{background:#c8102e;border-color:#c8102e;color:#fff;box-shadow:0 4px 14px #c8102e55}
+.lamp{border-radius:16px;box-shadow:inset 0 1px 0 #ffffff0d;transition:transform .15s,border-color .15s}
+.lamp:active{transform:scale(.98)}
+.lamp b{font-variant-numeric:tabular-nums;letter-spacing:-.01em}
+.lamp span{color:#c6cbd4;font-weight:500}
+/* schede, pulsanti, campi */
+.card{border-radius:18px}
+.btn:not(.g):not(.o){background:linear-gradient(180deg,#d81a38,#b50c28);box-shadow:inset 0 1px 0 #ffffff33,0 6px 16px -6px #c8102e88}
+.btn{border-radius:12px;transition:filter .15s,transform .1s}
+.btn:active{transform:translateY(1px)}
+input:not([type=checkbox]):not([type=radio]):not([type=file]),select,textarea{border-radius:12px}
+input:not([type=checkbox]):not([type=radio]):focus,select:focus,textarea:focus{outline:none;border-color:var(--red)!important;box-shadow:0 0 0 3px light-dark(#c8102e22,#ff5d7033)}
+h2{letter-spacing:-.01em}
+.chips{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;padding-bottom:2px;-webkit-overflow-scrolling:touch}
+.chips::-webkit-scrollbar{display:none}
+.chips button{flex:none;transition:background .15s,color .15s}
+.q,.lamp b,.kpi b{font-variant-numeric:tabular-nums}
+/* avvisi in basso, sopra la barra */
+.toast{top:auto;bottom:28px;transform:translate(-50%,8px)}
+.toast.on{transform:translate(-50%,0)}
+@media(max-width:760px){
+ .toast{bottom:calc(92px + env(safe-area-inset-bottom))}
+ .undo,#sendBar{bottom:calc(80px + env(safe-area-inset-bottom))}
+ .top h1{font-size:30px}
+ h2{font-size:34px}
+ nav.tabs{box-shadow:0 -6px 24px -12px #00000040}
+ nav.tabs button{border-top:0!important;min-height:64px;gap:4px;font-weight:600}
+ nav.tabs button svg.i{width:56px;height:30px;padding:4px 17px;border-radius:999px;transition:background .2s}
+ nav.tabs button[aria-current=true]{color:var(--red)}
+ nav.tabs button[aria-current=true] svg.i{background:var(--redbg)}
+ nav.tabs i{top:4px;left:calc(50% + 8px)}
+ body{padding-bottom:92px}
+ /* scadenzario: data e articolo non si sovrappongono più */
+ .sc-row{grid-template-columns:auto minmax(0,1fr);gap:6px 14px;padding:14px 16px}
+ .sc-row .d{font-size:19px;min-width:92px}
+ .sc-row>:last-child{grid-column:2;justify-self:start}
+}
+</style>
 </body>
 </html>
