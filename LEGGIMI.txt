@@ -164,7 +164,9 @@ Il backup usa i dati condivisi: funziona per i mezzi collegati a Google.
 
 9. RESPONSABILE (IMPRONTA DIGITALE)
 -----------------------------------
-Sul TELEFONO DEL RESPONSABILE: Strumenti → "Responsabile: registra impronta" →
+Il responsabile non compare da nessuna parte nell'app. Per aprirne la finestra:
+TIENI PREMUTO PER 2 SECONDI IL TITOLO "HemsFarmacia" in alto.
+La prima volta, sul TELEFONO DEL RESPONSABILE: pressione lunga sul titolo →
 "Registra l'impronta" (impronta digitale o riconoscimento del volto del telefono).
 Da quel momento, su tutti i telefoni collegati (anche chi entra con il QR):
  - TUTTI possono: carico, scarico, inventario, richieste farmacia (con nome e firma),
@@ -173,9 +175,10 @@ Da quel momento, su tutti i telefoni collegati (anche chi entra con il QR):
    Google, QR, email), Backup (importazione, ripristino, notifica mensile), Scorte,
    aggiunta/modifica/eliminazione articoli e minimi, cambio mezzo, annullamento
    movimenti, eliminazione delle richieste.
-Per sbloccare: Strumenti → Responsabile → "Sblocca con l'impronta". Si richiude da
-sola dopo 20 minuti di inattività o alla chiusura dell'app.
-Telefono del responsabile perso o cambiato? Da un altro telefono: Responsabile →
+Per sbloccare: pressione lunga sul titolo → "Sblocca con l'impronta" (oppure tocca una
+funzione riservata: la richiesta compare da sola). Da sbloccato, in Strumenti compare
+"Responsabile ✓". Si richiude da sola dopo 20 minuti di inattività o alla chiusura.
+Telefono del responsabile perso o cambiato? Da un altro telefono: pressione lunga sul titolo →
 "Non ho il telefono del responsabile…" → parola segreta dello script Google →
 si sblocca e si registra l'impronta sul nuovo telefono.
 Nota: è una protezione organizzativa (evita modifiche per errore o non autorizzate),

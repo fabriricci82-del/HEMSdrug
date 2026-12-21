@@ -1,4 +1,4 @@
-const CACHE='hemsfarmacia-v24';
+const CACHE='hemsfarmacia-v25';
 const FILES=['./','./index.html','./manifest.webmanifest','./icon-192.png','./icon-512.png','./zxing.min.js','./tesseract.min.js','./worker.min.js','./tesseract-core-simd-lstm.wasm.js','./tesseract-core-lstm.wasm.js','./eng.traineddata.gz','./Barlow-Regular.woff','./Barlow-Medium.woff','./Barlow-SemiBold.woff','./Barlow-Bold.woff','./BarlowSemiCondensed-SemiBold.woff','./BarlowSemiCondensed-Bold.woff'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(CACHE).then(c=>c.addAll(FILES)));self.skipWaiting()});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!==CACHE).map(x=>caches.delete(x)))).then(()=>self.clients.claim()))});
