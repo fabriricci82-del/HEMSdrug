@@ -197,7 +197,7 @@ input[type=checkbox]{width:20px;height:20px;min-height:0;accent-color:var(--red)
    <button class="btn" id="mGo">Registra scarico</button>
    <div class="hint" id="mMsg" role="status"></div>
   </form>
-  <div class="card"><div class="pad mvHead"><h3 style="font-size:22px">Ultimi movimenti</h3><button type="button" class="btn g s" id="annMode">Annulla movimenti</button></div><p class="hint annOnly" id="annHint" hidden>Tocca i movimenti da annullare: i pezzi tornano dove erano. Le rettifiche d’inventario non si annullano da qui.</p><ul class="log" id="movLog"></ul><div class="annBar annOnly" hidden><span id="annCnt">Nessun movimento selezionato</span><button type="button" class="btn g s" id="annExit">Fine</button><button type="button" class="btn" id="annGo" disabled>Annulla i selezionati</button><div class="hint" id="annMsg" role="status"></div></div></div>
+  <div class="card"><div class="pad mvHead"><h3 style="font-size:22px">Ultimi movimenti</h3><button type="button" class="btn g s" id="annMode" data-adm="annullare movimenti">Annulla movimenti</button></div><p class="hint annOnly" id="annHint" hidden>Tocca i movimenti da annullare: i pezzi tornano dove erano. Le rettifiche d’inventario non si annullano da qui.</p><ul class="log" id="movLog"></ul><div class="annBar annOnly" hidden><span id="annCnt">Nessun movimento selezionato</span><button type="button" class="btn g s" id="annExit">Fine</button><button type="button" class="btn" id="annGo" disabled>Annulla i selezionati</button><div class="hint" id="annMsg" role="status"></div></div></div>
  </div>
 </section>
 
@@ -236,7 +236,7 @@ input[type=checkbox]{width:20px;height:20px;min-height:0;accent-color:var(--red)
   <div class="selFoot"><span id="selCnt" class="small muted"></span><button type="button" class="btn" id="selGo"><svg class="i" viewBox="0 0 24 24"><path d="M9 4h6v3H9z"/><path d="M7 5.5H5.5V21h13V5.5H17M12 11v6M9 14h6"/></svg>Nuova richiesta farmacia</button></div></div>
  <div class="card blk"><header><h3>Ripristino zaino</h3><button class="btn s" id="ripAll" hidden>Ripristina tutto dal magazzino</button><p>Articoli dello zaino sotto dotazione. Il ripristino li prende dal magazzino con il loro lotto e la loro scadenza, partendo da quelli che scadono prima.</p></header><div id="ripList"></div></div>
  <div class="card blk"><header><h3>Articoli in richiesta</h3><button class="btn g s" id="genMiss" hidden>Genera mancanti</button></header><div id="reqList"></div></div>
- <div class="card blk"><header><h3>Richieste farmacia validate</h3><button type="button" class="btn g s" id="ordOld" hidden>Elimina le più vecchie di 30 giorni</button><button type="button" class="btn g s" id="ordAll" hidden>Elimina tutte</button></header><div id="ordList"></div></div>
+ <div class="card blk"><header><h3>Richieste farmacia validate</h3><button type="button" class="btn g s" id="ordOld" data-adm="eliminare le richieste" hidden>Elimina le più vecchie di 30 giorni</button><button type="button" class="btn g s" id="ordAll" data-adm="eliminare le richieste" hidden>Elimina tutte</button></header><div id="ordList"></div></div>
 </section>
 
 <style>
@@ -267,7 +267,7 @@ input[type=checkbox]{width:20px;height:20px;min-height:0;accent-color:var(--red)
 </style>
 <section id="strumenti">
  <div class="head"><h2>Strumenti</h2></div>
- <div class="chips scroll tools" id="toolNav"><button data-tool="stupefacenti">Registro stupefacenti</button><button data-tool="resoconto">Resoconto lotti</button><button data-tool="lotti">Ricerca lotto</button><button data-tool="inventario">Inventario</button><button data-tool="scorte">Scorte suggerite</button><button data-tool="rapporto">Scadenze e sprechi</button><button data-tool="backup">Backup</button><button data-tool="impostazioni">Impostazioni</button></div>
+ <div class="chips scroll tools" id="toolNav"><button type="button" class="admTab" id="admBtn"><svg class="i" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg><span id="admLbl">Responsabile</span></button><button data-tool="stupefacenti">Registro stupefacenti</button><button data-tool="resoconto">Resoconto lotti</button><button data-tool="lotti">Ricerca lotto</button><button data-tool="inventario">Inventario</button><button data-tool="scorte" class="admOnly">Scorte suggerite</button><button data-tool="rapporto">Scadenze e sprechi</button><button data-tool="backup" class="admOnly">Backup</button><button data-tool="impostazioni" class="admOnly">Impostazioni</button></div>
 
  <div data-panel="stupefacenti">
   <div class="card pad" style="display:grid;gap:12px">
@@ -356,6 +356,7 @@ dialog::backdrop{background:#0b0c10b3;backdrop-filter:blur(3px)}
 .mzChip{font:600 14px/1 inherit;vertical-align:middle;margin-left:8px;padding:6px 10px;border-radius:999px;border:1px solid #ffffff55;background:#ffffff1f;color:inherit;cursor:pointer}.mzSel{display:flex;gap:8px;flex-wrap:wrap}.mzSel button{min-height:44px;padding:0 16px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:600 16px/1 inherit}.mzSel button[aria-pressed=true]{background:#c8102e;border-color:#c8102e;color:#fff}
 .btn.y{white-space:normal;text-align:center;background:linear-gradient(180deg,#ffcf3a,#f2b100);color:#241a00;box-shadow:inset 0 1px 0 #ffffff80,0 6px 16px -6px #f2b10099}.btn.y.on{background:linear-gradient(180deg,#fff3c4,#ffe27a)}.bkm{display:grid;gap:10px;padding:14px;border-radius:14px;background:light-dark(#fff8e1,#2a2410);border:1px solid light-dark(#f5dc8a,#5c4a12)}
 .req-star{color:#c8102e;font-weight:700}.sigWrap{position:relative;height:150px;border:2px dashed light-dark(#c9cdd6,#3a3f49);border-radius:14px;background:#fff;touch-action:none;overflow:hidden}.sigWrap.ok{border-style:solid;border-color:#1f9d55}.sigWrap.bad{border-color:#c8102e}.sigWrap canvas{position:absolute;inset:0;width:100%;height:100%;cursor:crosshair}.sigWrap::after{content:'';position:absolute;left:16px;right:16px;bottom:34px;border-bottom:1px solid #d5d8de;pointer-events:none}.sigPh{position:absolute;left:0;right:0;bottom:12px;text-align:center;color:#9aa0aa;font-size:14px;pointer-events:none}#rfOp.bad{border-color:#c8102e!important}
+body.lock .admOnly{display:none!important}.admTab{display:inline-flex;align-items:center;gap:6px;border-color:#c8102e!important;color:#c8102e!important;font-weight:700}.admTab svg{width:18px;height:18px}body:not(.lock) .admTab.unl{background:#c8102e!important;color:#fff!important}.admDlg{max-width:460px;width:calc(100% - 24px)}.admDlg .dlg{display:grid;gap:12px;padding:22px}.linkb{background:none;border:0;padding:0;color:var(--red);font:inherit;font-weight:600;text-decoration:underline;cursor:pointer;justify-self:start}
 .qrBox{display:grid;gap:8px;justify-items:start;padding:12px;border:1px solid var(--line);border-radius:10px}.qrBox svg{background:#fff;padding:6px;border-radius:8px}
 .syBtns,.syAsk{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.syAsk{padding:12px;border:1px dashed var(--line);border-radius:10px}.syAsk p{margin:0 0 4px;flex-basis:100%;font-weight:500}
 .mails{display:grid;gap:6px}.mailI{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;padding:8px 10px;border:1px solid var(--line);border-radius:10px;font-weight:500;word-break:break-all}.mailI span{display:flex;gap:6px;align-items:center}.mailI b{color:#e0a100}
@@ -379,6 +380,18 @@ dialog.rf{width:min(660px,96vw);max-height:92vh;border:0;overflow:hidden}
 .rf label{display:grid;gap:5px;font-weight:600;font-size:14px}
 .rfFoot{display:flex;gap:8px;justify-content:flex-end;padding:14px 22px;border-top:1px solid var(--line);background:var(--soft)}
 </style>
+<dialog id="admDlg" class="admDlg"><form class="dlg form" id="admForm" method="dialog">
+  <h2 id="admT">Responsabile</h2><p class="small" id="admWhy" style="margin:0"></p>
+  <div id="admSet" hidden><p style="margin:0">Scegli un PIN da 4 a 8 cifre. Servirà per Impostazioni, Backup, Scorte, mezzi, articoli, annullamenti ed eliminazione delle richieste. Chi usa l’app con il QR continuerà a fare carichi, scarichi, inventari e richieste.</p>
+   <label>Nuovo PIN<input id="admP1" type="password" inputmode="numeric" autocomplete="new-password" maxlength="8"></label><label>Ripeti il PIN<input id="admP2" type="password" inputmode="numeric" autocomplete="new-password" maxlength="8"></label></div>
+  <div id="admIn" hidden><label>PIN del responsabile<input id="admP" type="password" inputmode="numeric" autocomplete="current-password" maxlength="8"></label>
+   <button type="button" class="linkb" id="admForgot">PIN dimenticato?</button>
+   <label id="admKeyL" hidden>Parola segreta dello script Google (quella del Collegamento Google)<input id="admKey" type="password" autocomplete="off"></label></div>
+  <div id="admOn" hidden><p style="margin:0"><b>Modalità responsabile attiva.</b> Si richiude da sola dopo 20 minuti senza attività o alla chiusura dell’app.</p>
+   <div style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="btn g s" id="admChg">Cambia PIN</button><button type="button" class="btn g s" id="admOff">Togli il PIN</button></div></div>
+  <div class="hint" id="admMsg" role="status"></div>
+  <div class="dlgFoot" style="display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap"><button type="button" class="btn g" id="admClose">Chiudi</button><button type="button" class="btn" id="admGo">Sblocca</button></div>
+ </form></dialog>
 <dialog id="dlg"><form class="dlg form" id="fForm">
  <h2 id="fTitle">Nuovo articolo</h2>
  <label>Nome<input id="fN" required placeholder="Es. Adrenalina 1 mg"></label>
@@ -502,7 +515,7 @@ try{$('#mOp').value=localStorage.getItem('hf-op')||''}catch(e){}
 
 /* ---------- archivio ---------- */
 const store={farmaci:()=>F,movimenti:()=>M,richieste:()=>R,ordini:()=>O,inventari:()=>I};
-function persist(){syCfg();try{if(C.gas)localStorage.setItem('hemsfarmacia-conn',JSON.stringify({u:C.gas,k:C.gkey||''}))}catch(e){}try{localStorage.setItem(KEY,JSON.stringify({v:1,F,M,R,O,I,C,bak:lastBak,saved:Date.now()}))}catch(e){toast('Memoria non disponibile o piena: esporta subito un backup')}}
+function persist(){if(DLOAD!==true)return;syCfg();try{if(C.gas)localStorage.setItem('hemsfarmacia-conn',JSON.stringify({u:C.gas,k:C.gkey||''}))}catch(e){}try{localStorage.setItem(KEY,JSON.stringify({v:1,F,M,R,O,I,C,bak:lastBak,saved:Date.now()}))}catch(e){toast('Memoria non disponibile o piena: esporta subito un backup')}}
 function save(col,obj){
  syMark(col,obj.id,obj);const arr=store[col](), i=arr.findIndex(x=>x.id===obj.id);
  if(i>=0)arr[i]=obj;else arr.push(obj);
@@ -626,6 +639,7 @@ function show(){const v=views.includes(location.hash.slice(1))?location.hash.sli
  const sec=v==='zaino'||v==='magazzino'?'elenco':TOOLS.includes(v)?'strumenti':v;
  if(sec==='elenco'&&vista!==v){vista=v;filt='tutto';renderMag()}
  if(TOOLS.includes(v))tool=v;
+ if(['impostazioni','backup','scorte'].includes(tool)&&window.isAdmF&&!window.isAdmF()){const w=tool;tool='stupefacenti';if(TOOLS.includes(v))setTimeout(()=>window.admAskF(({impostazioni:'aprire le Impostazioni',backup:'aprire il Backup',scorte:'cambiare le scorte'})[w]),30)}
  $$('main section').forEach(s=>s.classList.toggle('on',s.id===sec));
  const tab=sec==='elenco'?v:sec;$$('#tabs button').forEach(b=>b.setAttribute('aria-current',b.dataset.v===tab));
  $$('#toolNav button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.tool===tool));$$('[data-panel]').forEach(p=>p.hidden=p.dataset.panel!==tool);if(sec==='strumenti')renderTool(true)}
@@ -743,7 +757,7 @@ function annUpd(){$$('.annOnly').forEach(e=>e.hidden=!annOn);$('#annMode').hidde
  [...annSel].forEach(id=>{const m=M.find(x=>x.id===id);if(!m||!canUndo(m))annSel.delete(id)});
  const n=annSel.size;$('#annCnt').textContent=n?`${n} ${n===1?'movimento selezionato':'movimenti selezionati'}`:'Nessun movimento selezionato';$('#annGo').disabled=!n;
  if(!$('#annGo').dataset.sure)$('#annGo').textContent='Annulla i selezionati'}
-$('#annMode').onclick=()=>{annOn=true;annSel.clear();$('#annMsg').textContent='';renderMov()};
+$('#annMode').onclick=()=>{if(!isAdm()){admAsk('annullare movimenti');return}annOn=true;annSel.clear();$('#annMsg').textContent='';renderMov()};
 $('#annExit').onclick=()=>{annOn=false;annSel.clear();delete $('#annGo').dataset.sure;renderMov()};
 $('#movLog').addEventListener('click',e=>{const li=e.target.closest('[data-ann]');if(!li)return;const id=li.dataset.ann;annSel.has(id)?annSel.delete(id):annSel.add(id);delete $('#annGo').dataset.sure;renderMov()});
 $('#annGo').onclick=async()=>{const b=$('#annGo'),list=[...annSel].map(id=>M.find(x=>x.id===id)).filter(Boolean).sort((a,b)=>b.t-a.t);if(!list.length)return;
@@ -912,7 +926,7 @@ $('#ripAll').onclick=async()=>{const zs=F.filter(f=>area(f)==='zaino'&&isLow(f))
 
 /* ---------- anagrafica articolo ---------- */
 const dlg=$('#dlg');
-function openF(f){editId=f?f.id:null;$('#fTitle').textContent=f?'Modifica articolo':'Nuovo articolo';
+function openF(f){if(!isAdm()){admAsk(f?'modificare gli articoli':'aggiungere articoli');return}editId=f?f.id:null;$('#fTitle').textContent=f?'Modifica articolo':'Nuovo articolo';
  $('#fN').value=f?.nome||'';$('#fD').value=f?.dett||'';$('#fU').value=f?.unita||'';$('#fP').value=f?.ubic||'';$('#fMin').value=f?.min??'';$('#fOtt').value=f?.ott??'';$('#fK').checked=!!(f&&f.stup);
  $('#fInit').hidden=$('#fInitQ').hidden=!!f;$('#fDel').hidden=!f;$('#fDel').textContent='Elimina articolo';delete $('#fDel').dataset.sure;
  $('#fL').value=$('#fS').value=$('#fQ').value='';
@@ -1040,7 +1054,7 @@ $('#rfForm').onsubmit=async e=>{e.preventDefault();
  $('#rfDlg').close();location.hash='richieste';render();if(o.mail&&!gasOk(C.gas)&&await shareMail(o,blob)){saveFile(pdfName(o),blob,true);return}await saveFile(pdfName(o),blob);if(o.mail)setTimeout(()=>sendMail(o,blob),400)};
 const ordText=o=>`${PDF_T} n. ${o.num}\n${o.base?o.base+'\n':''}${fdt(o.t)}\n\n`+o.righe.map(r=>`• ${r.nome}: ${r.qta} ${r.unita||'pz'} [giacenza ${r.giac}, minimo ${r.min}]`).join('\n')+(o.note?`\n\nNote: ${o.note}`:'')+(o.op?`\nRichiedente: ${o.op}`:'');
 const ordStato=o=>coda().some(x=>x.id===o.id)?` <span class="tag a">email in attesa di invio</span>`:o.inviata?` <span class="tag o">email inviata ${fdt(o.inviata)}</span>`:'';
-function renderOrd(){const can=O.filter(ordDel);$('#ordAll').hidden=!can.length;$('#ordOld').hidden=!can.some(o=>Date.now()-o.t>30*864e5);$('#ordList').innerHTML=[...O].sort((a,b)=>b.t-a.t).slice(0,40).map(o=>`<div class="req"><div><b>Richiesta n. ${esc(o.num)}</b> <span class="tag o">${(o.righe||[]).length} righe</span><div class="small muted">${fdt(o.t)}${o.op?' · '+esc(o.op):''}${o.mail?' · a '+esc(o.mail):''}${ordStato(o)}${o.note?' · '+esc(o.note.slice(0,80)):''}</div></div><div class="acts"><button class="btn s" data-opdf="${esc(o.id)}">PDF</button><button class="btn g s" data-omail="${esc(o.id)}">Email</button><button class="btn g s" data-otxt="${esc(o.id)}">Copia testo</button><button class="btn g s" data-odel="${esc(o.id)}" aria-label="Elimina la richiesta n. ${esc(o.num)}">Elimina</button></div></div>`).join('')||`<div class="empty">${loaded?'Nessuna richiesta validata.':'Caricamento…'}</div>`}
+function renderOrd(){const can=O.filter(ordDel);$('#ordAll').hidden=!can.length;$('#ordOld').hidden=!can.some(o=>Date.now()-o.t>30*864e5);$('#ordList').innerHTML=[...O].sort((a,b)=>b.t-a.t).slice(0,40).map(o=>`<div class="req"><div><b>Richiesta n. ${esc(o.num)}</b> <span class="tag o">${(o.righe||[]).length} righe</span><div class="small muted">${fdt(o.t)}${o.op?' · '+esc(o.op):''}${o.mail?' · a '+esc(o.mail):''}${ordStato(o)}${o.note?' · '+esc(o.note.slice(0,80)):''}</div></div><div class="acts"><button class="btn s" data-opdf="${esc(o.id)}">PDF</button><button class="btn g s" data-omail="${esc(o.id)}">Email</button><button class="btn g s" data-otxt="${esc(o.id)}">Copia testo</button><button class="btn g s admOnly" data-odel="${esc(o.id)}" aria-label="Elimina la richiesta n. ${esc(o.num)}">Elimina</button></div></div>`).join('')||`<div class="empty">${loaded?'Nessuna richiesta validata.':'Caricamento…'}</div>`}
 document.addEventListener('click',async e=>{const p=e.target.closest('[data-opdf]'),t=e.target.closest('[data-otxt]'),em=e.target.closest('[data-omail]');
  if(em){const o=O.find(x=>x.id===em.dataset.omail);if(o)sendMail(o)}
  const od=e.target.closest('[data-odel]');if(od){const o=O.find(x=>x.id===od.dataset.odel);if(o)delOrd([o])}
@@ -1050,7 +1064,7 @@ $('#cumul').onclick=()=>openRF(selOn.size?selRows():null);
 let rfFromSel=false;
 /* ---------- eliminazione richieste validate ---------- */
 const ordDel=o=>!coda().some(x=>x.id===o.id);
-function delOrd(list){list=list.filter(ordDel);if(!list.length){toast('Nessuna richiesta da eliminare');return}
+function delOrd(list){if(!isAdm()){admAsk('eliminare le richieste');return}list=list.filter(ordDel);if(!list.length){toast('Nessuna richiesta da eliminare');return}
  const nums=new Set(list.map(o=>o.num)),rs=R.filter(r=>r.ordine&&nums.has(r.ordine)&&r.stato==='evasa');
  list.forEach(o=>remove('ordini',o.id));rs.forEach(r=>remove('richieste',r.id));
  clearTimeout(undoK);$('#undoTxt').textContent=list.length===1?`Richiesta n. ${list[0].num} eliminata`:`${list.length} richieste eliminate`;$('#undo').hidden=false;
@@ -1089,7 +1103,7 @@ async function syNow(loud){if(!SY.on||syBusy||!gasOk(C.gas))return;if(navigator.
  try{const j=await gasPost({azione:'sync',rev:SY.rev,modifiche:sent});
   if(typeof j.rev==='number'&&j.rev<SY.rev&&!sent.length){SY.rev=0;again=true}
   else{sent.forEach(p=>{const k=p.col+'|'+p.id;if(SY.pend[k]&&SY.pend[k].u===p.u)delete SY.pend[k]});
-   (j.righe||[]).forEach(syApply);setTimeout(fixNames,50);SY.rev=j.rev||SY.rev;SY.last=Date.now();SY.err='';again=Object.keys(SY.pend).length>0&&sent.length===300;
+   (j.righe||[]).forEach(syApply);setTimeout(fixNames,50);setTimeout(()=>{if(C.adm)try{localStorage.setItem('hemsfarmacia-adm',C.adm)}catch(e){}admApply()},60);SY.rev=j.rev||SY.rev;SY.last=Date.now();SY.err='';again=Object.keys(SY.pend).length>0&&sent.length===300;
    saveSY();persist();if(!(document.activeElement&&document.activeElement.closest&&document.activeElement.closest('#cfgForm')))fillCfg();render();if(loud)toast('Dati allineati con gli altri telefoni')}}
  catch(e){SY.err=String(e.message||e);saveSY();if(loud)toast('Allineamento non riuscito: '+SY.err)}
  finally{syBusy=false;syncInfo();syUI();if(again)setTimeout(()=>syNow(loud),300)}}
@@ -1104,6 +1118,40 @@ $('#syGo').onclick=async()=>{if(!syConn())return;const m=$('#syMsg');m.textConte
 $('#syPull').onclick=async()=>{$('#syAsk').hidden=true;F=[];M=[];R=[];O=[];I=[];rfSeen=new Set();invList=null;SY={...SY,on:true,rev:0,pend:{},err:'',cfg:''};saveSY();$('#syMsg').textContent='Scarico i dati condivisi…';await syNow(true)};
 $('#syPush').onclick=async()=>{$('#syAsk').hidden=true;SY={...SY,on:true,rev:0,pend:{},err:''};syMarkAll();$('#syMsg').textContent='Invio i dati di questo telefono…';await syNow(true)};
 $('#syNo').onclick=()=>{$('#syAsk').hidden=true};
+/* ---------- Responsabile ---------- */
+let ADM=false,admTO=null,admMode='';
+const admSet=()=>!!C.adm, isAdm=()=>!admSet()||ADM;
+async function pinHash(p){const t='hemsfarmacia|'+p;try{const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(t));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}
+ catch(e){let h1=0x811c9dc5,h2=5381;for(const ch of t){const c=ch.charCodeAt(0);h1=Math.imul(h1^c,16777619)>>>0;h2=(Math.imul(h2,33)^c)>>>0}return 'f'+h1.toString(16)+h2.toString(16)}}
+function admTouch(){if(!ADM)return;clearTimeout(admTO);admTO=setTimeout(()=>{ADM=false;admApply();toast('Modalità responsabile chiusa')},20*60000)}
+['pointerdown','keydown'].forEach(t=>addEventListener(t,admTouch,{passive:true}));
+function admApply(){const lk=!isAdm();document.body.classList.toggle('lock',lk);
+ $('#admLbl').textContent=!admSet()?'Responsabile: imposta PIN':ADM?'Responsabile ✓':'Responsabile';$('#admBtn').classList.toggle('unl',admSet()&&ADM);
+ $$('[data-panel]').forEach(p=>{if(lk&&!p.hidden&&['impostazioni','backup','scorte'].includes(p.dataset.panel))location.hash='stupefacenti'})}
+function admOpen(mode,why){admMode=mode;const d=$('#admDlg');$('#admWhy').textContent=why?'Serve il PIN del responsabile per '+why+'.':'';$('#admMsg').textContent='';
+ ['admP','admP1','admP2','admKey'].forEach(i=>$('#'+i).value='');$('#admKeyL').hidden=true;
+ $('#admSet').hidden=mode!=='set';$('#admIn').hidden=mode!=='in';$('#admOn').hidden=mode!=='on';$('#admGo').hidden=mode==='on';
+ $('#admT').textContent=mode==='set'?'Imposta il PIN del responsabile':mode==='in'?'Accesso responsabile':'Responsabile';
+ $('#admGo').textContent=mode==='set'?'Salva PIN':'Sblocca';if(!d.open)d.showModal();setTimeout(()=>{const f=$(mode==='set'?'#admP1':'#admP');if(f&&mode!=='on')f.focus()},60)}
+function admAsk(why){if(!admSet())return;admOpen('in',why)}
+$('#admBtn').onclick=()=>admOpen(!admSet()?'set':ADM?'on':'in');
+document.addEventListener('click',e=>{const b=e.target.closest('[data-adm]');if(b&&!isAdm()){e.preventDefault();e.stopImmediatePropagation();admAsk(b.dataset.adm)}},true);
+$('#admClose').onclick=()=>$('#admDlg').close();
+$('#admForgot').onclick=()=>{$('#admKeyL').hidden=false;$('#admMsg').textContent='Scrivi la parola segreta dello script Google: sblocca e ti fa scegliere un PIN nuovo.';$('#admKey').focus()};
+$('#admChg').onclick=()=>admOpen('set');
+$('#admOff').onclick=()=>{const b=$('#admOff');if(!b.dataset.sure){b.dataset.sure=1;b.textContent='Confermi? Chiunque potrà cambiare tutto';setTimeout(()=>{delete b.dataset.sure;b.textContent='Togli il PIN'},4000);return}
+ delete b.dataset.sure;b.textContent='Togli il PIN';delete C.adm;try{localStorage.removeItem('hemsfarmacia-adm')}catch(e){}ADM=false;persist();admApply();$('#admDlg').close();toast('PIN del responsabile tolto per '+MZL)};
+$('#admGo').onclick=async()=>{const m=$('#admMsg');
+ if(admMode==='set'){const a=$('#admP1').value.trim(),b=$('#admP2').value.trim();if(!/^\d{4,8}$/.test(a)){m.textContent='Il PIN deve avere da 4 a 8 cifre.';return}if(a!==b){m.textContent='I due PIN non coincidono.';return}
+  C.adm=await pinHash(a);try{localStorage.setItem('hemsfarmacia-adm',C.adm)}catch(e){}ADM=true;persist();admApply();admTouch();$('#admDlg').close();toast('PIN impostato: vale per tutti i telefoni collegati');return}
+ const k=$('#admKey').value;if(!$('#admKeyL').hidden&&k){if(C.gkey&&k===C.gkey){ADM=true;admApply();admTouch();admOpen('set');$('#admMsg').textContent='Parola segreta giusta: scegli il nuovo PIN.'}else m.textContent='Parola segreta sbagliata.';return}
+ const p=$('#admP').value.trim();if(!p){m.textContent='Scrivi il PIN.';return}
+ if(await pinHash(p)===C.adm){ADM=true;admApply();admTouch();$('#admDlg').close();toast('Modalità responsabile attiva')}else{m.textContent='PIN sbagliato.';$('#admP').value='';$('#admP').focus()}};
+$('#admP').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();$('#admGo').click()}});
+$('#admP2').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();$('#admGo').click()}});
+window.admApplyF=admApply;
+window.isAdmF=isAdm;window.admAskF=admAsk;
+admApply();
 /* firma */
 const SG={pts:0,minX:1e9,maxX:-1e9,minY:1e9,maxY:-1e9,draw:false,last:null};
 function sigSize(){const c=$('#rfSig'),r=c.getBoundingClientRect(),k=Math.max(1,window.devicePixelRatio||1);if(!r.width)return;c.width=Math.round(r.width*k);c.height=Math.round(r.height*k);const x=c.getContext('2d');x.setTransform(k,0,0,k,0,0);x.lineCap='round';x.lineJoin='round';x.lineWidth=2.4;x.strokeStyle='#0b1f4d'}
@@ -1134,7 +1182,7 @@ $('#bkmTest').onclick=async()=>{const m=$('#bkmMsg');m.textContent='Preparo e in
 window.bkmLoad=bkmLoad;
 $('#mzChip').textContent=MZL+' ▾';
 $('#mzSel').innerHTML=MEZZI.map(([k,l])=>`<button type="button" data-mz="${k}" aria-pressed="${k===MZ}">${l}</button>`).join('');
-$('#mzChip').onclick=()=>{location.hash='strumenti';setTimeout(()=>{const b=document.querySelector('[data-tool="impostazioni"]');if(b)b.click();$('#mzSel').scrollIntoView({block:'center'})},60)};
+$('#mzChip').onclick=()=>{if(!isAdm()){admAsk('cambiare mezzo');return}location.hash='strumenti';setTimeout(()=>{const b=document.querySelector('[data-tool="impostazioni"]');if(b)b.click();$('#mzSel').scrollIntoView({block:'center'})},60)};
 $('#mzSel').addEventListener('click',e=>{const b=e.target.closest('[data-mz]');if(!b||b.dataset.mz===MZ)return;persist();
  try{localStorage.setItem('hemsfarmacia-mezzo',b.dataset.mz)}catch(e){}history.replaceState(null,'',location.pathname+'#strumenti');location.reload()});
 const b64u=s=>btoa(unescape(encodeURIComponent(s))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
@@ -1337,11 +1385,14 @@ setTipo('scarico');show();fillCfg();render();
 
 /* ---------- dati locali ---------- */
 function SEED(){try{return JSON.parse($('#seed').textContent)}catch(e){return []}}
-function syncInfo(){if(SY.on){const n=Object.keys(SY.pend).length;syncTxt('Versione 17.24 · '+(SY.err&&n?'dati condivisi · '+n+' modifiche da inviare':SY.last?'dati condivisi · allineati '+fdt(SY.last)+(n?' · '+n+' da inviare':''):'dati condivisi · in attesa del primo allineamento'),!SY.err);return}syncTxt('Versione 17.24 · dati salvati su questo telefono'+(lastBak?' · ultimo backup '+fdt(lastBak):' · nessun backup ancora'),true)}
-(function(){let d=null;try{d=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){}
+function syncInfo(){if(SY.on){const n=Object.keys(SY.pend).length;syncTxt('Versione 17.25 · '+(SY.err&&n?'dati condivisi · '+n+' modifiche da inviare':SY.last?'dati condivisi · allineati '+fdt(SY.last)+(n?' · '+n+' da inviare':''):'dati condivisi · in attesa del primo allineamento'),!SY.err);return}syncTxt('Versione 17.25 · dati salvati su questo telefono'+(lastBak?' · ultimo backup '+fdt(lastBak):' · nessun backup ancora'),true)}
+var DLOAD=false;
+(function(){let d=null;try{d=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){}DLOAD=true;
  if(d&&Array.isArray(d.F)){F=d.F;M=d.M||[];R=d.R||[];O=d.O||[];I=d.I||[];C={...C,...(d.C||{})};lastBak=d.bak||0}
  else{F=SEED();C={...C,base:'Elisoccorso '+MZL+' – Zaino impervio'};persist()}
   try{const cn=JSON.parse(localStorage.getItem('hemsfarmacia-conn')||'null');if(cn&&cn.u&&!C.gas){C.gas=cn.u;C.gkey=cn.k||''}}catch(e){}
+  try{const l=localStorage.getItem('hemsfarmacia-adm')||'';if(C.adm){if(C.adm!==l)localStorage.setItem('hemsfarmacia-adm',C.adm)}else if(l&&F.length){C.adm=l;setTimeout(persist,0)}}catch(e){}
+  setTimeout(()=>window.admApplyF&&window.admApplyF(),0);
  loaded=true;try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
  syncInfo();fillCfg();render();
  if(!canScan){$('#photoMsg').textContent='';$('.scan label.btn').hidden=true}

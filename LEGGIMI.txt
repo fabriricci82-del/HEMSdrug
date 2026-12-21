@@ -161,3 +161,22 @@ del vecchio nello stesso progetto, rimetti la CHIAVE, salva, esegui "autorizza"
 (Google chiede un permesso in più: "esecuzione automatica"), poi
 Esegui il deployment → Gestisci deployment → matita → Nuova versione → Esegui il deployment.
 Il backup usa i dati condivisi: funziona per i mezzi collegati a Google.
+
+9. RESPONSABILE (PIN)
+---------------------
+Strumenti → "Responsabile: imposta PIN" (la prima volta): scegli un PIN di 4–8 cifre.
+Da quel momento, su tutti i telefoni collegati (anche chi entra con il QR):
+ - TUTTI possono: carico, scarico, inventario, richieste farmacia (con nome e firma),
+   scadenze, eliminazione degli scaduti, registro stupefacenti, ricerche e resoconti;
+ - SOLO IL RESPONSABILE (con PIN): Impostazioni (mezzi, collegamento Google, QR,
+   email), Backup (importazione, ripristino, notifica mensile), Scorte suggerite,
+   aggiunta/modifica/eliminazione articoli e minimi, cambio mezzo, annullamento
+   movimenti, eliminazione delle richieste.
+Strumenti → "Responsabile" → PIN: la modalità resta aperta finché usi l'app e si
+richiude da sola dopo 20 minuti di inattività o alla chiusura.
+PIN dimenticato? Nella stessa finestra: "PIN dimenticato?" e la parola segreta
+dello script Google: si sblocca e puoi scegliere un PIN nuovo.
+Il PIN vale per il mezzo su cui lo imposti; cambiando mezzo dal tuo telefono
+viene applicato anche agli altri mezzi.
+Nota: è una protezione organizzativa (evita modifiche per errore o non
+autorizzate), non una cassaforte informatica.
