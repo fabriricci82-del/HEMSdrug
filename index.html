@@ -357,6 +357,7 @@ dialog::backdrop{background:#0b0c10b3;backdrop-filter:blur(3px)}
 .btn.y{white-space:normal;text-align:center;background:linear-gradient(180deg,#ffcf3a,#f2b100);color:#241a00;box-shadow:inset 0 1px 0 #ffffff80,0 6px 16px -6px #f2b10099}.btn.y.on{background:linear-gradient(180deg,#fff3c4,#ffe27a)}.bkm{display:grid;gap:10px;padding:14px;border-radius:14px;background:light-dark(#fff8e1,#2a2410);border:1px solid light-dark(#f5dc8a,#5c4a12)}
 .req-star{color:#c8102e;font-weight:700}.sigWrap{position:relative;height:150px;border:2px dashed light-dark(#c9cdd6,#3a3f49);border-radius:14px;background:#fff;touch-action:none;overflow:hidden}.sigWrap.ok{border-style:solid;border-color:#1f9d55}.sigWrap.bad{border-color:#c8102e}.sigWrap canvas{position:absolute;inset:0;width:100%;height:100%;cursor:crosshair}.sigWrap::after{content:'';position:absolute;left:16px;right:16px;bottom:34px;border-bottom:1px solid #d5d8de;pointer-events:none}.sigPh{position:absolute;left:0;right:0;bottom:12px;text-align:center;color:#9aa0aa;font-size:14px;pointer-events:none}#rfOp.bad{border-color:#c8102e!important}
 body.lock .admOnly{display:none!important}.admTab{display:inline-flex;align-items:center;gap:6px;border-color:#c8102e!important;color:#c8102e!important;font-weight:700}.admTab svg{width:18px;height:18px}body:not(.lock) .admTab.unl{background:#c8102e!important;color:#fff!important}.admDlg{max-width:460px;width:calc(100% - 24px)}.admDlg .dlg{display:grid;gap:12px;padding:22px}.linkb{background:none;border:0;padding:0;color:var(--red);font:inherit;font-weight:600;text-decoration:underline;cursor:pointer;justify-self:start}
+.gate{position:fixed;inset:0;z-index:200;display:grid;place-items:center;padding:20px;background:radial-gradient(90% 70% at 0% 0%,#3b111a,#3b111a00 60%),linear-gradient(180deg,#15171d,#0e1014);color:#eef0f4;overflow:auto}.gate[hidden]{display:none}.gateCard{max-width:420px;width:100%;display:grid;gap:14px;text-align:center}.gateCard h2{font-size:32px;margin:0;color:#fff}.gateCard p{margin:0;color:#c6cbd4;line-height:1.5}.gateQr{width:84px;height:84px;margin:0 auto;fill:none;stroke:#fff;stroke-width:3;color:#c8102e}.gate .linkb{justify-self:center;color:#ff8a98}.gate label{color:#eef0f4}body.gated{overflow:hidden}
 .qrBox{display:grid;gap:8px;justify-items:start;padding:12px;border:1px solid var(--line);border-radius:10px}.qrBox svg{background:#fff;padding:6px;border-radius:8px}
 .syBtns,.syAsk{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.syAsk{padding:12px;border:1px dashed var(--line);border-radius:10px}.syAsk p{margin:0 0 4px;flex-basis:100%;font-weight:500}
 .mails{display:grid;gap:6px}.mailI{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;padding:8px 10px;border:1px solid var(--line);border-radius:10px;font-weight:500;word-break:break-all}.mailI span{display:flex;gap:6px;align-items:center}.mailI b{color:#e0a100}
@@ -380,17 +381,32 @@ dialog.rf{width:min(660px,96vw);max-height:92vh;border:0;overflow:hidden}
 .rf label{display:grid;gap:5px;font-weight:600;font-size:14px}
 .rfFoot{display:flex;gap:8px;justify-content:flex-end;padding:14px 22px;border-top:1px solid var(--line);background:var(--soft)}
 </style>
+<div class="gate" id="gate" hidden role="dialog" aria-modal="true" aria-labelledby="gateT">
+ <div class="gateCard">
+  <svg class="gateQr" viewBox="0 0 64 64" aria-hidden="true"><rect x="4" y="4" width="20" height="20" rx="3"/><rect x="40" y="4" width="20" height="20" rx="3"/><rect x="4" y="40" width="20" height="20" rx="3"/><rect x="10" y="10" width="8" height="8" fill="currentColor"/><rect x="46" y="10" width="8" height="8" fill="currentColor"/><rect x="10" y="46" width="8" height="8" fill="currentColor"/><path d="M40 40h8v8h-8zM52 52h8v8h-8zM52 40h8M40 56h8" /></svg>
+  <h2 id="gateT">Accesso solo tramite QR</h2>
+  <p>HemsFarmacia si apre inquadrando con la fotocamera il <b>QR esposto in postazione</b>. Così tutti lavorano sugli stessi dati del mezzo.</p>
+  <button type="button" class="linkb" id="gateAdm">Sono il responsabile: configura questo telefono</button>
+  <div id="gateCfg" hidden class="form" style="display:grid;gap:10px;text-align:left">
+   <label>Indirizzo dello script Google (/exec)<input id="gateU" type="url" inputmode="url" placeholder="https://script.google.com/macros/s/…/exec"></label>
+   <label>Parola segreta<input id="gateK" type="password" autocomplete="off"></label>
+   <button type="button" class="btn" id="gateGo">Collega</button>
+   <div id="gateAsk" hidden style="display:grid;gap:8px"><p class="small" id="gateAskT" style="margin:0"></p><button type="button" class="btn" id="gatePull">Usa i dati condivisi (consigliato)</button><button type="button" class="btn g" id="gatePush">Tieni i dati di questo telefono e inviali</button></div>
+   <div class="hint" id="gateMsg" role="status"></div>
+  </div>
+ </div>
+</div>
 <dialog id="admDlg" class="admDlg"><form class="dlg form" id="admForm" method="dialog">
   <h2 id="admT">Responsabile</h2><p class="small" id="admWhy" style="margin:0"></p>
-  <div id="admSet" hidden><p style="margin:0">Scegli un PIN da 4 a 8 cifre. Servirà per Impostazioni, Backup, Scorte, mezzi, articoli, annullamenti ed eliminazione delle richieste. Chi usa l’app con il QR continuerà a fare carichi, scarichi, inventari e richieste.</p>
-   <label>Nuovo PIN<input id="admP1" type="password" inputmode="numeric" autocomplete="new-password" maxlength="8"></label><label>Ripeti il PIN<input id="admP2" type="password" inputmode="numeric" autocomplete="new-password" maxlength="8"></label></div>
-  <div id="admIn" hidden><label>PIN del responsabile<input id="admP" type="password" inputmode="numeric" autocomplete="current-password" maxlength="8"></label>
-   <button type="button" class="linkb" id="admForgot">PIN dimenticato?</button>
+  <div id="admSet" hidden><p style="margin:0">Registra l’<b>impronta digitale</b> (o il riconoscimento del volto) di <b>questo telefono</b>: solo da qui si potranno cambiare Impostazioni, Backup, Scorte, mezzi, articoli, annullamenti ed eliminazione delle richieste. Chi usa l’app con il QR continuerà a fare carichi, scarichi, inventari e richieste.</p></div>
+  <div id="admIn" hidden><p style="margin:0" id="admInTxt"></p>
+   <label id="admPL" hidden>PIN del responsabile<input id="admP" type="password" inputmode="numeric" autocomplete="current-password" maxlength="8"></label>
+   <button type="button" class="linkb" id="admForgot">Non ho il telefono del responsabile / l’impronta non funziona</button>
    <label id="admKeyL" hidden>Parola segreta dello script Google (quella del Collegamento Google)<input id="admKey" type="password" autocomplete="off"></label></div>
   <div id="admOn" hidden><p style="margin:0"><b>Modalità responsabile attiva.</b> Si richiude da sola dopo 20 minuti senza attività o alla chiusura dell’app.</p>
-   <div style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="btn g s" id="admChg">Cambia PIN</button><button type="button" class="btn g s" id="admOff">Togli il PIN</button></div></div>
+   <div style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="btn g s" id="admChg">Registra di nuovo l’impronta su questo telefono</button><button type="button" class="btn g s" id="admOff">Togli la protezione</button></div></div>
   <div class="hint" id="admMsg" role="status"></div>
-  <div class="dlgFoot" style="display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap"><button type="button" class="btn g" id="admClose">Chiudi</button><button type="button" class="btn" id="admGo">Sblocca</button></div>
+  <div class="dlgFoot" style="display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap"><button type="button" class="btn g" id="admClose">Chiudi</button><button type="button" class="btn" id="admGo"><svg class="i" viewBox="0 0 24 24"><path d="M12 11v4M8.5 8.5A5 5 0 0 1 17 12v1M7 12a5 5 0 0 0 .4 2M12 3a9 9 0 0 1 9 9v1M3 12a9 9 0 0 1 3-6.7M9.5 21c.8-1.6 1.5-3.6 1.5-6"/></svg><span id="admGoT">Sblocca con l’impronta</span></button></div>
  </form></dialog>
 <dialog id="dlg"><form class="dlg form" id="fForm">
  <h2 id="fTitle">Nuovo articolo</h2>
@@ -1118,38 +1134,64 @@ $('#syGo').onclick=async()=>{if(!syConn())return;const m=$('#syMsg');m.textConte
 $('#syPull').onclick=async()=>{$('#syAsk').hidden=true;F=[];M=[];R=[];O=[];I=[];rfSeen=new Set();invList=null;SY={...SY,on:true,rev:0,pend:{},err:'',cfg:''};saveSY();$('#syMsg').textContent='Scarico i dati condivisi…';await syNow(true)};
 $('#syPush').onclick=async()=>{$('#syAsk').hidden=true;SY={...SY,on:true,rev:0,pend:{},err:''};syMarkAll();$('#syMsg').textContent='Invio i dati di questo telefono…';await syNow(true)};
 $('#syNo').onclick=()=>{$('#syAsk').hidden=true};
-/* ---------- Responsabile ---------- */
+/* ---------- accesso solo da QR ---------- */
+function gate(){const g=!gasOk(C.gas)&&!new URLSearchParams(location.search).get('c');$('#gate').hidden=!g;document.body.classList.toggle('gated',g)}
+window.gateF=gate;
+$('#gateAdm').onclick=()=>{$('#gateCfg').hidden=false;$('#gateAdm').hidden=true;$('#gateU').focus()};
+async function gateJoin(pull){$('#gate').hidden=true;document.body.classList.remove('gated');SY={on:true,rev:0,pend:{},last:0,cfg:'',err:''};
+ if(pull){F=[];M=[];R=[];O=[];I=[];rfSeen=new Set();invList=null}else syMarkAll();saveSY();persist();$('#gateMsg').textContent='Allineo i dati…';await syNow(true);gate();render()}
+$('#gateGo').onclick=async()=>{const u=$('#gateU').value.trim(),k=$('#gateK').value,m=$('#gateMsg');if(!gasOk(u)){m.textContent='L’indirizzo deve iniziare con https://script.google.com/';return}
+ m.textContent='Controllo il collegamento…';try{const j=await gasPost({azione:'stato'},u,k);C.gas=u;C.gkey=k;persist();
+  if(!j.righe){m.textContent='Foglio condiviso vuoto: invio i dati di questo telefono…';await gateJoin(false);return}
+  $('#gateAskT').textContent=`Nel foglio condiviso di ${MZL} ci sono già ${j.righe} dati. Cosa vuoi fare con questo telefono?`;$('#gateAsk').hidden=false;m.textContent=''}
+ catch(e){m.textContent='Collegamento non riuscito: '+(e.message||e)}};
+$('#gatePull').onclick=()=>gateJoin(true);$('#gatePush').onclick=()=>gateJoin(false);
+/* ---------- Responsabile (impronta) ---------- */
 let ADM=false,admTO=null,admMode='';
 const admSet=()=>!!C.adm, isAdm=()=>!admSet()||ADM;
+const isPinHash=v=>/^[0-9a-f]{64}$|^f[0-9a-f]{8,}$/.test(v||'');
 async function pinHash(p){const t='hemsfarmacia|'+p;try{const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(t));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}
  catch(e){let h1=0x811c9dc5,h2=5381;for(const ch of t){const c=ch.charCodeAt(0);h1=Math.imul(h1^c,16777619)>>>0;h2=(Math.imul(h2,33)^c)>>>0}return 'f'+h1.toString(16)+h2.toString(16)}}
+const bioId=()=>{try{return localStorage.getItem('hemsfarmacia-bio')||''}catch(e){return ''}};
+const b64e=b=>btoa(String.fromCharCode(...new Uint8Array(b))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+const b64d=v=>Uint8Array.from(atob(v.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0));
+async function bioAvail(){try{return !!(window.PublicKeyCredential&&navigator.credentials&&await PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable())}catch(e){return false}}
+async function bioRegister(){const c=await navigator.credentials.create({publicKey:{challenge:crypto.getRandomValues(new Uint8Array(32)),rp:{name:'HemsFarmacia',id:location.hostname},
+ user:{id:crypto.getRandomValues(new Uint8Array(16)),name:'responsabile',displayName:'Responsabile HemsFarmacia'},pubKeyCredParams:[{type:'public-key',alg:-7},{type:'public-key',alg:-257}],
+ authenticatorSelection:{authenticatorAttachment:'platform',userVerification:'required',residentKey:'discouraged'},timeout:60000,attestation:'none'}});
+ localStorage.setItem('hemsfarmacia-bio',b64e(c.rawId))}
+async function bioCheck(){const id=bioId();if(!id)return false;const a=await navigator.credentials.get({publicKey:{challenge:crypto.getRandomValues(new Uint8Array(32)),rpId:location.hostname,
+ allowCredentials:[{type:'public-key',id:b64d(id),transports:['internal']}],userVerification:'required',timeout:60000}});
+ return !!(a&&a.response&&(new Uint8Array(a.response.authenticatorData)[32]&4))}
 function admTouch(){if(!ADM)return;clearTimeout(admTO);admTO=setTimeout(()=>{ADM=false;admApply();toast('Modalità responsabile chiusa')},20*60000)}
 ['pointerdown','keydown'].forEach(t=>addEventListener(t,admTouch,{passive:true}));
 function admApply(){const lk=!isAdm();document.body.classList.toggle('lock',lk);
- $('#admLbl').textContent=!admSet()?'Responsabile: imposta PIN':ADM?'Responsabile ✓':'Responsabile';$('#admBtn').classList.toggle('unl',admSet()&&ADM);
+ $('#admLbl').textContent=!admSet()?'Responsabile: registra impronta':ADM?'Responsabile ✓':'Responsabile';$('#admBtn').classList.toggle('unl',admSet()&&ADM);
  $$('[data-panel]').forEach(p=>{if(lk&&!p.hidden&&['impostazioni','backup','scorte'].includes(p.dataset.panel))location.hash='stupefacenti'})}
-function admOpen(mode,why){admMode=mode;const d=$('#admDlg');$('#admWhy').textContent=why?'Serve il PIN del responsabile per '+why+'.':'';$('#admMsg').textContent='';
- ['admP','admP1','admP2','admKey'].forEach(i=>$('#'+i).value='');$('#admKeyL').hidden=true;
- $('#admSet').hidden=mode!=='set';$('#admIn').hidden=mode!=='in';$('#admOn').hidden=mode!=='on';$('#admGo').hidden=mode==='on';
- $('#admT').textContent=mode==='set'?'Imposta il PIN del responsabile':mode==='in'?'Accesso responsabile':'Responsabile';
- $('#admGo').textContent=mode==='set'?'Salva PIN':'Sblocca';if(!d.open)d.showModal();setTimeout(()=>{const f=$(mode==='set'?'#admP1':'#admP');if(f&&mode!=='on')f.focus()},60)}
+function admOpen(mode,why){admMode=mode;const d=$('#admDlg'),mine=!!bioId();$('#admWhy').textContent=why?'Serve il responsabile per '+why+'.':'';$('#admMsg').textContent='';
+ ['admP','admKey'].forEach(i=>$('#'+i).value='');$('#admKeyL').hidden=true;$('#admPL').hidden=!(mode==='in'&&isPinHash(C.adm));
+ $('#admSet').hidden=mode!=='set';$('#admIn').hidden=mode!=='in';$('#admOn').hidden=mode!=='on';$('#admGo').hidden=mode==='on'||(mode==='in'&&!mine&&!isPinHash(C.adm));
+ $('#admInTxt').textContent=mine?'Tocca il pulsante e appoggia il dito (o guarda il telefono).':isPinHash(C.adm)?'Inserisci il PIN del responsabile, poi potrai registrare l’impronta.':'Questo non è il telefono del responsabile: serve la sua impronta.';
+ $('#admT').textContent=mode==='set'?'Registra l’impronta del responsabile':mode==='in'?'Accesso responsabile':'Responsabile';
+ $('#admGoT').textContent=mode==='set'?'Registra l’impronta':mine?'Sblocca con l’impronta':'Sblocca';if(!d.open)d.showModal()}
 function admAsk(why){if(!admSet())return;admOpen('in',why)}
 $('#admBtn').onclick=()=>admOpen(!admSet()?'set':ADM?'on':'in');
 document.addEventListener('click',e=>{const b=e.target.closest('[data-adm]');if(b&&!isAdm()){e.preventDefault();e.stopImmediatePropagation();admAsk(b.dataset.adm)}},true);
 $('#admClose').onclick=()=>$('#admDlg').close();
-$('#admForgot').onclick=()=>{$('#admKeyL').hidden=false;$('#admMsg').textContent='Scrivi la parola segreta dello script Google: sblocca e ti fa scegliere un PIN nuovo.';$('#admKey').focus()};
+$('#admForgot').onclick=()=>{$('#admKeyL').hidden=false;$('#admGo').hidden=false;$('#admGoT').textContent='Sblocca';$('#admMsg').textContent='Scrivi la parola segreta dello script Google: sblocca e puoi registrare l’impronta su questo telefono.';$('#admKey').focus()};
 $('#admChg').onclick=()=>admOpen('set');
-$('#admOff').onclick=()=>{const b=$('#admOff');if(!b.dataset.sure){b.dataset.sure=1;b.textContent='Confermi? Chiunque potrà cambiare tutto';setTimeout(()=>{delete b.dataset.sure;b.textContent='Togli il PIN'},4000);return}
- delete b.dataset.sure;b.textContent='Togli il PIN';delete C.adm;try{localStorage.removeItem('hemsfarmacia-adm')}catch(e){}ADM=false;persist();admApply();$('#admDlg').close();toast('PIN del responsabile tolto per '+MZL)};
+$('#admOff').onclick=()=>{const b=$('#admOff');if(!b.dataset.sure){b.dataset.sure=1;b.textContent='Confermi? Chiunque potrà cambiare tutto';setTimeout(()=>{delete b.dataset.sure;b.textContent='Togli la protezione'},4000);return}
+ delete b.dataset.sure;b.textContent='Togli la protezione';delete C.adm;try{localStorage.removeItem('hemsfarmacia-adm')}catch(e){}ADM=false;persist();admApply();$('#admDlg').close();toast('Protezione del responsabile tolta per '+MZL)};
+function admUnlocked(t){ADM=true;admApply();admTouch();$('#admDlg').close();toast(t||'Modalità responsabile attiva')}
 $('#admGo').onclick=async()=>{const m=$('#admMsg');
- if(admMode==='set'){const a=$('#admP1').value.trim(),b=$('#admP2').value.trim();if(!/^\d{4,8}$/.test(a)){m.textContent='Il PIN deve avere da 4 a 8 cifre.';return}if(a!==b){m.textContent='I due PIN non coincidono.';return}
-  C.adm=await pinHash(a);try{localStorage.setItem('hemsfarmacia-adm',C.adm)}catch(e){}ADM=true;persist();admApply();admTouch();$('#admDlg').close();toast('PIN impostato: vale per tutti i telefoni collegati');return}
- const k=$('#admKey').value;if(!$('#admKeyL').hidden&&k){if(C.gkey&&k===C.gkey){ADM=true;admApply();admTouch();admOpen('set');$('#admMsg').textContent='Parola segreta giusta: scegli il nuovo PIN.'}else m.textContent='Parola segreta sbagliata.';return}
- const p=$('#admP').value.trim();if(!p){m.textContent='Scrivi il PIN.';return}
- if(await pinHash(p)===C.adm){ADM=true;admApply();admTouch();$('#admDlg').close();toast('Modalità responsabile attiva')}else{m.textContent='PIN sbagliato.';$('#admP').value='';$('#admP').focus()}};
+ if(admMode==='set'){if(!(await bioAvail())){m.textContent='Questo telefono non offre impronta o riconoscimento del volto all’app (o lo sblocco non è attivo nelle impostazioni del telefono).';return}
+  try{await bioRegister()}catch(e){m.textContent=e&&e.name==='NotAllowedError'?'Registrazione annullata.':'Registrazione non riuscita: '+(e.message||e);return}
+  if(!admSet()||isPinHash(C.adm))C.adm='bio:'+Date.now().toString(36);try{localStorage.setItem('hemsfarmacia-adm',C.adm)}catch(e){}persist();admUnlocked('Impronta registrata: solo questo telefono sblocca il responsabile');return}
+ const k=$('#admKey').value;if(!$('#admKeyL').hidden){if(k&&C.gkey&&k===C.gkey){ADM=true;admApply();admTouch();admOpen('set');$('#admMsg').textContent='Parola segreta giusta. Registra ora l’impronta di questo telefono, oppure chiudi.'}else m.textContent='Parola segreta sbagliata.';return}
+ if(isPinHash(C.adm)&&!$('#admPL').hidden){const p=$('#admP').value.trim();if(p){if(await pinHash(p)===C.adm){ADM=true;admApply();admTouch();admOpen('set');$('#admMsg').textContent='PIN giusto. Registra ora l’impronta di questo telefono.'}else m.textContent='PIN sbagliato.';return}}
+ if(!bioId()){m.textContent='Su questo telefono non è registrata l’impronta del responsabile.';return}
+ try{if(await bioCheck())admUnlocked();else m.textContent='Impronta non riconosciuta.'}catch(e){m.textContent=e&&e.name==='NotAllowedError'?'Annullato o impronta non riconosciuta.':'Sblocco non riuscito: '+(e.message||e)}};
 $('#admP').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();$('#admGo').click()}});
-$('#admP2').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();$('#admGo').click()}});
-window.admApplyF=admApply;
 window.isAdmF=isAdm;window.admAskF=admAsk;
 admApply();
 /* firma */
@@ -1202,7 +1244,7 @@ $('#qrPdf').onclick=async()=>{if(!qrM)return;try{const {jsPDF}=await loadPdfLib(
  await saveFile(app+' '+MZL+' QR colleghi.pdf',d.output('blob'))}catch(e){toast('PDF non creato: '+(e.message||e))}};
 async function qrJoin(){let d;try{const p=new URLSearchParams(location.search).get('c');if(!p)return;d=JSON.parse(unb64u(p))}catch(e){return}
  if(!d||!gasOk(d.u))return;const same=C.gas===d.u&&(C.gkey||'')===(d.k||'');if(same&&SY.on)return;
- C.gas=d.u;C.gkey=d.k||'';persist();syncTxt('Collegamento ai dati condivisi…',true);
+ C.gas=d.u;C.gkey=d.k||'';persist();gate();syncTxt('Collegamento ai dati condivisi…',true);
  try{const j=await gasPost({azione:'stato'});SY={on:true,rev:0,pend:{},last:0,cfg:'',err:''};
   if(j.righe){F=[];M=[];R=[];O=[];I=[];rfSeen=new Set();invList=null}else syMarkAll();
   saveSY();await syNow(true)}catch(e){toast('Collegamento ai dati condivisi non riuscito: '+(e.message||e))}}
@@ -1385,7 +1427,7 @@ setTipo('scarico');show();fillCfg();render();
 
 /* ---------- dati locali ---------- */
 function SEED(){try{return JSON.parse($('#seed').textContent)}catch(e){return []}}
-function syncInfo(){if(SY.on){const n=Object.keys(SY.pend).length;syncTxt('Versione 17.25 · '+(SY.err&&n?'dati condivisi · '+n+' modifiche da inviare':SY.last?'dati condivisi · allineati '+fdt(SY.last)+(n?' · '+n+' da inviare':''):'dati condivisi · in attesa del primo allineamento'),!SY.err);return}syncTxt('Versione 17.25 · dati salvati su questo telefono'+(lastBak?' · ultimo backup '+fdt(lastBak):' · nessun backup ancora'),true)}
+function syncInfo(){if(SY.on){const n=Object.keys(SY.pend).length;syncTxt('Versione 17.27 · '+(SY.err&&n?'dati condivisi · '+n+' modifiche da inviare':SY.last?'dati condivisi · allineati '+fdt(SY.last)+(n?' · '+n+' da inviare':''):'dati condivisi · in attesa del primo allineamento'),!SY.err);return}syncTxt('Versione 17.27 · dati salvati su questo telefono'+(lastBak?' · ultimo backup '+fdt(lastBak):' · nessun backup ancora'),true)}
 var DLOAD=false;
 (function(){let d=null;try{d=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){}DLOAD=true;
  if(d&&Array.isArray(d.F)){F=d.F;M=d.M||[];R=d.R||[];O=d.O||[];I=d.I||[];C={...C,...(d.C||{})};lastBak=d.bak||0}
@@ -1393,6 +1435,7 @@ var DLOAD=false;
   try{const cn=JSON.parse(localStorage.getItem('hemsfarmacia-conn')||'null');if(cn&&cn.u&&!C.gas){C.gas=cn.u;C.gkey=cn.k||''}}catch(e){}
   try{const l=localStorage.getItem('hemsfarmacia-adm')||'';if(C.adm){if(C.adm!==l)localStorage.setItem('hemsfarmacia-adm',C.adm)}else if(l&&F.length){C.adm=l;setTimeout(persist,0)}}catch(e){}
   setTimeout(()=>window.admApplyF&&window.admApplyF(),0);
+  setTimeout(()=>window.gateF&&window.gateF(),0);
  loaded=true;try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
  syncInfo();fillCfg();render();
  if(!canScan){$('#photoMsg').textContent='';$('.scan label.btn').hidden=true}
