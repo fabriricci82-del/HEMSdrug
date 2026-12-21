@@ -319,6 +319,9 @@ input[type=checkbox]{width:20px;height:20px;min-height:0;accent-color:var(--red)
    <p style="margin:0">In questa versione i dati sono salvati solo su questo telefono. Fai un backup regolarmente: il file si reimporta qui o su un altro telefono, e serve anche per passare i dati a un collega.</p>
    <div style="display:flex;gap:10px;flex-wrap:wrap"><button type="button" class="btn" id="bakOut"><svg class="i" viewBox="0 0 24 24"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>Esporta backup</button><label class="btn g" for="bakIn"><svg class="i" viewBox="0 0 24 24"><path d="M12 20V9M7 14l5-5 5 5M5 4h14"/></svg>Importa backup</label><input type="file" id="bakIn" accept=".json,application/json" hidden></div>
    <div class="hint" id="bakMsg" role="status"></div>
+   <div class="bkm"><p class="small" style="margin:0"><b>Notifica mensile alla farmacia</b> · il 1° di ogni mese, verso le 7, arriva all’email preferita ★ la mail «Backup HemsFarmacia – mezzo – mese» con il PDF del backup e il file di ripristino.</p>
+    <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center"><button type="button" class="btn y" id="bkmGo">Attiva notifica mensile alla farmacia</button><button type="button" class="btn g s" id="bkmTest" hidden>Invia ora un backup di prova</button></div>
+    <div class="hint" id="bkmMsg" role="status"></div></div>
    <div id="bakConfirm" hidden class="stupbox"><p id="bakTxt"></p><div style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="btn" id="bakYes">Sostituisci i dati</button><button type="button" class="btn g" id="bakNo">Annulla</button></div></div>
    <div style="border-top:1px solid var(--line);padding-top:14px;display:grid;gap:8px"><p class="small muted" style="margin:0">Ripristino iniziale: cancella tutti i dati di questo telefono e ricarica l'elenco della check list.</p><div><button type="button" class="btn g" id="bakReset">Riporta ai dati iniziali</button></div></div>
   </div>
@@ -351,6 +354,7 @@ input[type=checkbox]{width:20px;height:20px;min-height:0;accent-color:var(--red)
 dialog{border:0;border-radius:18px;padding:0;width:min(580px,94vw);background:var(--card);color:var(--ink);box-shadow:0 24px 70px #0006}
 dialog::backdrop{background:#0b0c10b3;backdrop-filter:blur(3px)}
 .mzChip{font:600 14px/1 inherit;vertical-align:middle;margin-left:8px;padding:6px 10px;border-radius:999px;border:1px solid #ffffff55;background:#ffffff1f;color:inherit;cursor:pointer}.mzSel{display:flex;gap:8px;flex-wrap:wrap}.mzSel button{min-height:44px;padding:0 16px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:600 16px/1 inherit}.mzSel button[aria-pressed=true]{background:#c8102e;border-color:#c8102e;color:#fff}
+.btn.y{white-space:normal;text-align:center;background:linear-gradient(180deg,#ffcf3a,#f2b100);color:#241a00;box-shadow:inset 0 1px 0 #ffffff80,0 6px 16px -6px #f2b10099}.btn.y.on{background:linear-gradient(180deg,#fff3c4,#ffe27a)}.bkm{display:grid;gap:10px;padding:14px;border-radius:14px;background:light-dark(#fff8e1,#2a2410);border:1px solid light-dark(#f5dc8a,#5c4a12)}
 .qrBox{display:grid;gap:8px;justify-items:start;padding:12px;border:1px solid var(--line);border-radius:10px}.qrBox svg{background:#fff;padding:6px;border-radius:8px}
 .syBtns,.syAsk{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.syAsk{padding:12px;border:1px dashed var(--line);border-radius:10px}.syAsk p{margin:0 0 4px;flex-basis:100%;font-weight:500}
 .mails{display:grid;gap:6px}.mailI{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;padding:8px 10px;border:1px solid var(--line);border-radius:10px;font-weight:500;word-break:break-all}.mailI span{display:flex;gap:6px;align-items:center}.mailI b{color:#e0a100}
@@ -1094,6 +1098,20 @@ $('#syGo').onclick=async()=>{if(!syConn())return;const m=$('#syMsg');m.textConte
 $('#syPull').onclick=async()=>{$('#syAsk').hidden=true;F=[];M=[];R=[];O=[];I=[];rfSeen=new Set();invList=null;SY={...SY,on:true,rev:0,pend:{},err:'',cfg:''};saveSY();$('#syMsg').textContent='Scarico i dati condivisi…';await syNow(true)};
 $('#syPush').onclick=async()=>{$('#syAsk').hidden=true;SY={...SY,on:true,rev:0,pend:{},err:''};syMarkAll();$('#syMsg').textContent='Invio i dati di questo telefono…';await syNow(true)};
 $('#syNo').onclick=()=>{$('#syAsk').hidden=true};
+let bkmOn=null;
+function bkmShow(j){const b=$('#bkmGo'),m=$('#bkmMsg');bkmOn=!!j.attivo;b.classList.toggle('on',bkmOn);delete b.dataset.sure;
+ b.textContent=bkmOn?'✓ Notifica mensile attiva':'Attiva notifica mensile alla farmacia';$('#bkmTest').hidden=false;
+ m.textContent=(bkmOn?'Attiva per '+MZL+' (tocca il pulsante giallo per disattivarla): il 1° di ogni mese':'Non attiva per '+MZL+'. Se la attivi: il 1° di ogni mese')+(j.a?' a '+j.a:'')+(j.a?'.':' — manca l’email preferita ★: aggiungila in Impostazioni.')}
+async function bkmLoad(){const m=$('#bkmMsg');if(!gasOk(C.gas)){m.textContent='Per usarla collega prima l’app a Google: Impostazioni → Collegamento Google.';$('#bkmTest').hidden=true;return}
+ try{const j=await gasPost({azione:'backupStato'});if(!(j.versione>=3))throw new Error('aggiorna lo script Google (versione 3, vedi LEGGIMI)');bkmShow(j)}catch(e){const t=String(e.message||e);m.textContent='Stato non disponibile: '+(/email non valido/.test(t)?'aggiorna lo script Google (versione 3, vedi LEGGIMI)':t)}}
+$('#bkmGo').onclick=async()=>{const b=$('#bkmGo'),m=$('#bkmMsg');if(!gasOk(C.gas)){bkmLoad();return}
+ if(bkmOn&&!b.dataset.sure){b.dataset.sure=1;b.textContent='Confermi la disattivazione? Tocca di nuovo';setTimeout(()=>{if(b.dataset.sure)bkmShow({attivo:true})},4000);return}
+ b.disabled=true;m.textContent=bkmOn?'Disattivo…':'Attivo…';
+ try{const j=await gasPost({azione:'backupAttiva',on:!bkmOn});if(!(j.versione>=3))throw new Error('aggiorna lo script Google (versione 3, vedi LEGGIMI)');bkmShow(j);toast(j.attivo?'Notifica mensile attivata per '+MZL:'Notifica mensile disattivata per '+MZL)}
+ catch(e){const t=String(e.message||e);m.textContent='Non riuscito: '+(/email non valido/.test(t)?'aggiorna lo script Google (versione 3, vedi LEGGIMI)':t)}finally{b.disabled=false}};
+$('#bkmTest').onclick=async()=>{const m=$('#bkmMsg');m.textContent='Preparo e invio il backup di prova…';
+ try{const j=await gasPost({azione:'backup'});m.textContent='Backup di prova inviato a '+j.a+'.'}catch(e){const t=String(e.message||e);m.textContent='Invio non riuscito: '+(/email non valido/.test(t)?'aggiorna lo script Google (versione 3, vedi LEGGIMI)':t)}};
+window.bkmLoad=bkmLoad;
 $('#mzChip').textContent=MZL+' ▾';
 $('#mzSel').innerHTML=MEZZI.map(([k,l])=>`<button type="button" data-mz="${k}" aria-pressed="${k===MZ}">${l}</button>`).join('');
 $('#mzChip').onclick=()=>{location.hash='strumenti';setTimeout(()=>{const b=document.querySelector('[data-tool="impostazioni"]');if(b)b.click();$('#mzSel').scrollIntoView({block:'center'})},60)};
@@ -1278,7 +1296,7 @@ $('#rpPdf').onclick=()=>{const {mv,waste,risk}=rapData(),[y,m]=mv.split('-').map
   foot:['Le righe con data sono gli smaltimenti del mese; le righe "scade" sono i lotti che probabilmente non verranno usati prima della scadenza, stimati sui consumi degli ultimi 90 giorni.']})};
 $('#rpCsv').onclick=async()=>{const {waste,risk}=rapData();const rows=[['Tipo','Data','Articolo','Lotto','Dove/motivo','Pezzi'],...waste.map(w=>['Smaltito',fdt(w.t),w.nome,w.lotto||'',w.mot||'',w.qta]),...risk.map(x=>['A rischio',fd(x.l.s),x.f.nome,x.l.l||'',area(x.f),x.r])];
  try{await navigator.clipboard.writeText(rows.map(r=>r.map(c=>'"'+String(c??'').replace(/"/g,'""')+'"').join(';')).join('\n'));toast('CSV copiato')}catch(e){toast('Copia non consentita')}};
-function renderBak(){const days=lastBak?Math.floor((Date.now()-lastBak)/864e5):null;
+function renderBak(){setTimeout(()=>window.bkmLoad&&window.bkmLoad(),50);const days=lastBak?Math.floor((Date.now()-lastBak)/864e5):null;
  $('#bakKpi').innerHTML=`<div class="card kpi ${days===null||days>7?'r':'b'}"><b>${days===null?'mai':days===0?'oggi':days+' gg'}</b><span>${days===null?'nessun backup fatto':'dall\u2019ultimo backup'}</span></div><div class="card kpi"><b>${F.length}</b><span>articoli</span></div><div class="card kpi"><b>${M.length}</b><span>movimenti registrati</span></div>`}
 let pendingImp=null;
 $('#bakOut').onclick=()=>{lastBak=Date.now();const data=JSON.stringify({app:'HemsFarmacia',v:1,creato:new Date().toISOString(),F,M,R,O,I,C});persist();saveFile(`HemsFarmacia ${MZL} backup ${iso(new Date())}.json`,new Blob([data],{type:'application/json'}));syncInfo();renderBak()};
@@ -1299,7 +1317,7 @@ setTipo('scarico');show();fillCfg();render();
 
 /* ---------- dati locali ---------- */
 function SEED(){try{return JSON.parse($('#seed').textContent)}catch(e){return []}}
-function syncInfo(){if(SY.on){const n=Object.keys(SY.pend).length;syncTxt('Versione 17.22 · '+(SY.err&&n?'dati condivisi · '+n+' modifiche da inviare':SY.last?'dati condivisi · allineati '+fdt(SY.last)+(n?' · '+n+' da inviare':''):'dati condivisi · in attesa del primo allineamento'),!SY.err);return}syncTxt('Versione 17.22 · dati salvati su questo telefono'+(lastBak?' · ultimo backup '+fdt(lastBak):' · nessun backup ancora'),true)}
+function syncInfo(){if(SY.on){const n=Object.keys(SY.pend).length;syncTxt('Versione 17.23 · '+(SY.err&&n?'dati condivisi · '+n+' modifiche da inviare':SY.last?'dati condivisi · allineati '+fdt(SY.last)+(n?' · '+n+' da inviare':''):'dati condivisi · in attesa del primo allineamento'),!SY.err);return}syncTxt('Versione 17.23 · dati salvati su questo telefono'+(lastBak?' · ultimo backup '+fdt(lastBak):' · nessun backup ancora'),true)}
 (function(){let d=null;try{d=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){}
  if(d&&Array.isArray(d.F)){F=d.F;M=d.M||[];R=d.R||[];O=d.O||[];I=d.I||[];C={...C,...(d.C||{})};lastBak=d.bak||0}
  else{F=SEED();C={...C,base:'Elisoccorso '+MZL+' – Zaino impervio'};persist()}
@@ -1333,7 +1351,7 @@ header.deck{background:radial-gradient(90% 120% at 0% 0%,#3b111a 0%,#3b111a00 60
 .lamp span{color:#c6cbd4;font-weight:500}
 /* schede, pulsanti, campi */
 .card{border-radius:18px}
-.btn:not(.g):not(.o){background:linear-gradient(180deg,#d81a38,#b50c28);box-shadow:inset 0 1px 0 #ffffff33,0 6px 16px -6px #c8102e88}
+.btn:not(.g):not(.o):not(.y){background:linear-gradient(180deg,#d81a38,#b50c28);box-shadow:inset 0 1px 0 #ffffff33,0 6px 16px -6px #c8102e88}
 .btn{border-radius:12px;transition:filter .15s,transform .1s}
 .btn:active{transform:translateY(1px)}
 input:not([type=checkbox]):not([type=radio]):not([type=file]),select,textarea{border-radius:12px}

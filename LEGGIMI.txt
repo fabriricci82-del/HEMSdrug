@@ -143,3 +143,21 @@ valgono per tutti e tre i mezzi.
 QR per mezzo: scegli il mezzo, Collega questo telefono, poi QR per i colleghi.
 Chi inquadra il QR di Drago apre direttamente il magazzino di Drago.
 I QR di Grifo 1 già stampati continuano ad aprire Grifo 1.
+
+8. NOTIFICA MENSILE ALLA FARMACIA (backup automatico per email)
+---------------------------------------------------------------
+Strumenti → Backup → pulsante giallo "Attiva notifica mensile alla farmacia".
+Vale per il mezzo attivo (Grifo 1, Grifo 2 o Drago): va attivata su ognuno.
+Il 1° di ogni mese, verso le 7, lo script Google manda all'email preferita ★
+del mezzo la mail "Backup HemsFarmacia – Grifo 1 – dicembre 2026" con:
+ - il PDF del backup (giacenze, lotti, scadenze, registro stupefacenti,
+   movimenti e richieste del mese precedente);
+ - il file .json per ripristinare i dati (Strumenti → Backup → Importa backup).
+"Invia ora un backup di prova" manda subito una mail con i dati del mese in corso.
+Per fermarla: ritocca il pulsante giallo e conferma.
+
+Serve lo script Google versione 3 (file invio-email-script.gs): incollalo al posto
+del vecchio nello stesso progetto, rimetti la CHIAVE, salva, esegui "autorizza"
+(Google chiede un permesso in più: "esecuzione automatica"), poi
+Esegui il deployment → Gestisci deployment → matita → Nuova versione → Esegui il deployment.
+Il backup usa i dati condivisi: funziona per i mezzi collegati a Google.
