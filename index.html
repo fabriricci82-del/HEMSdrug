@@ -355,6 +355,7 @@ dialog{border:0;border-radius:18px;padding:0;width:min(580px,94vw);background:va
 dialog::backdrop{background:#0b0c10b3;backdrop-filter:blur(3px)}
 .mzChip{font:600 14px/1 inherit;vertical-align:middle;margin-left:8px;padding:6px 10px;border-radius:999px;border:1px solid #ffffff55;background:#ffffff1f;color:inherit;cursor:pointer}.mzSel{display:flex;gap:8px;flex-wrap:wrap}.mzSel button{min-height:44px;padding:0 16px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:600 16px/1 inherit}.mzSel button[aria-pressed=true]{background:#c8102e;border-color:#c8102e;color:#fff}
 .btn.y{white-space:normal;text-align:center;background:linear-gradient(180deg,#ffcf3a,#f2b100);color:#241a00;box-shadow:inset 0 1px 0 #ffffff80,0 6px 16px -6px #f2b10099}.btn.y.on{background:linear-gradient(180deg,#fff3c4,#ffe27a)}.bkm{display:grid;gap:10px;padding:14px;border-radius:14px;background:light-dark(#fff8e1,#2a2410);border:1px solid light-dark(#f5dc8a,#5c4a12)}
+.req-star{color:#c8102e;font-weight:700}.sigWrap{position:relative;height:150px;border:2px dashed light-dark(#c9cdd6,#3a3f49);border-radius:14px;background:#fff;touch-action:none;overflow:hidden}.sigWrap.ok{border-style:solid;border-color:#1f9d55}.sigWrap.bad{border-color:#c8102e}.sigWrap canvas{position:absolute;inset:0;width:100%;height:100%;cursor:crosshair}.sigWrap::after{content:'';position:absolute;left:16px;right:16px;bottom:34px;border-bottom:1px solid #d5d8de;pointer-events:none}.sigPh{position:absolute;left:0;right:0;bottom:12px;text-align:center;color:#9aa0aa;font-size:14px;pointer-events:none}#rfOp.bad{border-color:#c8102e!important}
 .qrBox{display:grid;gap:8px;justify-items:start;padding:12px;border:1px solid var(--line);border-radius:10px}.qrBox svg{background:#fff;padding:6px;border-radius:8px}
 .syBtns,.syAsk{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.syAsk{padding:12px;border:1px dashed var(--line);border-radius:10px}.syAsk p{margin:0 0 4px;flex-basis:100%;font-weight:500}
 .mails{display:grid;gap:6px}.mailI{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;padding:8px 10px;border:1px solid var(--line);border-radius:10px;font-weight:500;word-break:break-all}.mailI span{display:flex;gap:6px;align-items:center}.mailI b{color:#e0a100}
@@ -406,7 +407,9 @@ dialog.rf{width:min(660px,96vw);max-height:92vh;border:0;overflow:hidden}
   <label>Aggiungi un altro articolo<select id="rfAdd"></select></label>
   <div class="rfScan"><label class="btn g s" for="rfPhoto"><svg class="i" viewBox="0 0 24 24"><path d="M4 8.5A2.5 2.5 0 0 1 6.5 6H8l1.5-2h5L16 6h1.5A2.5 2.5 0 0 1 20 8.5v9a2.5 2.5 0 0 1-2.5 2.5h-11A2.5 2.5 0 0 1 4 17.5z"/><circle cx="12" cy="12.5" r="3.5"/></svg>Allega foto lista scritta a mano</label><input id="rfPhoto" type="file" accept="image/*" capture="environment" hidden><div class="rfFoto" id="rfFotoBox" hidden><img id="rfFotoImg" alt="Foto allegata alla richiesta"><button type="button" class="btn g s" id="rfFotoDel">Togli foto</button></div><div class="hint" id="rfPMsg" role="status">La foto va nel PDF, in una pagina a parte.</div></div>
   <label>Note<textarea id="rfNote" rows="3" placeholder="Es. urgente, consegna entro venerdì…"></textarea></label>
-  <label>Richiedente<input id="rfOp" placeholder="Nome e cognome"></label>
+  <label><span>Nome e cognome del richiedente <b class="req-star">*</b></span><input id="rfOp" placeholder="Es. Mario Rossi" autocomplete="name" aria-required="true"></label>
+   <div class="fl"><span>Firma del richiedente <b class="req-star">*</b></span><div class="sigWrap" id="sigWrap"><canvas id="rfSig" aria-label="Riquadro per la firma: firma con il dito"></canvas><span class="sigPh" id="sigPh">Firma qui con il dito</span></div>
+    <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><button type="button" class="btn g s" id="rfSigClr">Cancella firma</button><span class="small muted">Senza nome, cognome e firma la richiesta non parte.</span></div></div>
   <div class="fl">Invia per email a<div class="mailAdd"><select id="rfMail" aria-label="Email di destinazione"></select><button type="button" class="btn g s" id="rfMailNewB">+ Nuova</button></div>
    <div class="mailNew" id="rfMailNew" hidden><input id="rfMailIn" type="email" inputmode="email" placeholder="nome@ospedale.it" aria-label="Nuova email"><label class="chk"><input type="checkbox" id="rfMailFav" checked>Salva nei preferiti</label><button type="button" class="btn s" id="rfMailSave">Usa questa</button></div></div>
   <div class="hint" id="rfMsg" role="status"></div>
@@ -989,7 +992,7 @@ function openRF(pre){const d=$('#rfDlg');if(d.open)return;if(dlg.open)dlg.close(
  rfFromSel=!!(pre&&pre.length);rfRows=rfFromSel?pre:pendingS().map(f=>({fid:f.id,on:true,qta:Math.max(+f.ott-usable(f),1),mot:usable(f)?`sotto scorta: ${usable(f)} su minimo ${f.min}`:'mancante in magazzino'}));
  $('#rfSub').textContent=(C.base?C.base+' · ':'')+fdt(Date.now());
  $('#rfIntro').textContent=rfFromSel?`${rfRows.length} ${rfRows.length>1?'articoli selezionati':'articolo selezionato'} dall’elenco. Controlla le quantità, aggiungi le note e premi OK.`:rfRows.length?`${rfRows.length} ${rfRows.length>1?'articoli del magazzino sono':'articolo del magazzino è'} sotto la scorta minima. Controlla le quantità, aggiungi le note e premi OK.`:'Nessun articolo da richiedere sotto scorta minima. Puoi aggiungere articoli a mano.';
- $('#rfNote').value='';$('#rfOp').value=$('#mOp').value;$('#rfMsg').textContent='';rfFoto=null;showFoto();fillRfMail();$('#rfMailNew').hidden=true;
+ $('#rfNote').value='';$('#rfOp').value=$('#mOp').value;$('#rfMsg').textContent='';rfFoto=null;showFoto();fillRfMail();$('#rfMailNew').hidden=true;setTimeout(sigClear,60);
  drawRF();d.showModal();loadPdfLib().catch(()=>{})}
 function drawRF(){
  $('#rfRows').innerHTML=rfRows.map((r,i)=>{const f=F.find(x=>x.id===r.fid);if(!f)return'';return `<div class="rfRow"><input type="checkbox" data-rfon="${i}" ${r.on?'checked':''} aria-label="Includi ${esc(f.nome)}"><div><b>${esc(f.nome)}</b>${isStup(f)?'<span class="tag k">STUP</span>':''}${r.mot?`<span class="mot">${esc(r.mot)}</span>`:''}<small>presenti ${usable(f)} · minimo ${esc(f.min)} · ottimale ${esc(f.ott)}</small></div><input type="number" min="1" value="${esc(r.qta)}" data-rfq="${i}" aria-label="Quantità ${esc(f.nome)}"></div>`}).join('')||'<p class="muted small" style="margin:0">Nessuna riga.</p>';
@@ -1016,16 +1019,19 @@ async function makePdf(o){const {jsPDF}=await loadPdfLib();const d=new jsPDF({un
  d.setFont('helvetica','bold');d.text(`Totale righe: ${o.righe.length}`,Mg,y);y+=9;d.text('Note',Mg,y);d.setFont('helvetica','normal');y+=6;
  d.splitTextToSize(o.note||'—',W-2*Mg).forEach(l=>{if(y>275){d.addPage();head();y=42}d.text(l,Mg,y);y+=5});
  y+=12;if(y>270){d.addPage();head();y=48}
- d.text(`Richiedente: ${o.op||'______________________'}`,Mg,y);d.text('Firma: ______________________',W/2+8,y);
+ d.text(`Richiedente: ${o.op||'______________________'}`,Mg,y);if(o.firma&&o.firma.src){d.text('Firma:',W/2+8,y);const fw=62,fh=Math.min(26,fw*o.firma.h/o.firma.w);try{d.addImage(o.firma.src,'JPEG',W/2+22,y-fh+3,fw,fh)}catch(_){}d.setDrawColor(160);d.line(W/2+22,y+4,W-Mg,y+4)}else d.text('Firma: ______________________',W/2+8,y);
  if(o.foto&&o.foto.src){d.addPage();head();d.setFont('helvetica','bold');d.setFontSize(12);d.text('Lista allegata (foto)',Mg,42);d.setFont('helvetica','normal');d.setFontSize(10);
   const bw=W-2*Mg,bh=275-50,k=Math.min(bw/o.foto.w,bh/o.foto.h),iw=o.foto.w*k,ih=o.foto.h*k;d.addImage(o.foto.src,'JPEG',Mg+(bw-iw)/2,48,iw,ih)}
  const pages=d.getNumberOfPages();for(let p=1;p<=pages;p++){d.setPage(p);d.setFontSize(8);d.setTextColor(120);d.text(`HemsFarmacia · ${PDF_T} · n. ${o.num} · pagina ${p} di ${pages}`,Mg,290)}
  return d.output('blob')}
 $('#rfForm').onsubmit=async e=>{e.preventDefault();
  const rows=rfRows.filter(r=>r.on).map(r=>{const f=F.find(x=>x.id===r.fid);return f&&{fid:f.id,nome:f.nome,mot:r.mot||'',tipo:f.tipo||'farmaco',unita:f.unita||'pz',giac:usable(f),min:+f.min,qta:r.qta}}).filter(Boolean);
- if(!rows.length){$('#rfMsg').textContent='Seleziona almeno un articolo.';return}
+  if(!rows.length){$('#rfMsg').textContent='Seleziona almeno un articolo.';return}
+  if(!nomeOk($('#rfOp').value)){$('#rfOp').classList.add('bad');$('#rfMsg').textContent='Scrivi nome e cognome del richiedente.';$('#rfOp').focus();return}
+  if(!sigOk()){$('#sigWrap').classList.add('bad');$('#rfMsg').textContent='Manca la firma: firma con il dito nel riquadro.';$('#sigWrap').scrollIntoView({block:'center'});return}
+  const firma=sigJpg();
  const y=new Date().getFullYear(),n=O.filter(o=>o.anno===y).reduce((a,o)=>Math.max(a,+o.seq||0),0)+1;
- const o={id:uid(),t:Date.now(),anno:y,seq:n,num:`${y}/${String(n).padStart(3,'0')}`,base:C.base||'',op:$('#rfOp').value.trim(),note:$('#rfNote').value.trim(),mail:$('#rfMail').value,foto:!!rfFoto,righe:rows};const ofoto=rfFoto;
+ const o={id:uid(),t:Date.now(),anno:y,seq:n,num:`${y}/${String(n).padStart(3,'0')}`,base:C.base||'',op:$('#rfOp').value.trim().replace(/\s+/g,' '),firma,note:$('#rfNote').value.trim(),mail:$('#rfMail').value,foto:!!rfFoto,righe:rows};const ofoto=rfFoto;
  $('#rfMsg').textContent='Creo il PDF…';$('#rfOk').disabled=true;
  let blob;try{blob=await makePdf({...o,foto:ofoto})}catch(err){$('#rfMsg').textContent='PDF non creato: '+(err.message||err);$('#rfOk').disabled=false;return}
  $('#rfOk').disabled=false;save('ordini',o);
@@ -1098,6 +1104,20 @@ $('#syGo').onclick=async()=>{if(!syConn())return;const m=$('#syMsg');m.textConte
 $('#syPull').onclick=async()=>{$('#syAsk').hidden=true;F=[];M=[];R=[];O=[];I=[];rfSeen=new Set();invList=null;SY={...SY,on:true,rev:0,pend:{},err:'',cfg:''};saveSY();$('#syMsg').textContent='Scarico i dati condivisi…';await syNow(true)};
 $('#syPush').onclick=async()=>{$('#syAsk').hidden=true;SY={...SY,on:true,rev:0,pend:{},err:''};syMarkAll();$('#syMsg').textContent='Invio i dati di questo telefono…';await syNow(true)};
 $('#syNo').onclick=()=>{$('#syAsk').hidden=true};
+/* firma */
+const SG={pts:0,minX:1e9,maxX:-1e9,minY:1e9,maxY:-1e9,draw:false,last:null};
+function sigSize(){const c=$('#rfSig'),r=c.getBoundingClientRect(),k=Math.max(1,window.devicePixelRatio||1);if(!r.width)return;c.width=Math.round(r.width*k);c.height=Math.round(r.height*k);const x=c.getContext('2d');x.setTransform(k,0,0,k,0,0);x.lineCap='round';x.lineJoin='round';x.lineWidth=2.4;x.strokeStyle='#0b1f4d'}
+function sigClear(){Object.assign(SG,{pts:0,minX:1e9,maxX:-1e9,minY:1e9,maxY:-1e9,draw:false,last:null});sigSize();$('#sigPh').hidden=false;$('#sigWrap').classList.remove('ok','bad')}
+const sigOk=()=>SG.pts>=12&&(SG.maxX-SG.minX)>=40&&(SG.maxY-SG.minY)>=8;
+function sigP(e){const r=$('#rfSig').getBoundingClientRect();return {x:e.clientX-r.left,y:e.clientY-r.top}}
+$('#rfSig').addEventListener('pointerdown',e=>{e.preventDefault();const c=$('#rfSig');try{c.setPointerCapture(e.pointerId)}catch(_){}SG.draw=true;SG.last=sigP(e);$('#sigPh').hidden=true;$('#sigWrap').classList.remove('bad');if(/firma/i.test($('#rfMsg').textContent))$('#rfMsg').textContent=''});
+$('#rfSig').addEventListener('pointermove',e=>{if(!SG.draw)return;e.preventDefault();const p=sigP(e),x=$('#rfSig').getContext('2d');x.beginPath();x.moveTo(SG.last.x,SG.last.y);x.lineTo(p.x,p.y);x.stroke();SG.last=p;SG.pts++;
+ SG.minX=Math.min(SG.minX,p.x);SG.maxX=Math.max(SG.maxX,p.x);SG.minY=Math.min(SG.minY,p.y);SG.maxY=Math.max(SG.maxY,p.y);$('#sigWrap').classList.toggle('ok',sigOk())});
+['pointerup','pointercancel','pointerleave'].forEach(t=>$('#rfSig').addEventListener(t,()=>{SG.draw=false}));
+$('#rfSigClr').onclick=sigClear;
+$('#rfOp').addEventListener('input',()=>{$('#rfOp').classList.remove('bad');if(/nome e cognome/i.test($('#rfMsg').textContent))$('#rfMsg').textContent=''});
+function sigJpg(){const c=$('#rfSig'),k=Math.min(1,560/c.width),o=document.createElement('canvas');o.width=Math.round(c.width*k);o.height=Math.round(c.height*k);const x=o.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,o.width,o.height);x.drawImage(c,0,0,o.width,o.height);return {src:o.toDataURL('image/jpeg',.8),w:o.width,h:o.height}}
+const nomeOk=v=>v.trim().split(/\s+/).filter(w=>/\p{L}{2,}/u.test(w)).length>=2;
 let bkmOn=null;
 function bkmShow(j){const b=$('#bkmGo'),m=$('#bkmMsg');bkmOn=!!j.attivo;b.classList.toggle('on',bkmOn);delete b.dataset.sure;
  b.textContent=bkmOn?'✓ Notifica mensile attiva':'Attiva notifica mensile alla farmacia';$('#bkmTest').hidden=false;
@@ -1317,7 +1337,7 @@ setTipo('scarico');show();fillCfg();render();
 
 /* ---------- dati locali ---------- */
 function SEED(){try{return JSON.parse($('#seed').textContent)}catch(e){return []}}
-function syncInfo(){if(SY.on){const n=Object.keys(SY.pend).length;syncTxt('Versione 17.23 · '+(SY.err&&n?'dati condivisi · '+n+' modifiche da inviare':SY.last?'dati condivisi · allineati '+fdt(SY.last)+(n?' · '+n+' da inviare':''):'dati condivisi · in attesa del primo allineamento'),!SY.err);return}syncTxt('Versione 17.23 · dati salvati su questo telefono'+(lastBak?' · ultimo backup '+fdt(lastBak):' · nessun backup ancora'),true)}
+function syncInfo(){if(SY.on){const n=Object.keys(SY.pend).length;syncTxt('Versione 17.24 · '+(SY.err&&n?'dati condivisi · '+n+' modifiche da inviare':SY.last?'dati condivisi · allineati '+fdt(SY.last)+(n?' · '+n+' da inviare':''):'dati condivisi · in attesa del primo allineamento'),!SY.err);return}syncTxt('Versione 17.24 · dati salvati su questo telefono'+(lastBak?' · ultimo backup '+fdt(lastBak):' · nessun backup ancora'),true)}
 (function(){let d=null;try{d=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){}
  if(d&&Array.isArray(d.F)){F=d.F;M=d.M||[];R=d.R||[];O=d.O||[];I=d.I||[];C={...C,...(d.C||{})};lastBak=d.bak||0}
  else{F=SEED();C={...C,base:'Elisoccorso '+MZL+' – Zaino impervio'};persist()}
